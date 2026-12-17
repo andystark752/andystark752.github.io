@@ -241,7 +241,7 @@ def test_fees():
     s = row(r, "Stripe")
     check("stripe fee", abs(s["feesPerSale"] - fee) < 0.011, (s["feesPerSale"], fee))
     check("stripe net", abs(s["netPerSale"] - net) < 0.011, (s["netPerSale"], net))
-    check("stripe monthly", abs(s["netMonthly"] - round((price - (price * 0.029 + 0.30)) * units, 2)) < 0.02, s["netMonthly"])
+    check("stripe monthly", abs(s["netMonthly"] - round(round(price - (price * 0.029 + 0.30), 2) * units, 2)) < 0.02, s["netMonthly"])
 
     g = row(r, "Gumroad")
     check("gumroad net 25.60", abs(g["netPerSale"] - 25.60) < 0.011, g["netPerSale"])

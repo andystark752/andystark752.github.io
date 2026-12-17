@@ -36,7 +36,7 @@
       row.netPerSale = round2(net);
       row.contribution = round2(contribution);
       row.takeRate = price > 0 ? fees / price : 0;
-      row.netMonthly = round2(net * units);
+      row.netMonthly = round2(row.netPerSale * units);
       row.breakEvenRoas = contribution > 0 && price > 0 ? price / contribution : null;
       row.breakEvenCpa = contribution > 0 ? contribution : null;
       row.margin = price > 0 ? net / price : 0;

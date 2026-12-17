@@ -207,9 +207,16 @@
       return '<li class="good"><strong>' + UI.esc(i.t) + "</strong> — " + UI.esc(i.why.split(". ")[0]) + ".</li>";
     }).join("") || '<li class="good">Nothing left. Go and find the bottleneck somewhere else.</li>';
 
-    blockerEl.innerHTML = s.blockers.length
-      ? s.blockers.map(function (i) { return '<li class="alert">' + UI.esc(i.t) + "</li>"; }).join("")
-      : '<li class="good">No launch blockers open.</li>';
+    var shown = {};
+    s.next.forEach(function (i) { shown[i.id] = true; });
+    var rest = s.blockers.filter(function (i) { return !shown[i.id]; });
+    if (!s.blockers.length) {
+      blockerEl.innerHTML = '<li class="good">No launch blockers open.</li>';
+    } else if (!rest.length) {
+      blockerEl.innerHTML = '<li class="alert">All ' + s.blockers.length + ' open blockers are in the list on the left.</li>';
+    } else {
+      blockerEl.innerHTML = rest.map(function (i) { return '<li class="alert">' + UI.esc(i.t) + "</li>"; }).join("");
+    }
 
     remainingEl.textContent = s.remaining + " open";
   }

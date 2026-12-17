@@ -11,6 +11,10 @@
     return (Math.round(x * 10) / 10).toString().replace(/\.0$/, "") + "%";
   }
 
+  function theName(c) {
+    return /^(United|Netherlands|Netherlands|UAE)/.test(c.n) ? "the " + c.n : c.n;
+  }
+
   function baseFields(s, b) {
     return [
       "A sequential invoice number, from one series with no gaps",
@@ -58,7 +62,9 @@
       if (o.isB2B) {
         fields.push({ title: "For a business customer at home", items: ["The customer's " + b.idName + " if they give it to you (not mandatory for a domestic B2B sale)"], kind: "optional" });
       }
-      checks.push({ level: "info", text: "Domestic sales are outside the reverse-charge rule for most goods and services. Charge your own " + s.tax + " at " + pct(s.vat) + "." });
+      checks.push({ level: "info", text: reg
+        ? "Domestic sales are outside the reverse-charge rule for most goods and services. Charge your own " + s.tax + " at " + pct(s.vat) + "."
+        : "Once you are registered, domestic sales carry " + pct(s.vat) + " " + s.tax + " and no reverse charge applies." });
       checks.push({ level: "info", text: "A few domestic sectors do use reverse charge (construction, scrap metal, some electronics). If you work in one, check your national rule before you invoice." });
       if (!reg) {
         return result({
@@ -185,7 +191,7 @@
           tone: "action",
           badge: { type: "action", text: "VAT ID required" },
           headline: "You cannot zero-rate this without the customer's VAT ID",
-          summary: "An intra-EU B2B service is only placed outside your country when the customer is a taxable person identified for VAT in another member state. Without a valid VAT ID you must charge your own " + s.tax + " at " + pct(s.vat) + "% — and you cannot repair it later with a credit note once the customer supplies one.",
+          summary: "An intra-EU B2B service is only placed outside your country when the customer is a taxable person identified for VAT in another member state. Without a valid VAT ID you must charge your own " + s.tax + " at " + pct(s.vat) + " — and you cannot repair it later with a credit note once the customer supplies one.",
           stat: [
             { label: "Tax to charge", value: pct(s.vat) + " " + s.tax + " until you have the ID" },
             { label: "Customer VAT ID", value: "Missing — required" },
@@ -195,6 +201,7 @@
             { title: "Get this first", items: ["The customer's " + b.idName + " (" + b.idEx + ")", "A VIES check showing it is active for " + b.tax + " purposes", "The customer's legal name and address exactly as registered"], kind: "blocked" },
             { title: "Once the ID checks out", items: baseFields(s, b).concat(["Zero VAT with the reverse-charge statement", "Both VAT IDs printed on the invoice", "The sale in your EC Sales List for the quarter"]), kind: "required" }
           ],
+          wording: { title: "Statement to print once the ID is valid", text: "Reverse charge: VAT to be accounted for by the recipient (Article 196, " + EU_REF + ").\nBuyer VAT ID: [the customer's valid " + b.idName + "]\nSeller VAT ID: [your " + s.idName + "]" },
           checks: [
             { level: "alert", text: "Do not print a VAT ID the customer has not confirmed. A wrong ID makes the zero-rating fall away in an audit." },
             { level: "info", text: "VIES sometimes answers \u201cnot valid\u201d for an ID that exists — keep the timestamped screenshot and ask the customer to confirm in writing." }
@@ -231,7 +238,7 @@
         ],
         wording: { title: isGoods ? "Statement to print (goods)" : "Statement to print (services and digital)", text: wording },
         checks: [
-          { level: "alert", text: "If the customer's VAT ID turns out to be invalid, the zero-rating is lost and you owe " + pct(s.vat) + "% " + s.tax + " plus interest. Validate before you send, every time." },
+          { level: "alert", text: "If the customer's VAT ID turns out to be invalid, the zero-rating is lost and you owe " + pct(s.vat) + " " + s.tax + " plus interest. Validate before you send, every time." },
           { level: "info", text: "EC Sales Lists are due monthly or quarterly depending on your country and volume — check which cycle your tax office put you on." },
           isGoods ? { level: "info", text: "For goods you also need a transport document. An invoice alone does not prove an intra-EU dispatch." } : { level: "info", text: "Digital delivery still counts as a service here. Keep the download or access log if the supply is ever questioned." }
         ],
@@ -329,7 +336,7 @@
       tone: "ok",
       badge: { type: "ok", text: "No EU VAT" },
       headline: "Customer outside the EU — no EU VAT on this invoice",
-      summary: "The place of supply is " + b.n + ", not the EU (Article " + (o.isB2B ? "44" : "45") + "), so the invoice carries no EU " + s.tax + ". " + (o.isB2B
+      summary: "The place of supply is " + theName(b) + ", not the EU (Article " + (o.isB2B ? "44" : "45") + "), so the invoice carries no EU " + s.tax + ". " + (o.isB2B
         ? (toUK ? "A UK VAT-registered business accounts for 20% under the UK reverse charge and needs your invoice to say so." : "A business customer may have to self-assess under their own reverse-charge rules — print the statement below so their accounts team can do it.")
         : "The customer pays any local tax that applies; nothing is collected by you."),
       stat: [
@@ -341,7 +348,7 @@
         "The words \u201cVAT outside the scope of EU VAT\u201d with the article",
         o.isB2B ? "The customer's local tax ID (" + b.idName + ") if they have one" : "The customer's country and delivery address"
       ]), kind: "required" }],
-      wording: { title: "Statement to print", text: "VAT outside the scope of EU VAT — place of supply is " + b.n + " (Article " + (o.isB2B ? "44" : "45") + ", " + EU_REF + ")." + (toUK ? "\nReverse charge: Customer to account for VAT to HMRC." : "") },
+      wording: { title: "Statement to print", text: "VAT outside the scope of EU VAT — place of supply is " + theName(b) + " (Article " + (o.isB2B ? "44" : "45") + ", " + EU_REF + ")." + (toUK ? "\nReverse charge: Customer to account for VAT to HMRC." : "") },
       checks: [
         { level: "alert", text: "A non-EU customer who gives you an EU VAT ID can pull the supply back into the EU. If they have one, treat it as an intra-EU B2B sale instead." },
         { level: "info", text: "Digital services to consumers outside the EU are outside the scope — you do not charge EU VAT, and no OSS return is needed for them." }
@@ -360,7 +367,7 @@
         tone: "ok",
         badge: { type: "ok", text: "Reverse charge" },
         headline: "B2B into " + b.n + " — the customer accounts for the VAT",
-        summary: "You are established outside the EU, so the place of supply is " + b.n + " (Article 44). Charge no EU " + b.tax + ": the business customer self-assesses " + pct(b.vat) + "% under the reverse charge, using your invoice as the record." + (fromUK ? " From the UK this is a zero-rated export of services — keep the order as proof." : ""),
+        summary: "You are established outside the EU, so the place of supply is " + b.n + " (Article 44). Charge no EU " + b.tax + ": the business customer self-assesses " + pct(b.vat) + " under the reverse charge, using your invoice as the record." + (fromUK ? " From the UK this is a zero-rated export of services — keep the order as proof." : ""),
         stat: [
           { label: "Tax to charge", value: "0% — reverse charge" },
           { label: "Customer VAT ID", value: "Required — they must be VAT-registered" },
@@ -390,8 +397,8 @@
       return result({
         tone: "action",
         badge: { type: "action", text: "Register for VAT" },
-        headline: "Digital sales to a " + b.n + " consumer — you must charge " + pct(b.vat) + "% " + b.tax,
-        summary: "Supplying digital services to EU consumers from outside the EU puts the place of supply in the customer's country (Article 58). There is no €10,000 threshold for non-EU suppliers: register for the non-Union OSS and charge " + pct(b.vat) + "% " + b.tax + " from your first sale.",
+        headline: "Digital sales to a consumer in " + b.n + " — you must charge " + pct(b.vat) + " " + b.tax,
+        summary: "Supplying digital services to EU consumers from outside the EU puts the place of supply in the customer's country (Article 58). There is no €10,000 threshold for non-EU suppliers: register for the non-Union OSS and charge " + pct(b.vat) + " " + b.tax + " from your first sale.",
         stat: [
           { label: "Tax to charge", value: pct(b.vat) + " " + b.tax },
           { label: "Registration", value: "Non-Union OSS in one EU state" },
