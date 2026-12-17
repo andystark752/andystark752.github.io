@@ -20,6 +20,17 @@ PAGES = [
     "tools/platform-fee-calculator.html",
     "tools/saas-launch-checklist.html",
 ]
+TOOL_PAGES = PAGES[3:]
+STORE = "https://neomark7.gumroad.com"
+BUNDLE = STORE + "/l/indie-builder-seller-bundle"
+PRODUCTS = {
+    "indie-builder-seller-bundle",
+    "indie-launch-kit",
+    "ecom-profit-kit",
+    "quote-invoice-studio",
+}
+# Gumroad's own pricing page is cited as a source, not linked as a shop entry.
+SOURCE_URLS = {"https://gumroad.com/pricing"}
 
 FAILS = []
 PASSES = 0
@@ -98,6 +109,19 @@ def resolve(url):
     return rel
 
 
+def gumroad_offender(markup):
+    """First gumroad href that is neither the store root nor one of the live product pages."""
+    for href in re.findall(r'href="([^"]+)"', markup):
+        if "gumroad.com" not in href or href in SOURCE_URLS:
+            continue
+        if href in (STORE, STORE + "/"):
+            continue
+        m = re.fullmatch(re.escape(STORE) + r"/l/([a-z0-9-]+)", href)
+        if not m or m.group(1) not in PRODUCTS:
+            return href
+    return ""
+
+
 def main():
     parsed = {}
     for rel in PAGES:
@@ -130,8 +154,9 @@ def main():
         check(f"{rel} no external css", not any((l.get("href") or "").startswith("http") for l in p.links if l.get("rel") == "stylesheet"),
               "external css")
         if rel != "404.html":
-            check(f"{rel} gumroad link only to the store",
-                  "neomark7.gumroad.com" in markup and "gumroad.com/l/" not in markup, "check links")
+            check(f"{rel} gumroad links valid",
+                  "neomark7.gumroad.com" in markup and not gumroad_offender(markup),
+                  gumroad_offender(markup) or "no store link")
         if rel != "404.html":
             check(f"{rel} og title", bool(meta(p, "og:title")), "missing")
             check(f"{rel} og image-less card ok", bool(meta(p, "twitter:card")), "missing")
@@ -166,6 +191,17 @@ def main():
         for other in ("/tools/invoice-vat-checker.html", "/tools/platform-fee-calculator.html",
                       "/tools/saas-launch-checklist.html", "/about.html"):
             check(f"{rel} nav {other}", 'href="%s"' % other in html, "missing nav link")
+
+    # the $45 bundle is promoted on the hub, named on every tool page, and priced consistently
+    idx = parsed["index.html"][1]
+    check("index links the bundle", f'href="{BUNDLE}"' in idx, "missing bundle link")
+    for claim in ("$45", "$72", "$27"):
+        check(f"index states {claim}", claim in idx, claim)
+    for rel in TOOL_PAGES:
+        check(f"{rel} names the bundle", f'href="{BUNDLE}"' in parsed[rel][1], "missing bundle link")
+    all_markup = "".join(html for _, html in parsed.values())
+    for slug in sorted(PRODUCTS):
+        check(f"product linked: {slug}", f"/l/{slug}" in all_markup, "never linked")
 
     # sitemap
     with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as fh:

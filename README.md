@@ -14,6 +14,21 @@ Static site, no build step, no dependencies, no analytics. Served by GitHub Page
 | `about.html` | Who built it, how the numbers were verified, what is deliberately left out. |
 | `404.html`, `robots.txt`, `sitemap.xml` | Housekeeping. |
 
+## Store links
+
+One store, `https://neomark7.gumroad.com`. Named products link straight to their own page:
+
+| Product | URL | Price |
+| --- | --- | --- |
+| Indie Builder & Seller Bundle (all three) | `/l/indie-builder-seller-bundle` | $45 (save $27 on $72) |
+| Indie Launch & Compliance Kit | `/l/indie-launch-kit` | $29 |
+| E-Commerce Profit, Fee & Compliance Kit | `/l/ecom-profit-kit` | $29 |
+| Quote & Invoice Studio v2.0 | `/l/quote-invoice-studio` | $14 |
+
+The bundle is promoted on `index.html` (the `.bundle` block above the fold of the paid section)
+and named at the end of each tool page. `tests/test_pages.py` allows only these four product
+paths and the store root, so a new product needs its slug added there.
+
 ## Structure
 
 ```

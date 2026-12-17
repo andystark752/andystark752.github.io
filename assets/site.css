@@ -355,6 +355,31 @@ tr.best td { background: color-mix(in srgb, var(--ok-soft) 55%, transparent); }
 .upsell p { margin: 0; color: var(--ink-2); font-size: .93rem; max-width: 68ch; }
 .upsell .link { font-weight: 650; font-size: .93rem; margin-top: 6px; }
 .upsell .fine { font-size: .78rem; color: var(--muted); }
+.upsell .bundle-note { margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line); }
+
+/* Bundle promo on the hub */
+.bundle {
+  margin-top: 26px; border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: var(--card); box-shadow: var(--shadow); padding: 24px;
+  display: grid; gap: 16px;
+}
+.bundle .eyebrow { font: 600 .7rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink); }
+.bundle h2 { margin: 6px 0 8px; font-size: clamp(1.25rem, 2.3vw, 1.55rem); }
+.bundle .pitch { margin: 0; color: var(--ink-2); font-size: .95rem; max-width: 68ch; }
+.bundle .price-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 12px 0 0; }
+.bundle .was { color: var(--muted); text-decoration: line-through; font-family: var(--mono); font-size: 1rem; }
+.bundle .now { font: 700 1.9rem/1 var(--mono); letter-spacing: -.03em; color: var(--ink); }
+.bundle .save { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ok); background: var(--ok-soft); border-radius: 99px; padding: 3px 9px; }
+.bundle .kit-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.bundle .bundle-main { display: grid; gap: 10px; align-content: start; }
+.bundle .bundle-kits { display: grid; gap: 12px; align-content: start; }
+@media (min-width: 860px) { .bundle { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 30px; align-items: start; } }
+.bundle .kit-list li { margin: 0; padding: 12px 0 0; border-top: 1px solid var(--line); font-size: .9rem; color: var(--ink-2); }
+.bundle .kit-list li:first-child { border-top: 0; padding-top: 0; }
+.bundle .kit-name { font-weight: 650; color: var(--ink); }
+.bundle .kit-price { font-family: var(--mono); font-size: .82rem; color: var(--muted); white-space: nowrap; }
+.bundle .fine { margin: 0; font-size: .78rem; color: var(--muted); }
+.bundle .btn { justify-self: start; }
 
 /* FAQ + prose */
 .faq { display: grid; gap: 0; border-top: 1px solid var(--line); }
