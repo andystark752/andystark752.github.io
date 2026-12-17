@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform Fee &amp; Break-Even ROAS Calculator — Stripe vs Gumroad vs Etsy</title>
+<meta name="description" content="See what you actually keep per sale on Stripe, Gumroad, Shopify and Etsy, and the break-even ROAS at which paid traffic stops losing money. Free, no sign-up.">
+<link rel="canonical" href="https://andystark752.github.io/tools/platform-fee-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Platform fee &amp; break-even ROAS calculator">
+<meta property="og:description" content="Net payout per sale on Stripe, Gumroad, Shopify and Etsy — plus the ROAS and CPA where an ad breaks even.">
+<meta property="og:url" content="https://andystark752.github.io/tools/platform-fee-calculator.html">
+<meta property="og:site_name" content="Indie Toolkit">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Platform Fee & Break-Even ROAS Calculator",
+  "url": "https://andystark752.github.io/tools/platform-fee-calculator.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "Compares net payout per sale across Stripe, Gumroad, Shopify and Etsy and computes break-even ROAS and CPA."
+}
+</script>
+</head>
+<body>
+<a class="sr-only" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="dot" aria-hidden="true">IT</span> Indie Toolkit</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/tools/invoice-vat-checker.html">VAT checker</a>
+      <a href="/tools/platform-fee-calculator.html" aria-current="page">Fee calculator</a>
+      <a href="/tools/saas-launch-checklist.html">Launch checklist</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="tool-page">
+    <div class="wrap">
+      <p class="crumb"><a href="/">Tools</a> / Platform fee calculator</p>
+      <h1>Platform fee &amp; break-even ROAS calculator</h1>
+      <p class="lede">A percentage is not a fee. Add the fixed charge, the monthly subscription and the marketplace cut, then look at what is left per sale — and at the ROAS where buying a customer stops being a loss.</p>
+
+      <div class="panel">
+        <h2>Your product</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="price">Price per sale (USD)</label>
+            <input type="number" id="price" min="0" step="1" value="29" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="units">Sales per month</label>
+            <input type="number" id="units" min="0" step="1" value="100" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="cogs">Delivery cost per sale <span class="hint">(COGS, hosting, support)</span></label>
+            <input type="number" id="cogs" min="0" step="1" value="0" inputmode="decimal">
+          </div>
+          <div class="field">
+            <span class="hint" style="font-weight:600;color:var(--ink-2);font-size:.82rem">Channels to compare</span>
+            <div class="checks" style="margin-top:2px">
+              <label class="check"><input type="checkbox" id="p-stripe" checked> Stripe</label>
+              <label class="check"><input type="checkbox" id="p-gumroad" checked> Gumroad</label>
+              <label class="check"><input type="checkbox" id="p-shopify" checked> Shopify</label>
+              <label class="check"><input type="checkbox" id="p-etsy" checked> Etsy</label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="gumroad-channel">Gumroad sale comes from</label>
+            <select id="gumroad-channel">
+              <option value="direct">My own link or profile — 10% + 50¢</option>
+              <option value="discover">Gumroad Discover — 30%</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="shopify-plan">Shopify plan</label>
+            <select id="shopify-plan">
+              <option value="basic">Basic — $39/mo, 2.9% + 30¢</option>
+              <option value="grow">Grow — $105/mo, 2.7% + 30¢</option>
+              <option value="advanced">Advanced — $399/mo, 2.5% + 30¢</option>
+            </select>
+          </div>
+        </div>
+        <div class="checks" style="margin-top:14px">
+          <label class="check"><input type="checkbox" id="opt-stripe-billing"> Stripe Billing for subscriptions (+0.7%)</label>
+          <label class="check"><input type="checkbox" id="opt-etsy-ads"> Etsy Offsite Ads hit this sale (+15%)</label>
+        </div>
+      </div>
+
+      <div class="result" id="result" aria-live="polite"></div>
+
+      <div class="upsell">
+        <span class="eyebrow">Choosing where to sell?</span>
+        <p>The Indie Launch &amp; Compliance Kit lists 46 launch channels with their real cost, review time and link type, plus a policy generator and a launch tracker that recalculates ROI per channel. $29 — the fee calculator tells you what a channel must return; the kit tells you which ones can.</p>
+        <a class="link" href="https://neomark7.gumroad.com" rel="noopener">Indie Launch &amp; Compliance Kit →</a>
+        <span class="fine">Free tools stay free; the store is where the printable versions live.</span>
+      </div>
+
+      <section class="block">
+        <div class="prose">
+          <h2>How the numbers are built</h2>
+          <p>Every row uses the platform's own published rate, applied to a domestic US card payment in USD. Nothing is blended or averaged: the model separates the percentage fee, the fixed fee and the monthly subscription, then allocates the subscription across the sales you said you make.</p>
+          <h3>The three lines that matter</h3>
+          <p><strong>Net per sale</strong> is what reaches your bank after all platform fees and your delivery cost. It is the only number that matters for pricing.</p>
+          <p><strong>Take rate</strong> is the total fee as a share of the price. It is the number to compare when the price changes — a fixed 50¢ is 5% of $10 and 1.7% of $29, so the same platform is a different business at a different price.</p>
+          <p><strong>Break-even ROAS</strong> is gross revenue divided by the ad spend that leaves exactly zero profit. If your contribution per order is $17 on a $29 product, break-even ROAS is 29 ÷ 17 = 1.7. Spend more per order than $17 and every sale loses money, however good the campaign looks.</p>
+          <h3>What the model deliberately leaves out</h3>
+          <p>Refund rates, chargebacks ($15–$25 each on Stripe), currency conversion, payout fees, app subscriptions, Shopify's third-party gateway surcharge (2% / 1% / 0.5%), and tax. Each of them moves the answer — add them as delivery cost if you want a conservative view.</p>
+          <h3>Why Gumroad Discover changes the decision</h3>
+          <p>Gumroad is the cheapest channel in this list at 10% + 50¢ on your own traffic, and the most expensive at 30% when a new customer finds you in its marketplace. That is not a flaw in the math; it is a price for distribution. If Discover brings a customer you would never have reached, 30% of a sale you did not have is still more than 100% of nothing — but it belongs in a different column than your direct sales.</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h2>Common questions</h2></div>
+        <div class="faq">
+          <details>
+            <summary>Which platform keeps the most on a $29 product?</summary>
+            <p>On a direct US card payment, Stripe (2.9% + 30¢) keeps the most, because you carry the tax and support burden yourself. Gumroad at 10% + 50¢ costs roughly $3.40 on a $29 sale but files the sales tax and VAT for you. Shopify adds a monthly plan on top, so it only wins once volume is high. The table makes the trade visible instead of arguing about it.</p>
+          </details>
+          <details>
+            <summary>What is a good break-even ROAS?</summary>
+            <p>Break-even is not a target — it is the floor. A break-even ROAS of 1.7 means a 1.7× campaign keeps you at zero and anything above it loses money. Most operators want to clear it by 30–50% so refunds and fixed costs do not eat the margin. Because it depends entirely on contribution per order, two products with the same price can have very different floors.</p>
+          </details>
+          <details>
+            <summary>Does the calculator account for VAT or sales tax?</summary>
+            <p>No. If you are the merchant of record (Stripe, Shopify, Etsy), tax is collected on top of the price and remitted, so it does not change your net — but the compliance work does. If you sell through Gumroad, Paddle or Lemon Squeezy, they are the merchant of record and the tax is not your filing obligation. That difference is worth more than a percentage point or two of fees, and it is why the tool shows the note under each row.</p>
+          </details>
+          <details>
+            <summary>Why is Etsy's fee more than 6.5%?</summary>
+            <p>Because 6.5% is only the transaction fee. Add 3% + 25¢ payment processing on the order total, a 20¢ listing fee per item, and — if an offsite ad brought the buyer — another 15% (12% above $10,000 of annual sales). On a $29 sale with Offsite Ads that is more than 24%, before delivery costs.</p>
+          </details>
+          <details>
+            <summary>Should I add my ad spend as a cost?</summary>
+            <p>Not in this model — it would double-count. The calculator gives you the contribution before advertising, and the break-even ROAS converts it into the maximum you can spend per order. Compare that floor to the ROAS your campaigns actually deliver.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="block tight">
+        <h2>Sources</h2>
+        <ul class="src-list">
+          <li><a href="https://stripe.com/pricing" rel="noopener">Stripe pricing</a> — 2.9% + 30¢ domestic cards; Billing 0.7%; Invoicing 0.4%.</li>
+          <li><a href="https://gumroad.com/pricing" rel="noopener">Gumroad pricing</a> — 10% + 50¢ on your own traffic, 30% through Discover; merchant of record since 1 January 2025.</li>
+          <li><a href="https://www.shopify.com/pricing" rel="noopener">Shopify plans</a> — $39 / $105 / $399 per month with card rates from 2.9% / 2.7% / 2.5% + 30¢.</li>
+          <li><a href="https://www.etsy.com/legal/fees/" rel="noopener">Etsy Fees &amp; Payments Policy</a> — 6.5% transaction fee, 20¢ listing, 15% / 12% Offsite Ads.</li>
+          <li><a href="https://help.etsy.com/hc/en-us/articles/115015628847" rel="noopener">Etsy payment processing fees</a> — United States 3% + 25¢.</li>
+        </ul>
+        <p class="disclaimer">Rates checked 17 December 2026 for a US seller taking USD on a domestic card. Platforms change pricing, publish country-specific rates and add optional products; confirm on the source page before you reprice anything. Not financial advice.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Indie Toolkit — free, single-purpose tools for people who sell their own work. Built and maintained by Andy Neo.</p>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="/tools/invoice-vat-checker.html">VAT checker</a>
+      <a href="/tools/platform-fee-calculator.html">Fee calculator</a>
+      <a href="/tools/saas-launch-checklist.html">Launch checklist</a>
+      <a href="/about.html">About &amp; sources</a>
+      <a href="https://neomark7.gumroad.com" rel="noopener">Store</a>
+      <a href="https://github.com/andystark752/andystark752.github.io" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../assets/fees.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var resultEl = $("result");
+
+  function read() {
+    return {
+      price: $("price").value,
+      units: $("units").value,
+      cogs: $("cogs").value,
+      stripe: $("p-stripe").checked,
+      gumroad: $("p-gumroad").checked,
+      shopify: $("p-shopify").checked,
+      etsy: $("p-etsy").checked,
+      gumroadChannel: $("gumroad-channel").value,
+      shopifyPlan: $("shopify-plan").value,
+      stripeBilling: $("opt-stripe-billing").checked,
+      etsyOffsiteAds: $("opt-etsy-ads").checked
+    };
+  }
+
+  function roas(x) {
+    return x === null || !isFinite(x) ? "—" : x.toFixed(2) + "×";
+  }
+
+  function pctText(x) {
+    return (x * 100).toFixed(1) + "%";
+  }
+
+  function render() {
+    var o = read();
+    var r = FEES.compute(o);
+    var m = FEES.money;
+
+    if (!r.rows.length) {
+      resultEl.innerHTML = '<div class="result-card tone-warn"><div class="result-head"><span class="badge warn">Pick a channel</span><h3>Select at least one platform to compare</h3><p>The calculator needs one channel to compute a fee.</p></div></div>';
+      return;
+    }
+
+    var html = "";
+    html += '<div class="result-card tone-ok">';
+    html += '<div class="result-head">';
+    html += '<span class="badge ok">' + (r.best ? UI.esc(r.best.name) : "") + " keeps the most</span>";
+    html += '<span class="verdict-label">At ' + m(r.price) + " × " + r.units + " sales/month</span>";
+    html += "<h3>" + m(r.best.netPerSale) + " per sale, " + m(r.best.netMonthly) + " a month after fees</h3>";
+    html += "<p>Gross revenue is " + m(r.gross) + " a month. The best channel leaves " + pctText(1 - (r.best.takeRate)) + " of each sale before your delivery cost, and the spread against the worst option is " + m(r.best.netPerSale - r.rows[r.rows.length - 1].netPerSale) + " per sale.</p>";
+    html += '<div class="stats">';
+    html += '<div class="stat"><span class="l">Best net / month</span><span class="v">' + m(r.best.netMonthly) + "</span></div>";
+    html += '<div class="stat"><span class="l">Break-even ROAS</span><span class="v">' + roas(r.best.breakEvenRoas) + "</span></div>";
+    html += '<div class="stat"><span class="l">Max cost per order</span><span class="v">' + (r.best.breakEvenCpa === null ? "—" : m(r.best.breakEvenCpa)) + "</span></div>";
+    html += "</div></div>";
+
+    html += '<div class="result-body">';
+    html += '<div class="table-scroll"><table><caption>Per-sale economics in the order they pay best. Subscription cost is allocated across the sales you entered.</caption><thead><tr>';
+    html += '<th scope="col">Channel</th><th scope="col" class="num">Fees / sale</th><th scope="col" class="num">Net / sale</th><th scope="col" class="num">Take rate</th><th scope="col" class="num">Net / month</th><th scope="col" class="num">Break-even ROAS</th><th scope="col" class="num">Max CPA</th>';
+    html += "</tr></thead><tbody>";
+    r.rows.forEach(function (row) {
+      html += '<tr class="' + (row.best ? "best" : "") + '">';
+      html += "<td><strong>" + UI.esc(row.name) + "</strong><br><span style=\"color:var(--muted);font-size:.8rem\">" + UI.esc(row.sub) + "</span></td>";
+      html += '<td class="num">' + m(row.feesPerSale) + (row.allocatedFixed > 0 ? '<br><span style="color:var(--muted);font-size:.76rem">incl. ' + m(row.allocatedFixed) + " plan</span>" : "") + "</td>";
+      html += '<td class="num">' + m(row.netPerSale) + "</td>";
+      html += '<td class="num">' + pctText(row.takeRate) + "</td>";
+      html += '<td class="num">' + m(row.netMonthly) + "</td>";
+      html += '<td class="num">' + roas(row.breakEvenRoas) + "</td>";
+      html += '<td class="num">' + (row.breakEvenCpa === null ? "—" : m(row.breakEvenCpa)) + "</td>";
+      html += "</tr>";
+    });
+    html += "</tbody></table></div>";
+
+    var max = r.rows[0].netPerSale || 1;
+    html += '<div class="result-section"><h4>What one sale leaves you</h4><div class="bars">';
+    r.rows.forEach(function (row) {
+      var w = Math.max(2, Math.round((row.netPerSale / max) * 100));
+      html += '<div class="bar-row' + (row.best ? " best" : "") + '"><div class="bar-top"><strong>' + UI.esc(row.name) + '</strong><span>' + m(row.netPerSale) + " · " + pctText(1 - row.takeRate) + " kept</span></div>";
+      html += '<div class="bar-track"><div class="bar-fill" style="width:' + w + '%"></div></div></div>';
+    });
+    html += "</div></div>";
+
+    html += '<div class="result-section"><h4>What each fee actually is</h4><ul class="note-list">';
+    r.rows.forEach(function (row) {
+      html += "<li><strong>" + UI.esc(row.name) + "</strong> — " + UI.esc(row.notes) + "</li>";
+    });
+    html += "</ul></div>";
+
+    if (r.best.breakEvenRoas !== null) {
+      html += '<div class="result-section"><h4>The one number for ads</h4><p style="font-size:.92rem;color:var(--ink-2);margin:0 0 8px">On ' + UI.esc(r.best.name) + ", every order contributes " + m(r.best.breakEvenCpa) + " before advertising. Spend less than that per order and the campaign makes money; spend more and it does not, whatever the ROAS dashboard says.</p>";
+      html += '<div class="copybox">Break-even ROAS = ' + m(r.price) + " ÷ " + m(r.best.breakEvenCpa) + " = " + roas(r.best.breakEvenRoas) + "\nBreak-even CPA = " + m(r.best.breakEvenCpa) + "\nAt a 1.5× ROAS your spend per order would be " + m(r.price / 1.5) + " → " + (r.price / 1.5 > r.best.breakEvenCpa ? "a loss per sale" : "still profitable") + "</div></div>";
+    } else {
+      html += '<div class="result-section"><h4>No viable ad spend</h4><p style="font-size:.92rem;color:var(--ink-2);margin:0">At this price and cost, the best channel leaves nothing per sale. Advertising cannot fix a negative contribution — raise the price, cut the fixed costs, or sell more per order.</p></div>';
+    }
+
+    html += "</div></div>";
+    resultEl.innerHTML = html;
+  }
+
+  ["price", "units", "cogs"].forEach(function (id) {
+    $(id).addEventListener("input", UI.debounce(render, 120));
+  });
+  ["p-stripe", "p-gumroad", "p-shopify", "p-etsy", "gumroad-channel", "shopify-plan", "opt-stripe-billing", "opt-etsy-ads"].forEach(function (id) {
+    $(id).addEventListener("change", render);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

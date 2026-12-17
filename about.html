@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About, sources and how these tools are built — Indie Toolkit</title>
+<meta name="description" content="Who builds these free tools, how the numbers are verified, what is deliberately left out, and the official sources behind every rule and fee.">
+<link rel="canonical" href="https://andystark752.github.io/about.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="About Indie Toolkit — sources and method">
+<meta property="og:description" content="How the invoice, fee and launch tools are built, and the official sources behind each number.">
+<meta property="og:url" content="https://andystark752.github.io/about.html">
+<meta property="og:site_name" content="Indie Toolkit">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="sr-only" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="dot" aria-hidden="true">IT</span> Indie Toolkit</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/tools/invoice-vat-checker.html">VAT checker</a>
+      <a href="/tools/platform-fee-calculator.html">Fee calculator</a>
+      <a href="/tools/saas-launch-checklist.html">Launch checklist</a>
+      <a href="/about.html" aria-current="page">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="tool-page">
+    <div class="wrap narrow">
+      <p class="crumb"><a href="/">Tools</a> / About</p>
+      <h1>About these tools</h1>
+      <p class="lede">Three small tools for the admin side of selling your own work. Free to use, no account, no tracking, and every rule or rate is traceable to the authority that publishes it.</p>
+
+      <div class="prose">
+        <h2>Who builds this</h2>
+        <p>I am Andy Neo, an independent developer. I build small, single-file tools and sell templates to freelancers and indie founders through a <a href="https://neomark7.gumroad.com" rel="noopener">Gumroad store</a>. These three tools are the free part of that work: the questions I kept answering for people, turned into something that runs in a browser tab.</p>
+        <p>There is a commercial interest here, and it is disclosed rather than hidden: each tool ends with one card pointing at a paid kit that does the printable version of the same job. The tools work completely without buying anything — no feature is gated, no result is shortened, and nothing asks for an email address.</p>
+
+        <h2>How the numbers are verified</h2>
+        <p>Fees, tax rates and thresholds were read from the primary source on <strong>17 December 2026</strong>, not from a comparison blog. Each page lists the exact pages used. Where two sources disagreed, the authority's own page wins:</p>
+        <ul>
+          <li><strong>VAT and place-of-supply rules:</strong> <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006L0112" rel="noopener">Council Directive 2006/112/EC</a>, plus the European Commission's <a href="https://vat-one-stop-shop.ec.europa.eu/" rel="noopener">OSS guidance</a>.</li>
+          <li><strong>VAT number validation:</strong> <a href="https://ec.europa.eu/taxation_customs/vies/" rel="noopener">VIES</a>. The tool checks the format locally and links to VIES; only VIES can confirm a number is active.</li>
+          <li><strong>UK:</strong> <a href="https://www.gov.uk/vat-registration/when-to-register" rel="noopener">GOV.UK VAT registration</a> and the reverse-charge guidance for services bought from abroad.</li>
+          <li><strong>Platform fees:</strong> <a href="https://stripe.com/pricing" rel="noopener">Stripe</a>, <a href="https://gumroad.com/pricing" rel="noopener">Gumroad</a>, <a href="https://www.shopify.com/pricing" rel="noopener">Shopify</a> and <a href="https://www.etsy.com/legal/fees/" rel="noopener">Etsy</a> pricing pages, read on the same date.</li>
+          <li><strong>US tax forms:</strong> <a href="https://www.irs.gov/forms-pubs/about-form-w-9" rel="noopener">IRS Form W-9</a> and 1099-NEC.</li>
+        </ul>
+
+        <h2>What the tools deliberately do not do</h2>
+        <p>They do not file anything, store your data, or pretend to know facts they cannot see. The VAT checker cannot know whether you have a fixed establishment abroad, whether a marketplace is the deemed supplier for your sale, or how your country words a particular declaration. The fee calculator assumes a US seller taking USD on a domestic card; other countries have different card rates and different fixed fees. The checklist describes common requirements for EU, UK and US customers, not every regulated industry.</p>
+        <p>Where an answer depends on something the tool cannot see, it says so in the result rather than guessing. A result is the question to take to your accountant, not a substitute for one.</p>
+
+        <h2>How it is built</h2>
+        <p>Static HTML, CSS and JavaScript, served by GitHub Pages from a public repository. No framework, no build step, no third-party fonts and no analytics — which also means you can read the source, fork it, or run it from a USB stick. The checklist is the only thing that writes anything, and only to your own browser's local storage.</p>
+        <p>Corrections are welcome: open an issue on the <a href="https://github.com/andystark752/andystark752.github.io" rel="noopener">repository</a>. If a rate has changed, the fix ships the same day.</p>
+      </div>
+
+      <p class="disclaimer">Nothing on this site is legal, tax, accounting or financial advice. Rules and prices change; every figure carries the date it was checked and a link to its source so you can confirm it before a decision that matters.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Indie Toolkit — free, single-purpose tools for people who sell their own work. Built and maintained by Andy Neo.</p>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="/tools/invoice-vat-checker.html">VAT checker</a>
+      <a href="/tools/platform-fee-calculator.html">Fee calculator</a>
+      <a href="/tools/saas-launch-checklist.html">Launch checklist</a>
+      <a href="/about.html">About &amp; sources</a>
+      <a href="https://neomark7.gumroad.com" rel="noopener">Store</a>
+      <a href="https://github.com/andystark752/andystark752.github.io" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

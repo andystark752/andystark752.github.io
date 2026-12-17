@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EU &amp; Global Invoice VAT Compliance Checker (Free) — Reverse Charge Wording</title>
+<meta name="description" content="See which invoice fields are legally required, whether to charge VAT, and the exact EU reverse-charge wording to print. Free, no sign-up, 45 countries.">
+<link rel="canonical" href="https://andystark752.github.io/tools/invoice-vat-checker.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Invoice &amp; VAT compliance checker — free reverse-charge wording">
+<meta property="og:description" content="Which fields a cross-border invoice needs, whether VAT applies, and the statement to print. EU, UK, US and 40+ more.">
+<meta property="og:url" content="https://andystark752.github.io/tools/invoice-vat-checker.html">
+<meta property="og:site_name" content="Indie Toolkit">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Invoice & VAT Compliance Checker",
+  "url": "https://andystark752.github.io/tools/invoice-vat-checker.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "Checks which invoice fields are required and whether VAT applies for a cross-border sale, and prints the EU reverse-charge wording."
+}
+</script>
+</head>
+<body>
+<a class="sr-only" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="dot" aria-hidden="true">IT</span> Indie Toolkit</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/tools/invoice-vat-checker.html" aria-current="page">VAT checker</a>
+      <a href="/tools/platform-fee-calculator.html">Fee calculator</a>
+      <a href="/tools/saas-launch-checklist.html">Launch checklist</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="tool-page">
+    <div class="wrap">
+      <p class="crumb"><a href="/">Tools</a> / Invoice &amp; VAT checker</p>
+      <h1>Invoice &amp; VAT compliance checker</h1>
+      <p class="lede">Tell it who is selling to whom. It tells you whether to charge VAT, which fields are legally required, and the exact statement to print — including the EU reverse-charge wording tax offices expect word for word.</p>
+
+      <div class="panel">
+        <h2>Your sale</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="seller">You are established in</label>
+            <select id="seller"></select>
+          </div>
+          <div class="field">
+            <label for="buyer">The customer is in</label>
+            <select id="buyer"></select>
+          </div>
+          <div class="field">
+            <label for="supply">What you are selling</label>
+            <select id="supply">
+              <option value="services">Services (consulting, design, dev, coaching)</option>
+              <option value="digital">Digital product (download, SaaS, course)</option>
+              <option value="goods">Physical goods</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="hint" style="font-weight:600;color:var(--ink-2);font-size:.82rem">Customer type</span>
+            <div class="seg" role="radiogroup" aria-label="Customer type">
+              <label><input type="radio" name="ctype" value="b2b" checked><span>Business (B2B)</span></label>
+              <label><input type="radio" name="ctype" value="b2c"><span>Consumer (B2C)</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="buyervat">Customer VAT / tax ID <span class="hint">(if they gave you one)</span></label>
+            <input type="text" id="buyervat" placeholder="e.g. DE123456789" autocomplete="off" spellcheck="false">
+            <span class="hint" id="vatformat"></span>
+          </div>
+          <div class="field">
+            <span class="hint" style="font-weight:600;color:var(--ink-2);font-size:.82rem">Registration</span>
+            <label class="check"><input type="checkbox" id="registered" checked> I am registered for VAT/GST at home</label>
+            <span class="hint">Unregistered changes the answer for domestic sales.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="result" id="result" aria-live="polite"></div>
+
+      <div class="upsell">
+        <span class="eyebrow">Need it on the invoice itself?</span>
+        <p>Quote &amp; Invoice Studio puts this logic inside the document: six country tax profiles, the reverse-charge declaration filled in from your client record, three print themes and a cash-flow tracker. $14, one file, no subscription.</p>
+        <a class="link" href="https://neomark7.gumroad.com" rel="noopener">Quote &amp; Invoice Studio →</a>
+        <span class="fine">Free tools stay free; the store is where the printable versions live.</span>
+      </div>
+
+      <section class="block">
+        <div class="prose">
+          <h2>What this check actually decides</h2>
+          <p>Cross-border invoicing is not one rule with variations; it is five different regimes that share a form. The checker puts your sale into one of them and shows the evidence trail that regime requires.</p>
+          <h3>1. Same country</h3>
+          <p>Domestic supply. You charge your own standard rate, print your own VAT number, and report on your domestic return. The reverse charge does not apply — except in a handful of domestic sectors (construction, scrap, some electronics) where national law introduces it separately.</p>
+          <h3>2. EU to EU, business customer</h3>
+          <p>The place of supply moves to the customer's country. You charge <strong>no VAT</strong>, print both VAT numbers, write “Reverse charge” and cite Article 196. Before you do, the customer's VAT ID must be valid in VIES — without it the zero-rating falls away and you owe your own rate. The sale also goes on your EC Sales List.</p>
+          <h3>3. EU to EU, consumer</h3>
+          <p>For goods and digital services this depends on a single number: <strong>€10,000</strong> of cross-border B2C sales across the whole EU per year. Below it you charge your home rate; above it you charge the customer's rate and file through the Union One-Stop Shop. Non-digital services stay at your home rate.</p>
+          <h3>4. EU to outside the EU</h3>
+          <p>Services: outside the scope of EU VAT, with the article that says so. Goods: a zero-rated export, which is only zero-rated if you can prove the export with a customs declaration.</p>
+          <h3>5. Outside the EU to an EU customer</h3>
+          <p>Business customers self-assess under the reverse charge and need your invoice to say so. Consumers buying digital services must be charged the destination rate from the first sale — there is no €10,000 threshold for non-EU suppliers.</p>
+          <p>The one thing no checker can do is see your facts. Whether you have a fixed establishment abroad, whether a marketplace is the deemed supplier, whether your platform already collected the VAT — those turn a simple answer into a different one, and they are the first thing an accountant will ask about.</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h2>Common questions</h2></div>
+        <div class="faq">
+          <details>
+            <summary>Do I need the customer's VAT number to invoice an EU business?</summary>
+            <p>To invoice <em>without</em> VAT, yes. An intra-EU B2B service or supply of goods is only zero-rated when the customer is a taxable person identified for VAT in another member state. Without a valid number you charge your own VAT rate; you can credit-note it later, but the customer will already have paid the wrong amount and their accountant will notice.</p>
+          </details>
+          <details>
+            <summary>Is a VIES check enough?</summary>
+            <p>It is the check that counts, but save the result with a timestamp and keep it with the invoice. VIES only confirms that the number is registered for intra-EU trade at the moment you ask; it does not prove the customer is a business in every other sense, and it sometimes reports a valid number as unknown.</p>
+          </details>
+          <details>
+            <summary>What exactly must the reverse-charge line say?</summary>
+            <p>The invoice must state that the VAT is to be accounted for by the recipient, and it must show both VAT identification numbers. The commonly accepted wording is “Reverse charge: VAT to be accounted for by the recipient (Article 196, Council Directive 2006/112/EC)”. Some member states add their own required phrase — the tool prints the standard one and flags where local wording is needed.</p>
+          </details>
+          <details>
+            <summary>Does a US seller charge VAT to an EU customer?</summary>
+            <p>Not on a B2B service: the EU business accounts for the VAT itself under the reverse charge, and your invoice should say so with the customer's VAT number on it. Digital sales to EU <em>consumers</em> are different: you register for the non-Union OSS and charge the destination rate from the first sale.</p>
+          </details>
+          <details>
+            <summary>Why does the tool mark my registration as a problem?</summary>
+            <p>For a domestic sale, charging VAT without being registered is an offence, and so is printing a VAT number you do not have. If you are under the registration threshold, the correct invoice has no tax line at all — not a zero-rated one.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="block tight">
+        <h2>Sources</h2>
+        <ul class="src-list">
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006L0112" rel="noopener">Council Directive 2006/112/EC</a> — Articles 44–45 (place of supply), 138 (intra-EU goods), 146 (export), 196 (reverse charge), 226 (invoice content).</li>
+          <li><a href="https://ec.europa.eu/taxation_customs/vies/" rel="noopener">VIES</a> — official EU VAT number validation.</li>
+          <li><a href="https://vat-one-stop-shop.ec.europa.eu/" rel="noopener">European Commission — One-Stop Shop</a> — the €10,000 threshold, Union and non-Union schemes.</li>
+          <li><a href="https://www.gov.uk/vat-registration/when-to-register" rel="noopener">GOV.UK — when to register for VAT</a> — the £90,000 threshold and the reverse charge for services bought from abroad.</li>
+          <li><a href="https://www.irs.gov/forms-pubs/about-form-w-9" rel="noopener">IRS — Form W-9</a> and <a href="https://www.irs.gov/pub/irs-pdf/f1099msc.pdf" rel="noopener">1099-NEC</a> for US business payments.</li>
+          <li>Standard VAT rates per country: national tax authority pages, cross-checked against the European Commission's <a href="https://taxation-customs.ec.europa.eu/taxation/vat/how-vat-works/vat-rates_en" rel="noopener">VAT rates</a> summary — checked 17 December 2026.</li>
+        </ul>
+        <p class="disclaimer">This is a quick compliance check built from published rules, not legal or tax advice, and it does not know your facts: fixed establishments, deemed-supplier marketplaces, special schemes, exemptions and local wording all change the answer. Verify anything that carries money or penalty with your accountant or the authority's own page. Rates and thresholds checked 17 December 2026.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Indie Toolkit — free, single-purpose tools for people who sell their own work. Built and maintained by Andy Neo.</p>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="/tools/invoice-vat-checker.html">VAT checker</a>
+      <a href="/tools/platform-fee-calculator.html">Fee calculator</a>
+      <a href="/tools/saas-launch-checklist.html">Launch checklist</a>
+      <a href="/about.html">About &amp; sources</a>
+      <a href="https://neomark7.gumroad.com" rel="noopener">Store</a>
+      <a href="https://github.com/andystark752/andystark752.github.io" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../assets/countries.js"></script>
+<script src="../assets/vat.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var seller = document.getElementById("seller");
+  var buyer = document.getElementById("buyer");
+  var supply = document.getElementById("supply");
+  var buyerVat = document.getElementById("buyervat");
+  var registered = document.getElementById("registered");
+  var resultEl = document.getElementById("result");
+  var formatEl = document.getElementById("vatformat");
+
+  UI.fillCountries(seller, "NL");
+  UI.fillCountries(buyer, "DE");
+
+  function ctype() {
+    var r = document.querySelector('input[name="ctype"]:checked');
+    return r ? r.value : "b2b";
+  }
+
+  function read() {
+    return {
+      seller: seller.value,
+      buyer: buyer.value,
+      supply: supply.value,
+      isB2B: ctype() === "b2b",
+      buyerVat: buyerVat.value,
+      sellerRegistered: registered.checked
+    };
+  }
+
+  function render() {
+    var o = read();
+    var r;
+    try { r = VAT.assess(o); }
+    catch (e) { resultEl.innerHTML = ""; return; }
+
+    var isB2B = o.isB2B;
+    var html = "";
+    html += '<div class="result-card tone-' + r.tone + '">';
+    html += '<div class="result-head">';
+    html += '<span class="badge ' + r.badge.type + '">' + UI.esc(r.badge.text) + '</span>';
+    html += '<span class="verdict-label">' + UI.esc(r.seller.n + " → " + r.buyer.n + " · " + (isB2B ? "B2B" : "B2C") + " · " + o.supply) + '</span>';
+    html += "<h3>" + UI.esc(r.headline) + "</h3>";
+    html += "<p>" + UI.esc(r.summary) + "</p>";
+    html += '<div class="stats">';
+    r.stat.forEach(function (s) {
+      html += '<div class="stat"><span class="l">' + UI.esc(s.label) + '</span><span class="v">' + UI.esc(s.value) + "</span></div>";
+    });
+    html += "</div></div>";
+
+    html += '<div class="result-body split">';
+    /* left: fields */
+    html += "<div>";
+    r.fields.forEach(function (f) {
+      var cls = f.kind === "optional" ? "optional" : (f.kind === "blocked" ? "blocked" : "");
+      html += '<div class="result-section"><h4>' + UI.esc(f.title) + "</h4>";
+      html += '<ul class="field-list ' + cls + '">';
+      f.items.forEach(function (i) { html += "<li>" + UI.esc(i) + "</li>"; });
+      html += "</ul></div>";
+    });
+    html += "</div>";
+
+    /* right: wording + checks + refs */
+    html += "<div>";
+    if (r.wording) {
+      html += '<div class="result-section"><div class="copybar"><h4>' + UI.esc(r.wording.title) + '</h4>';
+      html += '<button class="btn secondary small" type="button" id="copywording">Copy</button></div>';
+      html += '<pre class="copybox" id="wordingbox">' + UI.esc(r.wording.text) + "</pre>";
+      html += '<p class="copy-status" id="copystatus" role="status"></p></div>';
+    }
+    if (r.checks.length) {
+      html += '<div class="result-section"><h4>Before you send it</h4><ul class="note-list">';
+      r.checks.forEach(function (c) {
+        html += '<li class="' + (c.level === "alert" ? "alert" : (c.level === "good" ? "good" : "")) + '">' + UI.esc(c.text) + "</li>";
+      });
+      html += "</ul></div>";
+    }
+    if (r.refs.length) {
+      html += '<div class="result-section"><h4>Official register</h4><ul class="src-list">';
+      r.refs.forEach(function (f) {
+        html += '<li><a href="' + UI.esc(f.url) + '" rel="noopener">' + UI.esc(f.label) + "</a></li>";
+      });
+      html += "</ul></div>";
+    }
+    html += "</div></div></div>";
+    resultEl.innerHTML = html;
+
+    var copyBtn = document.getElementById("copywording");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        UI.copy(r.wording.text, function (ok) {
+          var st = document.getElementById("copystatus");
+          if (st) st.textContent = ok ? "Copied — paste it next to the total." : "Select the text above and copy it.";
+        });
+      });
+    }
+
+    /* VAT ID format hint */
+    var b = COUNTRY(o.buyer);
+    if (buyerVat.value.trim() && b) {
+      var ok = new RegExp(b.idRe, "i").test(buyerVat.value.trim());
+      formatEl.textContent = ok
+        ? "Format looks like a valid " + b.n + " " + b.idName + ". Validate it in VIES before relying on it."
+        : "That does not match the " + b.n + " format (" + b.idEx + ").";
+      formatEl.style.color = ok ? "var(--ok)" : "var(--danger)";
+    } else {
+      formatEl.textContent = "";
+    }
+  }
+
+  [seller, buyer, supply, registered].forEach(function (el) {
+    el.addEventListener("change", render);
+  });
+  buyerVat.addEventListener("input", render);
+  document.querySelectorAll('input[name="ctype"]').forEach(function (el) {
+    el.addEventListener("change", render);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

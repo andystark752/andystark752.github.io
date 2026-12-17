@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Static checks for the Indie Toolkit site: structure, SEO fields, links, assets.
+
+    python3 tests/test_pages.py
+"""
+
+import os
+import re
+import sys
+from html.parser import HTMLParser
+
+import quickjs
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGES = [
+    "index.html",
+    "about.html",
+    "404.html",
+    "tools/invoice-vat-checker.html",
+    "tools/platform-fee-calculator.html",
+    "tools/saas-launch-checklist.html",
+]
+
+FAILS = []
+PASSES = 0
+
+
+def check(name, cond, detail=""):
+    global PASSES
+    if cond:
+        PASSES += 1
+    else:
+        FAILS.append(f"{name}: {detail}")
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.title = ""
+        self.metas = []
+        self.links = []
+        self.scripts = []
+        self.h1 = 0
+        self.h2 = 0
+        self.html_attrs = {}
+        self.in_title = False
+        self.text = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "html":
+            self.html_attrs = a
+        elif tag == "title":
+            self.in_title = True
+        elif tag == "meta":
+            self.metas.append(a)
+        elif tag == "link":
+            self.links.append(a)
+        elif tag == "script":
+            self.scripts.append(a)
+        elif tag == "h1":
+            self.h1 += 1
+        elif tag == "h2":
+            self.h2 += 1
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+        else:
+            self.text.append(data)
+
+
+def meta(page, name):
+    for m in page.metas:
+        if m.get("name") == name or m.get("property") == name:
+            return m.get("content", "")
+    return None
+
+
+def resolve(url):
+    if url.startswith("http://") or url.startswith("https://"):
+        return None
+    if url.startswith("#") or url.startswith("mailto:"):
+        return None
+    clean = url.split("#")[0].split("?")[0]
+    if not clean:
+        return None
+    if clean.startswith("/"):
+        rel = clean.lstrip("/")
+    else:
+        rel = clean
+    if rel == "" or rel.endswith("/"):
+        rel = rel + "index.html"
+    return rel
+
+
+def main():
+    parsed = {}
+    for rel in PAGES:
+        path = os.path.join(ROOT, rel)
+        check(f"{rel} exists", os.path.isfile(path))
+        with open(path, encoding="utf-8") as fh:
+            html = fh.read()
+        p = Page()
+        p.feed(html)
+        parsed[rel] = (p, html)
+        # Script bodies are code, not markup: strip them before link/asset scans.
+        markup = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S)
+
+        check(f"{rel} lang", p.html_attrs.get("lang") == "en", p.html_attrs.get("lang"))
+        check(f"{rel} one h1", p.h1 == 1, p.h1)
+        check(f"{rel} title length", 25 <= len(p.title.strip()) <= 78, len(p.title.strip()))
+        desc = meta(p, "description") or ""
+        if rel != "404.html":
+            check(f"{rel} description", 80 <= len(desc) <= 175, len(desc))
+        has_canonical = bool(meta(p, "canonical") or [l for l in p.links if l.get("rel") == "canonical"])
+        if rel != "404.html":
+            check(f"{rel} canonical", has_canonical, "missing")
+        else:
+            check("404 noindex", meta(p, "robots") == "noindex", meta(p, "robots"))
+        check(f"{rel} viewport", any(m.get("name") == "viewport" for m in p.metas), "missing")
+        check(f"{rel} favicon", any(l.get("rel") == "icon" for l in p.links), "missing")
+        check(f"{rel} stylesheet", any(l.get("rel") == "stylesheet" for l in p.links), "missing")
+        check(f"{rel} no external scripts", not any((s.get("src") or "").startswith("http") for s in p.scripts),
+              [s.get("src") for s in p.scripts])
+        check(f"{rel} no external css", not any((l.get("href") or "").startswith("http") for l in p.links if l.get("rel") == "stylesheet"),
+              "external css")
+        if rel != "404.html":
+            check(f"{rel} gumroad link only to the store",
+                  "neomark7.gumroad.com" in markup and "gumroad.com/l/" not in markup, "check links")
+        if rel != "404.html":
+            check(f"{rel} og title", bool(meta(p, "og:title")), "missing")
+            check(f"{rel} og image-less card ok", bool(meta(p, "twitter:card")), "missing")
+
+        # internal links resolve
+        if rel != "404.html":
+            for href in re.findall(r'href="([^"]+)"', markup):
+                target = resolve(href)
+                if target and not target.startswith("http"):
+                    if href.startswith("/"):
+                        ok = os.path.isfile(os.path.join(ROOT, target))
+                    else:
+                        ok = os.path.isfile(os.path.join(ROOT, os.path.dirname(rel), target))
+                    check(f"{rel} link {href}", ok, "missing file")
+        # local assets referenced by src/href exist
+        for src in re.findall(r'(?:src|href)="((?!http|#|mailto:)[^"]+\.(?:js|css|svg|png|xml))"', markup):
+            base = ROOT if src.startswith("/") else os.path.join(ROOT, os.path.dirname(rel))
+            check(f"{rel} asset {src}", os.path.isfile(os.path.join(base, src.lstrip('/'))), "missing")
+
+    # script order: dependencies before users
+    inv = parsed["tools/invoice-vat-checker.html"][1]
+    check("vat page loads countries before vat.js", inv.index("countries.js") < inv.index("vat.js"), "order")
+    fee_page = parsed["tools/platform-fee-calculator.html"][1]
+    check("fee page loads fees.js", "assets/fees.js" in fee_page, "missing")
+    chk_page = parsed["tools/saas-launch-checklist.html"][1]
+    check("checklist page loads checklist.js", "assets/checklist.js" in chk_page, "missing")
+
+    # nav consistency
+    for rel, (p, html) in parsed.items():
+        if rel == "404.html":
+            continue
+        for other in ("/tools/invoice-vat-checker.html", "/tools/platform-fee-calculator.html",
+                      "/tools/saas-launch-checklist.html", "/about.html"):
+            check(f"{rel} nav {other}", 'href="%s"' % other in html, "missing nav link")
+
+    # sitemap
+    with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as fh:
+        sm = fh.read()
+    for loc in re.findall(r"<loc>https://andystark752.github.io(/[^<]*)</loc>", sm):
+        rel = loc.lstrip("/") or "index.html"
+        if rel.endswith("/"):
+            rel += "index.html"
+        check(f"sitemap {loc}", os.path.isfile(os.path.join(ROOT, rel)), "missing page")
+
+    # robots + .nojekyll
+    with open(os.path.join(ROOT, "robots.txt"), encoding="utf-8") as fh:
+        robots = fh.read()
+    check("robots sitemap", "sitemap.xml" in robots, robots)
+    check(".nojekyll", os.path.exists(os.path.join(ROOT, ".nojekyll")), "missing")
+
+    # CSS sanity: balanced braces, no viewport-sized fixed widths, mobile media query
+    with open(os.path.join(ROOT, "assets/site.css"), encoding="utf-8") as fh:
+        css = fh.read()
+    check("css braces", css.count("{") == css.count("}"), (css.count("{"), css.count("}")))
+    check("css no 100vw", "100vw" not in css, "100vw found")
+    check("css mobile query", "@media (max-width: 640px)" in css, "missing")
+    check("css table scroll wrapper", ".table-scroll" in css, "missing")
+    non_media = [ln for ln in css.splitlines() if "min-width:" in ln and not ln.strip().startswith("@media")]
+    wide = [int(n) for ln in non_media for n in re.findall(r"min-width:\s*(\d+)px", ln) if int(n) > 390]
+    check("wide min-widths are wrapped", wide == [560], wide)
+
+    # JS files compile in a JS engine
+    ctx = quickjs.Context()
+    ctx.eval("var window = {localStorage:{getItem:function(){return null},setItem:function(){}}};")
+    for js in ("countries.js", "vat.js", "fees.js", "checklist.js", "app.js"):
+        path = os.path.join(ROOT, "assets", js)
+        try:
+            with open(path, encoding="utf-8") as fh:
+                ctx.eval(fh.read())
+            check(f"{js} parses", True)
+        except Exception as exc:  # noqa: BLE001
+            check(f"{js} parses", False, repr(exc))
+
+    # heading structure of the article pages
+    for rel in ("tools/invoice-vat-checker.html", "tools/platform-fee-calculator.html"):
+        p, _ = parsed[rel]
+        check(f"{rel} has sections", p.h2 >= 3, p.h2)
+
+
+    # Inline scripts: compile (not run) each one in a JS engine, and confirm every
+    # element id the script reaches for exists in the markup.
+    ctx2 = quickjs.Context()
+    for rel in PAGES:
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+            html = fh.read()
+        markup = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S)
+        ids = set(re.findall(r'id="([^"]+)"', markup))
+        for i, code in enumerate(re.findall(r'<script(?![^>]*src=)(?![^>]*ld\+json)[^>]*>(.*?)</script>', html, flags=re.S)):
+            try:
+                ctx2.eval("(function(){" + code + "\n})")
+                check(f"{rel} inline script {i} parses", True)
+            except Exception as exc:  # noqa: BLE001
+                check(f"{rel} inline script {i} parses", False, repr(exc))
+            for gid in re.findall(r'getElementById\("([^"]+)"\)', code):
+                if gid in ("copywording", "wordingbox", "copystatus"):
+                    continue  # injected with the result
+                check(f"{rel} id {gid}", gid in ids, "referenced but not in markup")
+            for q in re.findall(r'querySelector(?:All)?\("([^"]+)"\)', code):
+                check(f"{rel} selector {q}", q.startswith((".", "#", "input", "select", "textarea")), q)
+
+    print(f"{PASSES}/{PASSES + len(FAILS)} checks passed")
+    if FAILS:
+        print("\nFAILURES:")
+        for f in FAILS:
+            print(" -", f)
+        sys.exit(1)
+    print("pages: OK")
+
+
+if __name__ == "__main__":
+    main()

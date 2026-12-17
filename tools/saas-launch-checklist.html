@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indie SaaS Pre-Launch Readiness Checklist (32 Checks, Free)</title>
+<meta name="description" content="A weighted 32-point pre-launch checklist for indie SaaS: legal pages, payments and tax, product trust, discovery, operations and measurement. Free, saved locally.">
+<link rel="canonical" href="https://andystark752.github.io/tools/saas-launch-checklist.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pre-launch readiness checklist for indie SaaS">
+<meta property="og:description" content="32 weighted checks across legal, payments, product, discovery, operations and measurement — with the launch blockers marked.">
+<meta property="og:url" content="https://andystark752.github.io/tools/saas-launch-checklist.html">
+<meta property="og:site_name" content="Indie Toolkit">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Pre-Launch Readiness Checklist",
+  "url": "https://andystark752.github.io/tools/saas-launch-checklist.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "A weighted 32-item pre-launch checklist for indie software and digital products."
+}
+</script>
+</head>
+<body>
+<a class="sr-only" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="dot" aria-hidden="true">IT</span> Indie Toolkit</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/tools/invoice-vat-checker.html">VAT checker</a>
+      <a href="/tools/platform-fee-calculator.html">Fee calculator</a>
+      <a href="/tools/saas-launch-checklist.html" aria-current="page">Launch checklist</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="tool-page">
+    <div class="wrap">
+      <p class="crumb"><a href="/">Tools</a> / Launch checklist</p>
+      <h1>Pre-launch readiness checklist</h1>
+      <p class="lede">32 checks that decide whether a launch survives contact with a real customer. Weighted, because “refund policy” and “favicon” are not the same kind of unfinished. Progress is saved in this browser only.</p>
+
+      <div class="cl-progress">
+        <div>
+          <div class="cl-score" id="score">0<small>%</small></div>
+          <div style="font-size:.8rem;color:var(--muted);margin-top:4px" id="scoreline">of the weighted checklist</div>
+        </div>
+        <div class="cl-meter">
+          <div class="bar-track"><div class="bar-fill" id="meter" style="width:0%"></div></div>
+          <p id="countline">0 of 32 checks done</p>
+        </div>
+        <div class="btn-row" style="margin:0">
+          <button class="btn secondary small" type="button" id="export">Export .md</button>
+          <button class="btn secondary small" type="button" id="copyall">Copy</button>
+          <button class="btn secondary small" type="button" id="print">Print</button>
+          <button class="btn secondary small" type="button" id="reset">Reset</button>
+        </div>
+      </div>
+      <p class="copy-status" id="status" role="status"></p>
+
+      <div class="panel" id="summary-panel" style="margin-top:18px">
+        <h2 style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">Your next three <span class="hint" style="font-weight:500;font-size:.8rem;color:var(--muted)" id="remaining"></span></h2>
+        <div class="cl-summary">
+          <div>
+            <h3 style="font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)">Do these next</h3>
+            <ul class="note-list" id="next-list"></ul>
+          </div>
+          <div>
+            <h3 style="font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)">Launch blockers still open</h3>
+            <ul class="note-list" id="blocker-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="sections"></div>
+
+      <div class="upsell">
+        <span class="eyebrow">Want the long version, offline?</span>
+        <p>The Indie Launch &amp; Compliance Kit turns these checks into files: six editable legal templates (privacy, terms, refunds, cookies, acceptable use, DMCA), a policy generator that writes them for your product, 46 verified launch channels with cost and review time, and a tracker with live ROI formulas. $29, one download, no subscription.</p>
+        <a class="link" href="https://neomark7.gumroad.com" rel="noopener">Indie Launch &amp; Compliance Kit →</a>
+        <span class="fine">Free tools stay free; the store is where the printable versions live.</span>
+      </div>
+
+      <section class="block">
+        <div class="prose">
+          <h2>Why these 32 and not the other 200</h2>
+          <p>A pre-launch list that includes everything is a list nobody finishes. These are the items that either block money from arriving or cause a problem that costs more to fix after launch than before it. Each one is weighted: a blocker at 3, a serious gap at 2, a polish item at 1. Your score is the weighted share, so ticking the easy items first will not flatter it.</p>
+          <h3>What “blocker” means here</h3>
+          <p>Not “important” — <em>blocking</em>. A missing privacy policy stops Stripe, Gumroad or an app store from approving you. An unverified payout account means the money arrives nowhere. A payment that has never been tested with a real card means you do not know whether the webhook, the receipt and the entitlement actually work. Untested backups and missing 2FA are the two that only hurt once, and hurt badly.</p>
+          <h3>The order that works</h3>
+          <p>Payments and legal first, because they have external waiting time — bank verification and platform review. Product and first-run next, because that is what the first visitor judges. Discovery last, because a directory listing for a product that cannot take payment converts nothing and wastes the one-time attention a launch gets.</p>
+          <h3>How to use the score</h3>
+          <p>Below 60% with open blockers: do not launch, but do start the waiting steps today. Between 60% and 85%: launch small — a handful of people you can support personally — and fix the rest in public. Above 85% with no blockers: the checklist is no longer your bottleneck; distribution is.</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h2>Common questions</h2></div>
+        <div class="faq">
+          <details>
+            <summary>Where is my progress stored?</summary>
+            <p>In this browser's local storage, under a single key. It never leaves your device and there is no account. Clearing site data or opening the page in another browser starts fresh — use Export to keep a copy.</p>
+          </details>
+          <details>
+            <summary>Do I need all six legal templates before launch?</summary>
+            <p>Privacy policy and terms are the two that gate payment providers. A refund policy is a legal requirement for EU consumers and a practical necessity everywhere. Cookie policy, acceptable use and DMCA matter when you use non-essential cookies, host user content, or allow uploads — not necessarily on day one.</p>
+          </details>
+          <details>
+            <summary>Is a checklist enough?</summary>
+            <p>For operations, mostly yes. For legal text, no: a generated policy is a starting point that has to match what your product actually does. That is why the kit ships editable documents rather than a single “generate and forget” button.</p>
+          </details>
+        </div>
+      </section>
+
+      <p class="disclaimer">This checklist reflects common requirements as of December 2026 for products sold online to EU, UK and US customers. It is not legal advice, and it does not replace a lawyer for anything involving health, finance, children's data or regulated industries.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Indie Toolkit — free, single-purpose tools for people who sell their own work. Built and maintained by Andy Neo.</p>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="/tools/invoice-vat-checker.html">VAT checker</a>
+      <a href="/tools/platform-fee-calculator.html">Fee calculator</a>
+      <a href="/tools/saas-launch-checklist.html">Launch checklist</a>
+      <a href="/about.html">About &amp; sources</a>
+      <a href="https://neomark7.gumroad.com" rel="noopener">Store</a>
+      <a href="https://github.com/andystark752/andystark752.github.io" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../assets/checklist.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var state = CHECKLIST.load();
+  var sectionsEl = document.getElementById("sections");
+  var scoreEl = document.getElementById("score");
+  var meterEl = document.getElementById("meter");
+  var countEl = document.getElementById("countline");
+  var scorelineEl = document.getElementById("scoreline");
+  var nextEl = document.getElementById("next-list");
+  var blockerEl = document.getElementById("blocker-list");
+  var remainingEl = document.getElementById("remaining");
+  var statusEl = document.getElementById("status");
+
+  function itemHTML(item) {
+    var checked = !!state[item.id];
+    var tag = item.sev === "blocker" ? '<span class="tag">blocker</span>' : (item.sev === "should" ? '<span class="tag should">should</span>' : "");
+    return '<li><label class="cl-item' + (checked ? " done" : "") + '" data-id="' + item.id + '">' +
+      '<input type="checkbox"' + (checked ? " checked" : "") + ' data-id="' + item.id + '" aria-describedby="why-' + item.id + '">' +
+      '<span><span class="cl-title">' + UI.esc(item.t) + tag + '</span>' +
+      '<span class="cl-why" id="why-' + item.id + '">' + UI.esc(item.why) + "</span></span></label></li>";
+  }
+
+  function build() {
+    var html = "";
+    CHECKLIST.SECTIONS.forEach(function (s) {
+      html += '<section class="cl-section" id="sec-' + s.id + '">';
+      html += '<header><h3>' + UI.esc(s.title) + '</h3><span id="seccount-' + s.id + '"></span></header>';
+      html += '<p style="margin:0;padding:10px 18px 0;font-size:.86rem;color:var(--muted)">' + UI.esc(s.blurb) + "</p>";
+      html += '<ul class="cl-items">';
+      s.items.forEach(function (i) { html += itemHTML(i); });
+      html += "</ul></section>";
+    });
+    sectionsEl.innerHTML = html;
+
+    sectionsEl.addEventListener("change", function (ev) {
+      var id = ev.target.getAttribute("data-id");
+      if (!id) return;
+      state[id] = ev.target.checked;
+      if (!ev.target.checked) delete state[id];
+      CHECKLIST.save(state);
+      var label = ev.target.closest(".cl-item");
+      if (label) label.classList.toggle("done", ev.target.checked);
+      update();
+    });
+  }
+
+  function update() {
+    var s = CHECKLIST.score(state);
+    var total = CHECKLIST.all().length;
+    scoreEl.innerHTML = s.pct + "<small>%</small>";
+    meterEl.style.width = s.pct + "%";
+    countEl.textContent = CHECKLIST.all().filter(function (i) { return state[i.id]; }).length + " of " + total + " checks done · weighted " + s.done + "/" + s.total;
+    scorelineEl.textContent = s.pct >= 85 ? "ready to launch" : (s.pct >= 60 ? "launch small, keep fixing" : "not yet — start the waiting steps now");
+
+    CHECKLIST.SECTIONS.forEach(function (sec) {
+      var ss = CHECKLIST.sectionScore(sec, state);
+      var el = document.getElementById("seccount-" + sec.id);
+      if (el) el.textContent = ss.checked + "/" + ss.count;
+    });
+
+    nextEl.innerHTML = s.next.map(function (i) {
+      return '<li class="good"><strong>' + UI.esc(i.t) + "</strong> — " + UI.esc(i.why.split(". ")[0]) + ".</li>";
+    }).join("") || '<li class="good">Nothing left. Go and find the bottleneck somewhere else.</li>';
+
+    blockerEl.innerHTML = s.blockers.length
+      ? s.blockers.map(function (i) { return '<li class="alert">' + UI.esc(i.t) + "</li>"; }).join("")
+      : '<li class="good">No launch blockers open.</li>';
+
+    remainingEl.textContent = s.remaining + " open";
+  }
+
+  function markdown() {
+    var s = CHECKLIST.score(state);
+    var out = "# Pre-launch readiness — " + s.pct + "% (" + s.done + "/" + s.total + " weighted)\n\n";
+    out += "Checked " + new Date().toISOString().slice(0, 10) + "\n\n";
+    CHECKLIST.SECTIONS.forEach(function (sec) {
+      out += "## " + sec.title + "\n\n";
+      sec.items.forEach(function (i) {
+        out += "- [" + (state[i.id] ? "x" : " ") + "] " + i.t + (i.sev === "blocker" ? " **(blocker)**" : "") + "\n";
+      });
+      out += "\n";
+    });
+    if (s.blockers.length) {
+      out += "## Open blockers\n\n";
+      s.blockers.forEach(function (i) { out += "- " + i.t + "\n"; });
+    }
+    return out;
+  }
+
+  function download() {
+    var text = markdown();
+    var blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "prelaunch-checklist.md";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    statusEl.textContent = "Downloaded prelaunch-checklist.md";
+  }
+
+  document.getElementById("export").addEventListener("click", download);
+  document.getElementById("copyall").addEventListener("click", function () {
+    UI.copy(markdown(), function (ok) { statusEl.textContent = ok ? "Checklist copied as Markdown." : "Copy failed — use Export instead."; });
+  });
+  document.getElementById("print").addEventListener("click", function () { window.print(); });
+  document.getElementById("reset").addEventListener("click", function () {
+    if (!window.confirm("Clear every tick in this checklist?")) return;
+    state = {};
+    CHECKLIST.save(state);
+    build();
+    update();
+    statusEl.textContent = "Checklist reset.";
+  });
+
+  build();
+  update();
+})();
+</script>
+</body>
+</html>
