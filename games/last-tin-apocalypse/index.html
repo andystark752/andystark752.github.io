@@ -1,0 +1,2537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>The Last Tin: Apocalypse Match-3</title>
+<meta name="description" content="The Last Tin: Apocalypse Match-3 — a 5-chapter comic survival drama mixed with a 7x7 match-3 puzzle. Match supplies, earn Backpack props, outsmart the bitten neighbor, lure the horde and reach the Harbor Gate.">
+<meta name="theme-color" content="#2a160b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Last Tin: Apocalypse Match-3">
+<meta property="og:description" content="5 chapters of apocalypse family drama + 7x7 match-3 survival. Free to play in your browser.">
+<meta property="og:image" content="assets/cover.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e8752c'/%3E%3Cpath d='M32 7C32 7 14 29 14 40a18 18 0 0036 0C50 29 32 7 32 7z' fill='%23bfe6ff' stroke='%231f6fb8' stroke-width='3'/%3E%3C/svg%3E">
+<style>/* ============================================================
+   THE LAST TIN: Apocalypse Match-3 — styles
+   Warm amber comic-survival look, mobile-first 390x844, phone frame on desktop
+   ============================================================ */
+:root{
+  --bg0:#1d0e07;
+  --bg1:#33190c;
+  --panel:#3f2211;
+  --panel2:#52301a;
+  --line:#8a4f25;
+  --orange:#e8752c;
+  --orange-hi:#f99a52;
+  --orange-lo:#b6501a;
+  --cream:#fdf4e3;
+  --cream2:#f3e3c6;
+  --ink:#3a2314;
+  --ink-soft:#6b4a2e;
+  --gold:#ffd15c;
+  --gold-lo:#d98c1a;
+  --green:#59b95c;
+  --font: "Liberation Sans", "FreeSans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; padding:0; height:100%; overflow:hidden; background:var(--bg0); font-family:var(--font); color:var(--cream); }
+body{
+  display:flex; align-items:center; justify-content:center;
+  user-select:none; -webkit-user-select:none;
+}
+body::before{
+  content:""; position:fixed; inset:-40px; z-index:0;
+  background:url(assets/cover.webp) center/cover no-repeat;
+  filter:blur(22px) brightness(.32) saturate(1.05);
+  transform:scale(1.12);
+}
+body::after{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(ellipse at 50% 30%, rgba(120,60,20,.25), rgba(8,4,2,.72) 75%);
+}
+
+#stage{ position:relative; z-index:1; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+
+#app{
+  position:relative; width:100%; height:100%; max-width:430px;
+  display:flex; flex-direction:column; overflow:hidden;
+  background:
+    linear-gradient(180deg, rgba(30,15,7,.55), rgba(20,10,5,.82)),
+    url(assets/scene1.webp) center/cover no-repeat;
+}
+@media (min-width: 560px){
+  #app{
+    width:430px; height:min(880px, calc(100vh - 28px)); border-radius:30px;
+    box-shadow:0 30px 90px rgba(0,0,0,.75), 0 0 0 2px #6a3a1c, 0 0 0 6px rgba(20,10,5,.85), inset 0 0 60px rgba(0,0,0,.45);
+  }
+}
+
+/* ---------- utility top bar ---------- */
+#utility{
+  flex:0 0 auto; height:38px; padding:6px 10px 0; display:flex; align-items:center; justify-content:space-between; gap:6px;
+  position:relative; z-index:30;
+}
+.util-btn{
+  width:30px; height:30px; border-radius:10px; border:1.5px solid #a2602f;
+  background:linear-gradient(180deg,#5b3219,#3a1d0d); color:var(--cream);
+  display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0;
+  box-shadow:0 2px 0 rgba(0,0,0,.4), inset 0 1px 0 rgba(255,190,120,.25);
+}
+.util-btn:active{ transform:translateY(1px); }
+.util-btn svg{ width:16px; height:16px; }
+.util-right{ display:flex; gap:6px; }
+#brandChip{
+  font-size:11px; font-weight:800; letter-spacing:.14em; color:#ffd9a8; opacity:.85;
+  text-shadow:0 1px 0 #000; white-space:nowrap;
+}
+
+/* ---------- screens ---------- */
+.screen{
+  flex:1 1 auto; min-height:0; display:none; flex-direction:column;
+  padding:6px 12px 12px; gap:8px; overflow-y:auto; overflow-x:hidden;
+  scrollbar-width:none;
+}
+.screen::-webkit-scrollbar{ display:none; }
+.screen.active{ display:flex; animation:screenIn .22s ease both; }
+@keyframes screenIn{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:none;} }
+.hidden{ display:none !important; }
+
+/* ---------- buttons ---------- */
+.btn{
+  border:none; border-radius:14px; font-family:var(--font); font-weight:800; cursor:pointer;
+  padding:12px 18px; font-size:16px; letter-spacing:.02em; color:#fff; position:relative;
+  transition:transform .08s ease, filter .12s ease;
+}
+.btn:active{ transform:translateY(2px); filter:brightness(1.05); }
+.btn[disabled]{ opacity:.5; cursor:default; }
+.btn-primary{
+  background:linear-gradient(180deg, var(--orange-hi) 0%, var(--orange) 55%, #cf5f1e 100%);
+  border:2px solid #ffbd8a;
+  box-shadow:0 4px 0 #8d3c10, 0 8px 18px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.35);
+  text-shadow:0 1px 0 rgba(90,35,5,.6);
+}
+.btn-primary:active{ box-shadow:0 2px 0 #8d3c10, 0 4px 10px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.35); }
+.btn-big{ padding:16px 20px; font-size:20px; border-radius:18px; }
+.btn-ghost{
+  background:linear-gradient(180deg, rgba(110,62,30,.9), rgba(62,33,16,.92));
+  border:1.5px solid #a2602f; color:#ffe2bd; box-shadow:0 3px 0 rgba(0,0,0,.35);
+  font-size:14px; padding:10px 14px;
+}
+.btn-ghost:active{ box-shadow:0 1px 0 rgba(0,0,0,.35); }
+.btn-ad{
+  background:linear-gradient(180deg,#6fd06c,#3f9c49 60%,#2f7e39);
+  border:2px solid #b6f2a4; box-shadow:0 4px 0 #1d5a26, inset 0 2px 0 rgba(255,255,255,.35);
+  text-shadow:0 1px 0 rgba(10,50,15,.5);
+}
+.btn-stars{
+  background:linear-gradient(180deg,#ffd867,#eba71f 60%,#c98610);
+  border:2px solid #fff0b0; box-shadow:0 4px 0 #855407, inset 0 2px 0 rgba(255,255,255,.45);
+  color:#4a2a04; text-shadow:0 1px 0 rgba(255,255,255,.35);
+}
+.btn-block{ width:100%; display:block; }
+
+/* ============================================================
+   TITLE SCREEN
+   ============================================================ */
+#screen-title{ justify-content:flex-start; gap:10px; padding-top:4px; }
+.title-hero{
+  position:relative; width:100%; border-radius:20px; overflow:hidden;
+  border:3px solid #c9672a; box-shadow:0 10px 28px rgba(0,0,0,.55), inset 0 0 40px #000a;
+  background:#2a160b; flex:0 0 auto;
+}
+#titleCover{ display:block; width:100%; aspect-ratio:630/500; max-height:43vh; object-fit:cover; }
+.title-hero-shade{
+  position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(15,7,3,.05) 30%, rgba(15,7,3,.55) 62%, rgba(12,6,3,.92) 100%);
+}
+.title-logo{ position:absolute; left:16px; right:16px; bottom:10px; text-align:left; }
+.title-kicker{
+  font-size:11px; font-weight:900; letter-spacing:.24em; color:#ffb55e;
+  text-shadow:0 1px 3px #000; margin-bottom:2px;
+}
+.title-logo h1{
+  margin:0; font-size:clamp(34px, 10.5vw, 46px); line-height:.95; font-weight:900; letter-spacing:.01em;
+  color:#ffe9c9; text-shadow:0 3px 0 #8a3d12, 0 5px 0 rgba(0,0,0,.5), 0 0 26px rgba(255,150,60,.55);
+}
+.title-sub{
+  margin-top:4px; display:inline-block; font-size:14px; font-weight:900; letter-spacing:.16em; color:#3a2314;
+  background:linear-gradient(180deg,#ffd76a,#e9a52c); padding:3px 10px; border-radius:999px;
+  border:2px solid #fff0b8; box-shadow:0 2px 0 rgba(0,0,0,.4); text-transform:uppercase;
+}
+.title-blurb{
+  margin:0; padding:0 4px; text-align:center; font-size:13.5px; line-height:1.4; color:#f2dfc6;
+  text-shadow:0 1px 2px #000; font-weight:600;
+}
+.invite-banner{
+  text-align:center; font-size:12.5px; font-weight:800; color:#4a2a04;
+  background:linear-gradient(180deg,#ffe08a,#f0b23c); border:2px solid #fff3c4; border-radius:12px;
+  padding:6px 10px; box-shadow:0 2px 0 rgba(0,0,0,.35);
+}
+.title-actions{ display:flex; flex-direction:column; gap:8px; margin-top:2px; }
+.title-row{ display:flex; gap:8px; }
+.title-row .btn{ flex:1 1 0; }
+.title-foot{ text-align:center; font-size:11px; color:#d8b48e; opacity:.8; letter-spacing:.05em; margin-top:2px; }
+.chapter-list{ display:flex; flex-direction:column; gap:6px; margin-top:2px; }
+.chapter-item{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  background:linear-gradient(180deg, rgba(94,52,26,.92), rgba(56,29,13,.95));
+  border:1.5px solid #a2602f; border-radius:13px; padding:9px 12px; color:var(--cream);
+  font-family:var(--font); cursor:pointer; font-weight:700; font-size:13.5px;
+}
+.chapter-item .ci-num{
+  width:26px; height:26px; border-radius:50%; background:linear-gradient(180deg,#f99a52,#d2621f);
+  display:flex; align-items:center; justify-content:center; font-weight:900; font-size:13px; flex:0 0 auto;
+  border:1.5px solid #ffd0a2; color:#fff;
+}
+.chapter-item .ci-name{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.chapter-item .ci-stars{ color:#ffd15c; font-size:12px; letter-spacing:1px; flex:0 0 auto; }
+.chapter-item.locked{ opacity:.55; cursor:default; }
+.chapter-item.locked .ci-num{ background:#5c4230; border-color:#8b6a4f; }
+
+/* ============================================================
+   STORY SCREEN
+   ============================================================ */
+#screen-story{ gap:8px; padding-top:4px; }
+.story-titlebar{
+  flex:0 0 auto; text-align:center; padding:10px 12px; border-radius:14px;
+  background:linear-gradient(180deg, var(--orange-hi), var(--orange) 55%, #cc5c1b);
+  border:2px solid #ffb981; color:#fff; font-weight:900; font-size:17px; line-height:1.15;
+  box-shadow:0 4px 0 #8d3c10, inset 0 2px 0 rgba(255,255,255,.35);
+  text-shadow:0 1px 2px rgba(80,30,5,.65);
+}
+.story-art-wrap{
+  position:relative; flex:0 0 auto; width:100%; border-radius:18px; overflow:hidden;
+  border:3px solid #c9672a; background:#2a160b;
+  box-shadow:0 8px 22px rgba(0,0,0,.5), inset 0 0 30px #000a;
+  aspect-ratio:1/1; max-height:45vh;
+}
+#storyArt{ display:block; width:100%; height:100%; object-fit:cover; }
+.goal-pill{
+  position:absolute; top:8px; right:8px; max-width:78%;
+  background:linear-gradient(180deg,#ffe17e,#f4b83a); color:#452708; font-weight:900; font-size:12px; line-height:1.15;
+  padding:6px 11px; border-radius:999px; border:2px solid #fff3c0;
+  box-shadow:0 2px 0 rgba(0,0,0,.4), 0 4px 10px rgba(0,0,0,.35); text-align:center;
+}
+.prop-tag{
+  position:absolute; left:8px; bottom:8px;
+  background:linear-gradient(180deg,#f99a52,#d2621f); color:#fff; font-weight:900; font-size:12px;
+  padding:6px 11px; border-radius:999px; border:2px solid #ffd0a2;
+  box-shadow:0 2px 0 rgba(0,0,0,.4); display:flex; align-items:center; gap:6px;
+}
+.prop-tag svg{ width:18px; height:18px; }
+.dialogue-card{
+  position:relative; flex:0 0 auto; background:var(--cream); color:var(--ink);
+  border-radius:16px; padding:20px 14px 14px; margin-top:10px;
+  box-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 -3px 0 rgba(160,110,60,.18);
+  border:2px solid #fff7e6; min-height:118px;
+}
+.speaker-badge{
+  position:absolute; top:-12px; left:12px; padding:4px 12px; border-radius:999px;
+  background:linear-gradient(180deg,#f99a52,#d9661f); color:#fff; font-weight:900; font-size:12.5px;
+  letter-spacing:.03em; border:2px solid #ffd2a6; box-shadow:0 2px 0 rgba(90,35,5,.5);
+  text-shadow:0 1px 1px rgba(90,35,5,.5);
+}
+.dialogue-card p{
+  margin:0; font-size:16.5px; line-height:1.42; font-weight:700; color:#3d2a1a;
+  animation:pageIn .22s ease both;
+}
+@keyframes pageIn{ from{ opacity:0; transform:translateY(4px);} to{ opacity:1; transform:none;} }
+.story-dots{ display:flex; justify-content:center; gap:6px; height:12px; align-items:center; flex:0 0 auto; }
+.story-dots i{
+  display:block; width:7px; height:7px; border-radius:50%; background:rgba(255,220,180,.35);
+  transition:all .2s ease;
+}
+.story-dots i.on{ width:20px; border-radius:999px; background:linear-gradient(90deg,#f99a52,#e8752c); box-shadow:0 0 8px rgba(255,140,60,.6); }
+.btn-next{
+  flex:0 0 auto; align-self:center; min-width:190px; padding:13px 26px; font-size:19px; border-radius:999px; margin-top:2px;
+}
+
+/* ============================================================
+   GAME SCREEN
+   ============================================================ */
+#screen-game{ gap:7px; padding-top:2px; }
+.hud-bar{
+  flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:6px;
+  background:linear-gradient(180deg,#fffaf0,#f4e5ca); color:#3d2715; border-radius:14px;
+  padding:8px 12px; font-weight:900; font-size:14px; border:2px solid #fff;
+  box-shadow:0 3px 0 rgba(50,25,10,.55), inset 0 -2px 0 rgba(160,110,60,.18);
+}
+#hudLevel{ white-space:nowrap; }
+.hud-moves{ display:flex; align-items:center; gap:4px; font-size:14.5px; white-space:nowrap; }
+.hud-moves .feet{ font-size:15px; filter:sepia(1) saturate(2.2) brightness(.72); }
+.hud-moves b{ font-size:17px; color:#b3491a; min-width:22px; text-align:center; display:inline-block; }
+.hud-moves.low b{ color:#c62828; animation:pulseRed .7s infinite; }
+@keyframes pulseRed{ 50%{ transform:scale(1.22);} }
+.hud-stars{ display:flex; align-items:center; gap:3px; font-size:15px; color:#5a3c1c; }
+.hud-stars .star-ico{ color:#f4a516; font-size:19px; line-height:1; text-shadow:0 1px 0 #8a5a10; }
+
+.goal-row{ flex:0 0 auto; display:flex; justify-content:center; gap:8px; flex-wrap:wrap; min-height:36px; }
+.goal-chip{
+  display:flex; align-items:center; gap:6px; background:linear-gradient(180deg,#fffaf0,#f1dfc0);
+  color:#3d2715; border-radius:999px; padding:4px 12px 4px 5px; font-weight:900; font-size:14.5px;
+  border:2px solid #fff; box-shadow:0 2px 0 rgba(50,25,10,.5), inset 0 -2px 0 rgba(160,110,60,.16);
+  transition:transform .15s ease;
+}
+.goal-chip .mini-tile{
+  width:27px; height:27px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+  border:2px solid var(--bd); background:linear-gradient(165deg, var(--tl), var(--tm));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+.goal-chip .mini-tile svg{ width:20px; height:20px; }
+.goal-chip b{ font-size:15px; }
+.goal-chip .g-check{ display:none; color:#2e8b3a; font-size:16px; margin-left:-1px; }
+.goal-chip.done{ background:linear-gradient(180deg,#dff7d6,#b8e9a8); border-color:#ecffe4; }
+.goal-chip.done .g-check{ display:inline; }
+.goal-chip.bump{ animation:chipBump .28s ease; }
+@keyframes chipBump{ 40%{ transform:scale(1.16) rotate(-1.5deg);} }
+
+/* board */
+.board-wrap{ flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; }
+.board{
+  position:relative; width:100%; max-width:372px; padding:8px; border-radius:18px;
+  background:linear-gradient(180deg, rgba(84,44,21,.96), rgba(46,23,10,.97));
+  border:3px solid #8a4c22;
+  box-shadow:0 10px 24px rgba(0,0,0,.55), inset 0 2px 12px rgba(0,0,0,.7), 0 0 0 2px rgba(20,9,4,.7);
+  touch-action:none;
+}
+#boardGrid{ position:relative; width:100%; aspect-ratio:1/1; }
+#boardGrid.targeting{ cursor:crosshair; }
+.tile{
+  position:absolute; left:0; top:0; border-radius:22%;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  border:2px solid var(--bd);
+  background:linear-gradient(165deg, var(--tl) 0%, var(--tm) 62%, var(--bd) 138%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.78), inset 0 -3px 0 rgba(0,0,0,.10), 0 2px 0 rgba(30,14,6,.5);
+  transition:transform .2s cubic-bezier(.2,.85,.3,1.1), box-shadow .12s ease, filter .12s ease;
+  will-change:transform; z-index:2; overflow:hidden;
+}
+.tile.no-trans{ transition:none !important; }
+.tile svg.tile-ico{ width:74%; height:74%; pointer-events:none; filter:drop-shadow(0 1px 1px rgba(40,20,8,.35)); }
+.tile .shine{
+  position:absolute; left:8%; top:5%; width:52%; height:30%; border-radius:50%;
+  background:linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,0));
+  pointer-events:none;
+}
+.tile[data-type="water"]{ --tl:#e0f4ff; --tm:#a9dbff; --bd:#4a9be0; }
+.tile[data-type="pill"]{ --tl:#e2fbd4; --tm:#b4eda0; --bd:#5eb35c; }
+.tile[data-type="milk"]{ --tl:#ffe2ef; --tm:#ffbcd6; --bd:#e07aa8; }
+.tile[data-type="light"]{ --tl:#e6ddff; --tm:#c3b4ff; --bd:#8578dd; }
+.tile[data-type="can"]{ --tl:#ffd6c9; --tm:#ffad99; --bd:#df7a62; }
+.tile[data-type="bread"]{ --tl:#fff0bd; --tm:#ffd982; --bd:#dca944; }
+
+.tile.selected{
+  z-index:6; filter:brightness(1.1);
+  box-shadow:0 0 0 3px #ffd76a, 0 0 18px rgba(255,190,80,.95), inset 0 2px 0 rgba(255,255,255,.7);
+}
+.tile.hintable{ cursor:crosshair; }
+#boardGrid.targeting .tile{ animation:targetPulse 1s ease-in-out infinite; }
+@keyframes targetPulse{ 50%{ filter:brightness(1.18); box-shadow:0 0 0 2px #ffd76a, 0 0 10px rgba(255,190,80,.8);} }
+.tile.shake{ animation:shake .28s ease; }
+@keyframes shake{ 25%{ margin-left:-4px;} 50%{ margin-left:4px;} 75%{ margin-left:-2px;} }
+.tile.pop{ animation:popOut .2s ease forwards; pointer-events:none; z-index:4; }
+@keyframes popOut{ 30%{ filter:brightness(1.6);} 100%{ opacity:0; filter:brightness(1.8);} }
+.tile.flip{ animation:flipTile .35s ease; }
+@keyframes flipTile{ 50%{ filter:brightness(1.5);} }
+.tile.spawn-drop{ animation:none; }
+
+/* special overlays */
+.tile[data-special]:not([data-special=""]){ border-color:#ffcf5a; box-shadow:inset 0 2px 0 rgba(255,255,255,.78), 0 0 0 2px rgba(255,207,90,.75), 0 0 14px rgba(255,190,70,.75); z-index:3; }
+.tile[data-special="row"]::after, .tile[data-special="col"]::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, transparent 38%, rgba(255,255,255,.92) 45%, #ffdf8a 50%, rgba(255,255,255,.92) 55%, transparent 62%);
+  mix-blend-mode:screen; opacity:.95;
+}
+.tile[data-special="col"]::after{
+  background:linear-gradient(90deg, transparent 38%, rgba(255,255,255,.92) 45%, #ffdf8a 50%, rgba(255,255,255,.92) 55%, transparent 62%);
+}
+.tile[data-special="bomb"]::after{
+  content:""; position:absolute; inset:12%; border-radius:50%; pointer-events:none;
+  border:3px dashed #fff3b0; box-shadow:0 0 12px #ffcf5a, inset 0 0 12px #ffcf5a;
+  animation:spinSlow 3.5s linear infinite;
+}
+.tile[data-special="rainbow"]::after{
+  content:""; position:absolute; inset:0; border-radius:22%; pointer-events:none;
+  background:conic-gradient(#ff6b6b,#ffd15c,#7ee081,#5bc8ff,#b18cff,#ff6b6b);
+  opacity:.55; mix-blend-mode:overlay; animation:spinSlow 2.2s linear infinite;
+}
+.tile[data-special="rainbow"]{ border-color:#fff; }
+@keyframes spinSlow{ to{ transform:rotate(360deg);} }
+
+#fx{ position:absolute; left:8px; top:8px; pointer-events:none; z-index:8; }
+#comboLabel{
+  position:absolute; left:50%; top:42%; transform:translate(-50%,-50%) scale(.6); z-index:9;
+  font-size:30px; font-weight:900; color:#fff; letter-spacing:.02em; pointer-events:none; opacity:0;
+  text-shadow:0 3px 0 #b3491a, 0 5px 0 rgba(0,0,0,.4), 0 0 22px rgba(255,180,80,.9);
+  white-space:nowrap;
+}
+#comboLabel.show{ animation:comboPop .85s ease both; }
+@keyframes comboPop{
+  0%{ opacity:0; transform:translate(-50%,-50%) scale(.4) rotate(-6deg);}
+  25%{ opacity:1; transform:translate(-50%,-50%) scale(1.18) rotate(-2deg);}
+  70%{ opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0deg);}
+  100%{ opacity:0; transform:translate(-50%,-72%) scale(1.05);}
+}
+
+/* backpack */
+.backpack{
+  flex:0 0 auto; background:linear-gradient(180deg, rgba(72,40,20,.92), rgba(42,22,10,.95));
+  border:2px solid #96562a; border-radius:16px; padding:7px 8px 8px;
+  box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,190,130,.18);
+  margin-bottom:2px;
+}
+.backpack-head{
+  display:flex; align-items:center; gap:5px; font-size:12.5px; font-weight:900; color:#ffe4c2;
+  letter-spacing:.04em; padding:0 2px 5px;
+}
+.backpack-head svg{ width:16px; height:16px; }
+#backpackHint{ margin-left:auto; font-size:10px; font-weight:700; color:#d4a77e; opacity:.85; letter-spacing:0; }
+.backpack-row{ display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
+.bp-item{
+  position:relative; border-radius:11px; padding:5px 2px 4px; border:1.5px solid #6f5038;
+  background:linear-gradient(180deg, #5d4a3c, #3f3027); color:#a59485; cursor:default;
+  display:flex; flex-direction:column; align-items:center; text-align:center; gap:1px;
+  font-family:var(--font); min-height:70px; justify-content:flex-start; overflow:hidden;
+  transition:transform .1s ease, filter .12s ease;
+}
+.bp-item .bp-ico{ width:100%; height:24px; display:flex; align-items:center; justify-content:center; }
+.bp-item .bp-ico svg{ width:23px; height:23px; }
+.bp-item .bp-name{ font-size:10.5px; font-weight:900; line-height:1.05; }
+.bp-item .bp-sub{ font-size:8.4px; font-weight:700; line-height:1.08; opacity:.95; padding:0 1px; }
+.bp-item .bp-count{
+  position:absolute; top:2px; right:2px; min-width:19px; height:15px; border-radius:999px; padding:0 4px;
+  background:#2a1a10; border:1px solid #7d5a40; color:#ffe2bd; font-size:9.5px; font-weight:900;
+  display:flex; align-items:center; justify-content:center;
+}
+.bp-item.has{ border-color:#f0a05a; color:#fff3e2; background:linear-gradient(180deg,#8a4a22,#5e2f14); cursor:pointer; box-shadow:0 2px 0 rgba(0,0,0,.4), inset 0 1px 0 rgba(255,200,140,.35); }
+.bp-item.has .bp-count{ background:linear-gradient(180deg,#ffd15c,#e0981c); color:#4a2a04; border-color:#fff0b8; }
+.bp-item.has:active{ transform:translateY(1px); }
+.bp-item.mode{ border-color:#fff; box-shadow:0 0 0 2px #ffd76a, 0 0 14px rgba(255,200,90,.85); filter:brightness(1.15); }
+.bp-item.bump{ animation:bpBump .4s ease; }
+@keyframes bpBump{ 35%{ transform:scale(1.14) rotate(-2deg); filter:brightness(1.3);} }
+.bp-item.keepsake .bp-ico svg{ filter:drop-shadow(0 0 4px rgba(255,200,80,.7)); }
+
+/* targeting prompt */
+.board-prompt{
+  position:absolute; left:50%; bottom:112px; transform:translateX(-50%); z-index:25;
+  background:linear-gradient(180deg,#ffe17e,#f0b23c); color:#452708; font-weight:900; font-size:12.5px;
+  padding:7px 10px 7px 14px; border-radius:999px; border:2px solid #fff3c0;
+  box-shadow:0 4px 14px rgba(0,0,0,.5); display:flex; align-items:center; gap:8px; white-space:nowrap;
+  animation:pageIn .18s ease;
+}
+.board-prompt button{
+  border:none; background:#5a3015; color:#ffe6c4; font-weight:900; font-size:11px; border-radius:999px;
+  padding:4px 9px; cursor:pointer; font-family:var(--font);
+}
+
+/* cans picker */
+.type-picker{
+  position:absolute; left:50%; bottom:108px; transform:translateX(-50%); z-index:26; width:min(340px, calc(100% - 24px));
+  background:linear-gradient(180deg,#4f2c16,#301a0c); border:2px solid #b0672f; border-radius:16px; padding:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,190,130,.2);
+  animation:pageIn .18s ease;
+}
+.type-picker .tp-title{ text-align:center; font-size:12px; font-weight:900; color:#ffe2bd; margin-bottom:8px; letter-spacing:.03em; }
+.type-picker .tp-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.tp-opt{
+  display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px; border-radius:11px;
+  border:1.5px solid #8b5a36; background:linear-gradient(180deg,#6b4224,#462814); color:#ffe9d2;
+  font-family:var(--font); font-weight:900; font-size:10.5px; cursor:pointer;
+}
+.tp-opt .mini-tile{
+  width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+  border:2px solid var(--bd); background:linear-gradient(165deg, var(--tl), var(--tm));
+}
+.tp-opt .mini-tile svg{ width:22px; height:22px; }
+.tp-opt:active{ transform:translateY(1px); }
+.tp-cancel{
+  margin-top:8px; width:100%; padding:7px; border-radius:10px; border:1.5px solid #a2602f;
+  background:rgba(40,22,10,.8); color:#ffd9b4; font-weight:900; font-family:var(--font); font-size:12px; cursor:pointer;
+}
+
+/* ============================================================
+   ENDING SCREEN
+   ============================================================ */
+#screen-ending{ gap:8px; padding-top:4px; justify-content:flex-start; }
+.ending-art{
+  width:100%; border-radius:18px; border:3px solid #f0b04a; aspect-ratio:1/0.82; object-fit:cover;
+  box-shadow:0 10px 28px rgba(0,0,0,.55), 0 0 30px rgba(255,180,80,.25);
+}
+.ending-title{
+  text-align:center; font-size:30px; font-weight:900; letter-spacing:.04em; line-height:1;
+  color:#ffe9c9; text-shadow:0 3px 0 #8a3d12, 0 0 22px rgba(255,180,80,.6); margin-top:2px;
+}
+.ending-sub{ text-align:center; font-size:12.5px; font-weight:900; letter-spacing:.2em; color:#ffb55e; margin-top:-4px; }
+.ending-text{
+  background:var(--cream); color:var(--ink); border-radius:16px; padding:13px 14px; font-size:14.5px; line-height:1.45;
+  font-weight:700; border:2px solid #fff7e6; box-shadow:0 6px 18px rgba(0,0,0,.4);
+}
+.ending-stats{ display:flex; gap:8px; }
+.ending-stat{
+  flex:1 1 0; background:linear-gradient(180deg, rgba(94,52,26,.92), rgba(56,29,13,.95));
+  border:1.5px solid #a2602f; border-radius:13px; padding:8px 6px; text-align:center;
+}
+.ending-stat .es-val{ font-size:19px; font-weight:900; color:#ffd15c; }
+.ending-stat .es-lab{ font-size:10px; font-weight:800; letter-spacing:.08em; color:#e3c4a2; text-transform:uppercase; }
+.ending-actions{ display:flex; flex-direction:column; gap:8px; }
+.ending-actions .row{ display:flex; gap:8px; }
+.ending-actions .row .btn{ flex:1 1 0; }
+
+/* ============================================================
+   OVERLAYS / MODALS
+   ============================================================ */
+.overlay{
+  position:absolute; inset:0; z-index:60; display:flex; align-items:flex-start; justify-content:center;
+  background:rgba(12,6,3,.72); backdrop-filter:blur(3px); padding:28px 16px 18px; overflow-y:auto; scrollbar-width:none;
+  animation:fadeIn .18s ease;
+}
+.overlay::-webkit-scrollbar{ display:none; }
+@keyframes fadeIn{ from{ opacity:0;} }
+.emoji{ font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","EmojiOne Color",sans-serif; font-style:normal; }
+.modal{
+  width:100%; max-width:360px; margin:auto; border-radius:22px;
+  background:linear-gradient(180deg,#fffaf0,#f3e2c5); color:var(--ink);
+  border:3px solid #ffd9a8; box-shadow:0 20px 60px rgba(0,0,0,.7), inset 0 0 0 2px rgba(255,255,255,.6);
+  padding:24px 16px 16px; position:relative; animation:modalPop .24s cubic-bezier(.2,1.2,.4,1) both;
+}
+@keyframes modalPop{ from{ opacity:0; transform:scale(.86) translateY(10px);} to{ opacity:1; transform:none;} }
+.modal-ribbon{
+  position:absolute; top:-17px; left:50%; transform:translateX(-50%);
+  background:linear-gradient(180deg,#f99a52,#d9661f); color:#fff; font-weight:900; font-size:17px; letter-spacing:.06em;
+  padding:8px 22px; border-radius:999px; border:2px solid #ffd2a6; white-space:nowrap;
+  box-shadow:0 4px 0 rgba(110,45,10,.65), 0 6px 16px rgba(0,0,0,.4); text-shadow:0 1px 2px rgba(90,35,5,.5);
+}
+.modal h2{ margin:10px 0 2px; text-align:center; font-size:24px; font-weight:900; color:#5a2a0d; letter-spacing:.01em; }
+.modal .modal-sub{ text-align:center; font-size:13.5px; font-weight:700; color:#7a5334; margin:4px 0 12px; line-height:1.38; }
+.stars-row{ display:flex; justify-content:center; gap:6px; font-size:40px; line-height:1; margin:8px 0 6px; }
+.stars-row span{ color:#d9c3a0; text-shadow:0 2px 0 rgba(90,60,30,.25); transform:scale(.9); }
+.stars-row span.lit{ color:#ffb524; text-shadow:0 2px 0 #b06c10, 0 0 18px rgba(255,190,70,.8); animation:starPop .45s cubic-bezier(.2,1.6,.4,1) both; }
+.stars-row span.lit:nth-child(2){ animation-delay:.14s; }
+.stars-row span.lit:nth-child(3){ animation-delay:.28s; }
+@keyframes starPop{ from{ transform:scale(.2) rotate(-30deg); opacity:0;} to{ transform:scale(1) rotate(0); opacity:1;} }
+.reward-card{
+  display:flex; align-items:center; gap:12px; background:linear-gradient(180deg,#ffe9bd,#f7cf86);
+  border:2px solid #e5a03a; border-radius:16px; padding:10px 12px; margin:8px 0 14px;
+  box-shadow:0 3px 0 rgba(150,90,20,.35), inset 0 1px 0 rgba(255,255,255,.7);
+  animation:rewardIn .5s cubic-bezier(.2,1.3,.4,1) .15s both;
+}
+@keyframes rewardIn{ from{ transform:scale(.6) rotate(-4deg); opacity:0;} }
+.reward-card .rw-ico{
+  width:56px; height:56px; flex:0 0 auto; border-radius:14px; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(180deg,#fff7e0,#f0d29a); border:2px solid #e5a03a;
+  box-shadow:inset 0 2px 0 #fff, 0 3px 0 rgba(140,85,15,.4);
+}
+.reward-card .rw-ico svg{ width:42px; height:42px; }
+.reward-card .rw-tag{ font-size:10px; font-weight:900; letter-spacing:.14em; color:#a15c14; }
+.reward-card h3{ margin:1px 0 2px; font-size:19px; font-weight:900; color:#4a2608; }
+.reward-card p{ margin:0; font-size:12px; font-weight:700; color:#7a4b1c; line-height:1.3; }
+.reward-note{ text-align:center; font-size:12px; font-weight:800; color:#2e7a3a; margin:-8px 0 10px; }
+.modal-actions{ display:flex; flex-direction:column; gap:8px; }
+.ooo-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+.btn .tag-demo{
+  display:inline-block; margin-left:6px; vertical-align:middle; font-size:9.5px; font-weight:900; letter-spacing:.08em;
+  background:rgba(60,30,5,.82); color:#ffe1a1; border-radius:999px; padding:2px 6px;
+}
+.ooo-note{
+  text-align:center; font-size:11px; font-weight:800; color:#8a5a2c; background:rgba(224,160,70,.18);
+  border:1.5px dashed #d29a4e; border-radius:10px; padding:6px 8px; margin-bottom:10px; line-height:1.35;
+}
+.quick-bp{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px; }
+.quick-bp button{
+  border:1.5px solid #e5a03a; background:linear-gradient(180deg,#ffe9bd,#f7cf86); color:#4a2608;
+  border-radius:999px; padding:6px 11px; font-weight:900; font-size:12px; font-family:var(--font); cursor:pointer;
+  display:flex; align-items:center; gap:5px;
+}
+.quick-bp button svg{ width:17px; height:17px; }
+.ooo-row{ display:flex; gap:8px; }
+.ooo-row .btn{ flex:1 1 0; }
+.demo-foot{ text-align:center; font-size:10.5px; font-weight:700; color:#a17a52; margin-top:8px; line-height:1.35; }
+
+/* simulated ad */
+.ad-overlay{
+  position:absolute; inset:0; z-index:80; background:rgba(5,3,1,.94); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:16px; padding:24px; text-align:center; animation:fadeIn .2s ease;
+}
+.ad-overlay .ad-badge{
+  font-size:11px; font-weight:900; letter-spacing:.2em; color:#ffd15c; border:1.5px solid #ffd15c; border-radius:999px; padding:4px 12px;
+}
+.ad-overlay h3{ margin:0; font-size:22px; font-weight:900; color:#fff3e0; }
+.ad-overlay p{ margin:0; font-size:13px; font-weight:700; color:#cdb190; }
+.ad-bar{ width:min(280px, 80%); height:12px; border-radius:999px; background:rgba(255,255,255,.14); overflow:hidden; border:1.5px solid #7c5a36; }
+.ad-bar i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#ffd15c,#f99a52); transition:width .1s linear; }
+.ad-count{ font-size:34px; font-weight:900; color:#ffd15c; text-shadow:0 2px 0 #8a4b10; }
+
+/* share sheet */
+.share-text{
+  margin:8px 0 10px; background:#fff3dc; border:1.5px solid #e8c48a; border-radius:12px; padding:10px 12px;
+  font-size:13.5px; font-weight:700; color:#5a3a1c; line-height:1.4;
+}
+.share-link{
+  margin:0 0 10px; background:#2c1a0d; color:#ffe2bd; border-radius:10px; padding:9px 10px; font-size:11.5px;
+  font-family:ui-monospace, "Liberation Mono", monospace; word-break:break-all; line-height:1.35; border:1.5px solid #6e4526;
+  user-select:text; -webkit-user-select:text;
+}
+.share-actions{ display:flex; flex-direction:column; gap:8px; }
+
+/* toast */
+#toastWrap{
+  position:absolute; left:0; right:0; bottom:116px; z-index:70; display:flex; flex-direction:column; align-items:center; gap:6px;
+  pointer-events:none; padding:0 16px;
+}
+.toast{
+  max-width:100%; text-align:center; background:rgba(30,15,6,.94); color:#ffe9cf; font-weight:800; font-size:12.5px;
+  padding:8px 14px; border-radius:999px; border:1.5px solid #c97a3a; box-shadow:0 6px 18px rgba(0,0,0,.5);
+  animation:toastIn .22s ease both; line-height:1.3;
+}
+.toast.out{ animation:toastOut .25s ease forwards; }
+@keyframes toastIn{ from{ opacity:0; transform:translateY(8px) scale(.94);} }
+@keyframes toastOut{ to{ opacity:0; transform:translateY(-6px);} }
+@media (max-height: 700px){
+  .title-blurb{ display:none; }
+  .story-art-wrap{ max-height:38vh; }
+  #storyText{ font-size:15px; }
+  .dialogue-card{ min-height:96px; padding:18px 12px 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Inline SVG sprite (icons for tiles, backpack and UI) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6f3ff"/><stop offset="1" stop-color="#3f9be8"/></linearGradient>
+    <linearGradient id="gpy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#f0a11c"/></linearGradient>
+    <linearGradient id="gpr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9274"/><stop offset="1" stop-color="#d63a29"/></linearGradient>
+    <linearGradient id="gmilk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eed9bd"/></linearGradient>
+    <linearGradient id="gnipple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ea8a16"/></linearGradient>
+    <linearGradient id="glight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#98a0ab"/><stop offset="1" stop-color="#3c4149"/></linearGradient>
+    <linearGradient id="glens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbdc"/><stop offset="1" stop-color="#ffc53a"/></linearGradient>
+    <linearGradient id="gcan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4705c"/><stop offset="1" stop-color="#ac2418"/></linearGradient>
+    <linearGradient id="gcantop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset="1" stop-color="#9aa3ad"/></linearGradient>
+    <linearGradient id="gbread" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2a65a"/><stop offset="1" stop-color="#a45b20"/></linearGradient>
+    <linearGradient id="gcrumb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c6"/><stop offset="1" stop-color="#ecc37c"/></linearGradient>
+    <linearGradient id="gticket" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffeb96"/><stop offset="1" stop-color="#e09a1f"/></linearGradient>
+  </defs>
+
+  <symbol id="ico-water" viewBox="0 0 64 64">
+    <path d="M32 5C32 5 12 29 12 41a20 20 0 0040 0C52 29 32 5 32 5z" fill="url(#gw)" stroke="#1f6fb8" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M22.5 39a10 10 0 006 10.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" opacity=".78"/>
+  </symbol>
+  <symbol id="ico-pill" viewBox="0 0 64 64">
+    <g transform="rotate(-34 32 32)">
+      <rect x="11" y="21" width="42" height="22" rx="11" fill="url(#gpy)" stroke="#8a4a12" stroke-width="2.6"/>
+      <path d="M32 21h10a11 11 0 010 22H32z" fill="url(#gpr)" stroke="#8a4a12" stroke-width="2.6"/>
+      <path d="M32 21v22" stroke="#8a4a12" stroke-width="2"/>
+      <rect x="15" y="24.5" width="14" height="4.5" rx="2.2" fill="#fff" opacity=".62"/>
+      <rect x="36" y="24.5" width="9" height="4.5" rx="2.2" fill="#fff" opacity=".45"/>
+    </g>
+  </symbol>
+  <symbol id="ico-milk" viewBox="0 0 64 64">
+    <rect x="26" y="15" width="12" height="7" rx="2" fill="#c79d70" stroke="#8a5f37" stroke-width="2"/>
+    <path d="M28.5 15c0-7 1.5-9.5 3.5-9.5s3.5 2.5 3.5 9.5z" fill="url(#gnipple)" stroke="#b06712" stroke-width="2"/>
+    <rect x="22" y="21" width="20" height="35" rx="6" fill="url(#gmilk)" stroke="#b98a5c" stroke-width="2.6"/>
+    <path d="M22 31h20" stroke="#e3c39a" stroke-width="2"/>
+    <path d="M36 37h4M36 43h4M36 49h4" stroke="#c79a6a" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="25.5" y="24" width="4.5" height="19" rx="2.2" fill="#fff" opacity=".85"/>
+  </symbol>
+  <symbol id="ico-light" viewBox="0 0 64 64">
+    <g transform="rotate(-42 32 32)">
+      <rect x="9" y="27" width="26" height="10" rx="4" fill="url(#glight)" stroke="#22262c" stroke-width="2.6"/>
+      <path d="M34 21l14-4v30l-14-4z" fill="url(#glight)" stroke="#22262c" stroke-width="2.6" stroke-linejoin="round"/>
+      <ellipse cx="48.5" cy="32" rx="3.8" ry="13.6" fill="url(#glens)" stroke="#a46a10" stroke-width="2"/>
+      <circle cx="16.5" cy="32" r="2.6" fill="#ff6b4a"/>
+      <path d="M21 29.5h13" stroke="#fff" stroke-width="2" opacity=".4" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="ico-can" viewBox="0 0 64 64">
+    <rect x="17" y="15" width="30" height="38" rx="4" fill="url(#gcan)" stroke="#7c1c14" stroke-width="2.6"/>
+    <rect x="18.6" y="24" width="26.8" height="20" fill="#fff6ea"/>
+    <circle cx="32" cy="34.5" r="8.2" fill="#e33a2a"/>
+    <path d="M28 28.5q4 1.8 8 0-1.1 3.4-4 4.6-2.9-1.2-4-4.6z" fill="#3f9a3f"/>
+    <path d="M26.5 34.5a6 6 0 004.2 5.4" stroke="#ffb4a6" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="32" cy="15" rx="15" ry="4.6" fill="url(#gcantop)" stroke="#70777f" stroke-width="2.2"/>
+    <ellipse cx="32" cy="15" rx="10" ry="2.4" fill="none" stroke="#8a929b" stroke-width="1.6"/>
+    <path d="M17.5 53h29" stroke="#7c1c14" stroke-width="2.4" opacity=".4"/>
+  </symbol>
+  <symbol id="ico-bread" viewBox="0 0 64 64">
+    <path d="M12 31c0-12 10-19 20-19s20 7 20 19v18c0 4.4-3.2 7-7.5 7h-25C15.2 56 12 53.4 12 49z" fill="url(#gbread)" stroke="#7c4415" stroke-width="2.8"/>
+    <path d="M17 32c0-9 7-15 15-15s15 6 15 15v15c0 3-2 4.5-5 4.5H22c-3 0-5-1.5-5-4.5z" fill="url(#gcrumb)" stroke="#c99553" stroke-width="1.8"/>
+    <path d="M24 27l4 5M33 25l4 5M40 30l3 4" stroke="#d4a25f" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ico-ticket" viewBox="0 0 64 64">
+    <path d="M8 23h48v7.5a4 4 0 000 8V47H8v-8.5a4 4 0 000-8z" fill="url(#gticket)" stroke="#8a5a10" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M40 24v22" stroke="#8a5a10" stroke-width="2" stroke-dasharray="3 3"/>
+    <path d="M17 35l4.5 4.5 9.5-9.5" fill="none" stroke="#7a4a08" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ico-backpack" viewBox="0 0 64 64">
+    <path d="M24 12q8-6 16 0" stroke="#5a2d12" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <path d="M19 25a13 13 0 0126 0v24a5 5 0 01-5 5H24a5 5 0 01-5-5z" fill="#e08035" stroke="#5a2d12" stroke-width="3"/>
+    <rect x="24" y="34" width="16" height="12" rx="3" fill="#ffbd6d" stroke="#5a2d12" stroke-width="2.4"/>
+    <path d="M21 29h22" stroke="#5a2d12" stroke-width="2.4"/>
+  </symbol>
+  <symbol id="ico-home" viewBox="0 0 24 24">
+    <path d="M3 11.5L12 4l9 7.5V20a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ico-gift" viewBox="0 0 24 24">
+    <path d="M4 10h16v3H4z" fill="currentColor" opacity=".85"/>
+    <rect x="5" y="12" width="14" height="8" rx="1" fill="currentColor"/>
+    <path d="M11 10h2v10h-2z" fill="#3a1d0d" opacity=".45"/>
+    <path d="M12 9c-2.6-4.2-6.6-3.4-6.2-1.3.4 1.8 3.6 1.7 6.2 1.3zm0 0c2.6-4.2 6.6-3.4 6.2-1.3-.4 1.8-3.6 1.7-6.2 1.3z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="ico-sound" viewBox="0 0 24 24">
+    <path d="M3 9.5h4l6-4.5v14l-6-4.5H3z" fill="currentColor"/>
+    <path d="M16.2 8.4a5.2 5.2 0 010 7.2M19.3 5.6a9 9 0 010 12.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ico-muted" viewBox="0 0 24 24">
+    <path d="M3 9.5h4l6-4.5v14l-6-4.5H3z" fill="currentColor"/>
+    <path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div id="stage">
+  <div id="app">
+
+    <!-- top utility bar -->
+    <div id="utility">
+      <button id="btnHome" class="util-btn" aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><use href="#ico-home"/></svg></button>
+      <div id="brandChip">☢ THE LAST TIN</div>
+      <div class="util-right">
+        <button id="btnShareTop" class="util-btn" aria-label="Invite a friend" title="Invite a friend"><svg viewBox="0 0 24 24"><use href="#ico-gift"/></svg></button>
+        <button id="btnMute" class="util-btn" aria-label="Toggle sound" title="Sound on/off"><svg viewBox="0 0 24 24"><use id="muteIconUse" href="#ico-sound"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ============ TITLE ============ -->
+    <section id="screen-title" class="screen active">
+      <div class="title-hero">
+        <img id="titleCover" src="assets/cover.webp" alt="The Last Tin — family of survivors and glowing match-3 tiles at dawn">
+        <div class="title-hero-shade"></div>
+        <div class="title-logo">
+          <div class="title-kicker">SURVIVE THE OUTBREAK</div>
+          <h1>THE LAST TIN</h1>
+          <div class="title-sub">Apocalypse Match-3</div>
+        </div>
+      </div>
+      <p class="title-blurb">Feed the baby. Outsmart the bitten neighbor. Lure the horde. Match supplies through 5 chapters to reach the Harbor Gate.</p>
+      <div id="inviteBanner" class="invite-banner hidden"></div>
+      <div class="title-actions">
+        <button id="btnStart" class="btn btn-primary btn-big">▶ START STORY</button>
+        <div class="title-row">
+          <button id="btnChapters" class="btn btn-ghost">Chapters</button>
+          <button id="btnInvite" class="btn btn-ghost"><svg style="width:14px;height:14px;vertical-align:-2px" viewBox="0 0 24 24"><use href="#ico-gift"/></svg> Invite a Friend</button>
+        </div>
+      </div>
+      <div class="title-foot">FREE TO PLAY · 5 CHAPTERS · BACKPACK BOOSTERS</div>
+      <div id="chapterList" class="chapter-list hidden"></div>
+    </section>
+
+    <!-- ============ STORY ============ -->
+    <section id="screen-story" class="screen">
+      <div class="story-titlebar" id="storyTitle">Level 1: The Last Tin of Formula</div>
+      <div class="story-art-wrap">
+        <img id="storyArt" class="story-art" src="assets/scene1.webp" alt="Chapter scene">
+        <div id="storyGoalPill" class="goal-pill">Goal: collect supplies in 20 moves</div>
+        <div id="storyPropTag" class="prop-tag hidden"></div>
+      </div>
+      <div class="dialogue-card">
+        <div class="speaker-badge" id="storySpeaker">Narrator</div>
+        <p id="storyText"></p>
+      </div>
+      <div class="story-dots" id="storyDots"></div>
+      <button id="btnStoryNext" class="btn btn-primary btn-next">Next ▶</button>
+    </section>
+
+    <!-- ============ GAME ============ -->
+    <section id="screen-game" class="screen">
+      <div class="hud-bar">
+        <span id="hudLevel">Level 1/5</span>
+        <span id="hudMoves" class="hud-moves"><span class="feet">👣</span> <b id="movesNum">20</b> moves left</span>
+        <span id="hudStars" class="hud-stars"><span class="star-ico">★</span> <b id="starsNum">0</b></span>
+      </div>
+      <div class="goal-row" id="goalRow"></div>
+      <div class="board-wrap">
+        <div id="board" class="board">
+          <div id="boardGrid"></div>
+          <canvas id="fx"></canvas>
+          <div id="comboLabel"></div>
+        </div>
+      </div>
+      <div class="backpack">
+        <div class="backpack-head"><svg viewBox="0 0 64 64"><use href="#ico-backpack"/></svg> Backpack <span id="backpackHint">tap a lit item to use it</span></div>
+        <div class="backpack-row" id="backpackRow"></div>
+      </div>
+      <div id="boardPrompt" class="board-prompt hidden"></div>
+      <div id="cansPicker" class="type-picker hidden"></div>
+    </section>
+
+    <!-- ============ ENDING ============ -->
+    <section id="screen-ending" class="screen">
+      <img id="endingArt" src="assets/scene5.webp" class="ending-art" alt="The family reaches the Harbor Gate at sunrise">
+      <div class="ending-title">TRUE ENDING</div>
+      <div class="ending-sub">THE LAST TIN · HARBOR GATE</div>
+      <div class="ending-text" id="endingText">With the supplies delivered, the gatekeeper cranks the rusty Harbor Gate open. On the chain hangs a golden ticket — passage for the whole family. The last boat pulls into a golden sunrise, Mom Su Mei rocks the baby, and Mia laughs for the first time in weeks. The city fades behind them.</div>
+      <div class="ending-stats">
+        <div class="ending-stat"><div class="es-val" id="endChapters">5/5</div><div class="es-lab">Chapters</div></div>
+        <div class="ending-stat"><div class="es-val" id="endStars">15</div><div class="es-lab">Stars</div></div>
+        <div class="ending-stat"><div class="es-val" id="endMoves">0</div><div class="es-lab">Moves left</div></div>
+      </div>
+      <div class="ending-actions">
+        <button id="btnEndShare" class="btn btn-primary">📣 Share Your Escape</button>
+        <div class="row">
+          <button id="btnEndReplay" class="btn btn-ghost">Replay Chapters</button>
+          <button id="btnEndTitle" class="btn btn-ghost">Back to Title</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- overlays -->
+    <div id="overlay" class="overlay hidden"><div class="modal" id="modalBox"></div></div>
+    <div id="toastWrap"></div>
+  </div>
+</div>
+
+<script>
+  /* ------------------------------------------------------------------
+     Production hooks. Leave empty to run in safe demo mode
+     (zero external requests: simulated 3s rewarded-ad preview,
+     demo Stars checkout, plain copy-link sharing).
+     ------------------------------------------------------------------ */
+  window.LTM_CONFIG = {
+    MONETAG_ZONE_ID: "",   /* Monetag rewarded ad zone id */
+    API_BASE: "",          /* backend for Telegram Stars invoice links, e.g. https://api.example.com */
+    BOT_USERNAME: "elonneo_bot"
+  };
+
+  /* Telegram Mini App SDK is the only optional remote script.
+     It is fetched ONLY when the page is opened with ?tg=1,
+     so the GitHub Pages / itch.io builds make zero external requests. */
+  (function () {
+    if (!/[?&]tg=1/.test(location.search)) return;
+    var s = document.createElement('script');
+    s.src = 'https://telegram.org/js/telegram-web-app.js';
+    s.async = true;
+    s.onload = function () { try { window.dispatchEvent(new Event('tg-sdk-ready')); } catch (e) {} };
+    document.head.appendChild(s);
+  })();
+</script>
+<script>/* ============================================================
+   THE LAST TIN: Apocalypse Match-3 — game logic (vanilla JS, no deps)
+   7x7 match-3 + 5-chapter comic survival story + Backpack props
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var CONFIG = window.LTM_CONFIG || { MONETAG_ZONE_ID: '', API_BASE: '', BOT_USERNAME: 'elonneo_bot' };
+  var N = 7;
+  var GAP = 5;
+  var SAVE_KEY = 'lastTinSave_v1';
+
+  /* ---------------- data ---------------- */
+  var TYPES = ['water', 'pill', 'milk', 'light', 'can', 'bread'];
+  var TYPE_INFO = {
+    water: { name: 'Water', short: 'Water', tile: '#e0f4ff', tile2: '#a9dbff', border: '#4a9be0' },
+    pill: { name: 'Pill', short: 'Pill', tile: '#e2fbd4', tile2: '#b4eda0', border: '#5eb35c' },
+    milk: { name: 'Formula', short: 'Formula', tile: '#ffe2ef', tile2: '#ffbcd6', border: '#e07aa8' },
+    light: { name: 'Flashlight', short: 'Flashlight', tile: '#e6ddff', tile2: '#c3b4ff', border: '#8578dd' },
+    can: { name: 'Tomato Can', short: 'Tomato Can', tile: '#ffd6c9', tile2: '#ffad99', border: '#df7a62' },
+    bread: { name: 'Bread', short: 'Bread', tile: '#fff0bd', tile2: '#ffd982', border: '#dca944' }
+  };
+  var FX_COLORS = {
+    water: ['#a9dbff', '#4a9be0', '#ffffff'],
+    pill: ['#b4eda0', '#5eb35c', '#ffe98a'],
+    milk: ['#ffbcd6', '#e07aa8', '#ffffff'],
+    light: ['#c3b4ff', '#8578dd', '#ffe98a'],
+    can: ['#ffad99', '#df7a62', '#ffd6c9'],
+    bread: ['#ffd982', '#dca944', '#fff0bd']
+  };
+
+  var BP_ITEMS = [
+    { key: 'formula', name: 'Formula', sub: '+5 moves', icon: 'milk', usable: true, desc: 'A warm bottle of formula — instantly restores +5 moves.' },
+    { key: 'cans', name: 'Cans', sub: 'Clear one type', icon: 'can', usable: true, desc: 'Roll a tin can down the aisle — clears every tile of one supply type you choose.' },
+    { key: 'firstaid', name: 'First Aid', sub: '+5 & clear 9', icon: 'pill', usable: true, desc: 'Bandages the family — +5 moves and blasts a 3×3 zone.' },
+    { key: 'flashlight', name: 'Flashlight', sub: 'Clear a row', icon: 'light', usable: true, desc: 'Sweeps a beam across the shelves — clears one whole row.' },
+    { key: 'ticket', name: 'Ticket', sub: 'Keepsake', icon: 'ticket', usable: false, desc: 'Keepsake — the golden Harbor Gate ticket. It opens the gate at the end of the story.' }
+  ];
+
+  var CHAPTERS = [
+    {
+      id: 1,
+      title: 'Level 1: The Last Tin of Formula',
+      outroTitle: 'Level 1: The Wailing Stops',
+      scene: 'assets/scene1.webp',
+      moves: 20,
+      goals: [{ type: 'milk', n: 10 }, { type: 'can', n: 10 }],
+      goalText: 'collect Formula & Cans',
+      reward: 'formula',
+      failLine: 'The baby is still wailing and the barricade is cracking. Five more moves could reach the vending nook!',
+      intro: [
+        { sp: 'Narrator', text: 'Zombies have surrounded the building! The baby is wailing with hunger, and Mom Su Mei has searched every cupboard — only one spoonful of formula remains!' },
+        { sp: 'Mom Su Mei', text: "She won't stop crying, Jun. If we don't find formula tonight, she won't last till morning." },
+        { sp: 'Dad', text: 'Then we tear this floor apart. Formula tins and tomato cans — whatever the stairwell nook still hides. Clear a path before they break the barricade!' }
+      ],
+      outro: [
+        { sp: 'Narrator', text: 'The last tin of formula is found! Dad mixes it by a dying torch — the baby drinks, and for the first time tonight the wailing stops.' },
+        { sp: 'Mia', text: "She's asleep... Wait. Someone's knocking. Who'd be crazy enough to knock out there?" },
+        { sp: 'Eddie', text: "It's Eddie from 4B! Open up — I'm fine, I swear I wasn't bitten!" }
+      ]
+    },
+    {
+      id: 2,
+      title: "Level 2: The Bitten Neighbor's Lie",
+      outroTitle: 'Level 2: The Bite in the Beam',
+      scene: 'assets/scene2.webp',
+      moves: 22,
+      goals: [{ type: 'light', n: 12 }, { type: 'bread', n: 8 }],
+      goalText: 'collect Flashlights & Bread',
+      reward: 'flashlight',
+      failLine: "Eddie's still smiling through the chain and his sleeve is dripping. Grab the flashlights — you're so close!",
+      intro: [
+        { sp: 'Narrator', text: "Eddie from 4B stands in the chained doorway, sweating, one arm tucked behind his back. He says he's fine — but nobody wanders the streets at night and comes back clean." },
+        { sp: 'Dad', text: "If he's clean we let him in. If he's lying, we need light. Grab every flashlight and loaf of bread in the flat — we check that arm before this chain comes off." },
+        { sp: 'Eddie', text: "Come on, Jun! I've got canned peaches inside — just open the door a crack. My arm's only a scratch..." }
+      ],
+      outro: [
+        { sp: 'Narrator', text: "A salvaged flashlight clicks on and the beam cuts through the dark — Eddie flinches. Under his rolled sleeve, a black-veined bite glistens." },
+        { sp: 'Mia', text: "He's bitten! I knew it!" },
+        { sp: 'Eddie', text: "You'll all die out there! The Harbor Gate closes at dawn — only ticket holders get on the last boat!" }
+      ]
+    },
+    {
+      id: 3,
+      title: 'Level 3: Fever in the Dark',
+      outroTitle: 'Level 3: The Radio Crackles',
+      scene: 'assets/scene3.webp',
+      moves: 22,
+      goals: [{ type: 'pill', n: 12 }, { type: 'water', n: 10 }],
+      goalText: 'collect Pills & Water',
+      reward: 'firstaid',
+      failLine: "The baby's fever is climbing and the staircase horde is waking up. Don't stop now — she needs those pills!",
+      intro: [
+        { sp: 'Narrator', text: "The baby's forehead is burning. The fever is climbing, and the first-aid kit is empty — only a locked pharmacy lies below, past the stairwell horde." },
+        { sp: 'Mom Su Mei', text: "She's so hot, Jun. Pills — any pills — and clean water to cool her down. Please hurry!" },
+        { sp: 'Dad', text: 'Mia, watch the door. We go quietly, grab every pill and water bottle we can, and we are back before they smell us.' }
+      ],
+      outro: [
+        { sp: 'Narrator', text: 'Cold water, a crushed pill, and the fever finally breaks. Mom Su Mei sags with relief — then the old radio crackles to life.' },
+        { sp: 'Harbor Radio', text: '...To all survivors... Harbor Gate opens once, at first light, for ticket holders only. The last boat leaves at dawn.' },
+        { sp: 'Dad', text: "First light. That's our way out of this city. And the golden ticket is hidden in the old safe house by the docks." }
+      ]
+    },
+    {
+      id: 4,
+      title: 'Level 4: Lure the Horde',
+      outroTitle: 'Level 4: The Clatter of Cans',
+      scene: 'assets/scene4.webp',
+      moves: 24,
+      goals: [{ type: 'can', n: 16 }, { type: 'water', n: 8 }],
+      goalText: 'collect Tomato Cans & Water',
+      reward: 'cans',
+      failLine: 'The horde is right behind you and the alley is full of red eyes. Rolling more cans down the street could save everyone!',
+      intro: [
+        { sp: 'Narrator', text: 'The whole street is crawling with the horde. Between the family and the Harbor Gate there are three hundred rotting bodies — and one big, noisy distraction waiting to happen.' },
+        { sp: 'Mia', text: 'Tomato cans. We roll them down the alley and they follow the clatter. Dad, how many cans can you carry?' },
+        { sp: 'Dad', text: "Enough to fill a shelf. Grab every tin and bottle of water you see — we roll, we run, and we don't look back." }
+      ],
+      outro: [
+        { sp: 'Narrator', text: 'One by one the tin cans rattle down the alley. The horde turns like moths to a flame and staggers after the noise — clearing the road to the harbor!' },
+        { sp: 'Mom Su Mei', text: 'It worked! Run — the gate is just ahead!' },
+        { sp: 'Gatekeeper', text: 'Halt! Nobody enters the Harbor Gate without supplies for the gate crew. Show me what you brought, or turn around.' }
+      ]
+    },
+    {
+      id: 5,
+      title: 'Level 5: Ticket to the Harbor Gate',
+      outroTitle: 'Level 5: The Golden Ticket',
+      scene: 'assets/scene5.webp',
+      moves: 24,
+      goals: [{ type: 'milk', n: 8 }, { type: 'water', n: 8 }, { type: 'bread', n: 8 }],
+      goalText: 'collect Formula, Water & Bread',
+      reward: 'ticket',
+      failLine: "The gate crew is waiting and the horde is right behind you. One last push — the boat won't wait past dawn!",
+      intro: [
+        { sp: 'Narrator', text: 'The Harbor Gate towers over the family at first light. The gate crew is starving and the electric winch is dead — without supplies, those rusted bars will never open.' },
+        { sp: 'Gatekeeper', text: 'You want this gate open? My winch crew ran off and the porters are out of food. Bring me formula, clean water and bread, and I will show you the golden ticket.' },
+        { sp: 'Dad', text: "Mia, we're almost there. One last delivery — and we all ride that boat out." }
+      ],
+      outro: [
+        { sp: 'Narrator', text: 'With the supplies delivered, the gatekeeper cranks the rusted Harbor Gate open. On the chain hangs a golden ticket — passage for the whole family.' },
+        { sp: 'Gatekeeper', text: 'Last boat out. You earned it, Jun.' },
+        { sp: 'Narrator', text: 'The boat pulls into a golden sunrise. Mom Su Mei rocks the baby, Mia laughs for the first time in weeks, and the city fades behind them. TRUE ENDING.' }
+      ]
+    }
+  ];
+
+  /* ---------------- dom shortcuts ---------------- */
+  function $(id) { return document.getElementById(id); }
+  var app, boardGrid, boardEl, fxCanvas, comboLabel, boardPrompt, cansPicker, overlayEl, modalBoxEl, toastWrap;
+  var goalRow, backpackRow, hudLevel, hudMoves, movesNum, starsNum, hudStars;
+  var storyTitle, storyArt, storyGoalPill, storyPropTag, storySpeaker, storyText, storyDots, btnStoryNext;
+  var btnHome, btnMute, btnShareTop, muteIconUse, btnStart, btnChapters, btnInvite, chapterList, inviteBanner;
+  var endingArt, endingText, endChapters, endStars, endMoves;
+
+  /* ---------------- state ---------------- */
+  var saveData = {
+    unlocked: 1, rewardsClaimed: [], bestStars: {},
+    backpack: { formula: 0, cans: 0, firstaid: 0, flashlight: 0, ticket: 0 },
+    muted: false, refCode: '', invitedBy: null
+  };
+  var state = {
+    screen: 'title', chapter: 0, moves: 20, initialMoves: 20,
+    goals: [], stars: 0, muted: false, mode: 'idle', selected: null,
+    busy: false, refCode: '', invitedBy: null,
+    backpack: saveData.backpack
+  };
+  var story = { chapterIdx: 0, phase: 'intro', page: 0 };
+  var currentModal = null;
+  var grid = [];
+  var cell = 44;
+  var tileSeq = 1;
+  var ptr = null;
+
+  /* ---------------- helpers ---------------- */
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function randomType() { return TYPES[Math.floor(Math.random() * TYPES.length)]; }
+  function key(r, c) { return r * 10 + c; }
+  function inBounds(r, c) { return r >= 0 && r < N && c >= 0 && c < N; }
+  function getTG() {
+    var tg = window.Telegram && window.Telegram.WebApp;
+    return (tg && typeof tg.openInvoice === 'function') ? tg : null;
+  }
+
+  /* ---------------- persistence ---------------- */
+  function loadSave() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        var d = JSON.parse(raw);
+        if (d && typeof d === 'object') {
+          saveData.unlocked = Math.max(1, Math.min(5, parseInt(d.unlocked, 10) || 1));
+          saveData.rewardsClaimed = Array.isArray(d.rewardsClaimed) ? d.rewardsClaimed : [];
+          saveData.bestStars = (d.bestStars && typeof d.bestStars === 'object') ? d.bestStars : {};
+          saveData.backpack = Object.assign({ formula: 0, cans: 0, firstaid: 0, flashlight: 0, ticket: 0 }, d.backpack || {});
+          saveData.muted = !!d.muted;
+          saveData.refCode = d.refCode || '';
+          saveData.invitedBy = d.invitedBy || null;
+        }
+      }
+    } catch (e) { /* storage unavailable — play with in-memory defaults */ }
+    if (!saveData.refCode) saveData.refCode = 'r' + Math.random().toString(36).slice(2, 7);
+    state.muted = saveData.muted;
+    state.backpack = saveData.backpack;
+    state.refCode = saveData.refCode;
+    state.invitedBy = saveData.invitedBy;
+  }
+  function save() {
+    try {
+      saveData.muted = state.muted;
+      saveData.backpack = state.backpack;
+      saveData.invitedBy = state.invitedBy;
+      saveData.refCode = state.refCode;
+      localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+    } catch (e) { /* ignore */ }
+  }
+  function totalStars() {
+    var total = 0;
+    for (var k in saveData.bestStars) if (Object.prototype.hasOwnProperty.call(saveData.bestStars, k)) total += Number(saveData.bestStars[k]) || 0;
+    return total;
+  }
+
+  /* ---------------- sound (Web Audio synth) ---------------- */
+  var Sound = (function () {
+    var ctx = null;
+    function ac() {
+      try {
+        if (!ctx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+        return ctx;
+      } catch (e) { return null; }
+    }
+    function tone(freq, dur, type, vol, delay, slideTo) {
+      if (state.muted) return;
+      var c = ac();
+      if (!c) return;
+      try {
+        var t = c.currentTime + (delay || 0);
+        var o = c.createOscillator();
+        var g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol || 0.1, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t); o.stop(t + dur + 0.04);
+      } catch (e) { /* ignore */ }
+    }
+    return {
+      unlock: function () { ac(); },
+      click: function () { tone(620, 0.055, 'triangle', 0.07); },
+      swap: function () { tone(420, 0.09, 'sine', 0.09, 0, 600); },
+      invalid: function () { tone(150, 0.13, 'sawtooth', 0.05); },
+      match: function (cascade) {
+        var scale = [0, 392, 440, 523, 587, 659, 784, 880, 988];
+        var base = scale[Math.min(cascade || 1, 8)];
+        tone(base, 0.12, 'triangle', 0.13);
+        tone(base * 1.5, 0.1, 'sine', 0.06, 0.045);
+      },
+      special: function () { tone(880, 0.09, 'square', 0.045); tone(1320, 0.16, 'sine', 0.085, 0.05); },
+      booster: function () { tone(280, 0.25, 'sawtooth', 0.045, 0, 880); tone(880, 0.16, 'triangle', 0.08, 0.11); },
+      star: function () { tone(1046, 0.11, 'sine', 0.11); tone(1318, 0.18, 'sine', 0.11, 0.08); },
+      win: function () { [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, 0.22, 'triangle', 0.13, i * 0.1); }); },
+      lose: function () { [330, 294, 247, 196].forEach(function (f, i) { tone(f, 0.24, 'sawtooth', 0.07, i * 0.12); }); },
+      adDone: function () { tone(700, 0.1, 'sine', 0.1); tone(1050, 0.14, 'sine', 0.1, 0.09); }
+    };
+  })();
+
+  /* ---------------- toast & modal ---------------- */
+  function toast(text, ms) {
+    if (!toastWrap) return;
+    while (toastWrap.children.length >= 2) toastWrap.removeChild(toastWrap.firstChild);
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = text;
+    toastWrap.appendChild(el);
+    setTimeout(function () { el.classList.add('out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 280); }, ms || 2100);
+  }
+  function modalOpen() { return overlayEl && !overlayEl.classList.contains('hidden'); }
+  function openModal(html, kind) {
+    currentModal = kind || 'generic';
+    modalBoxEl.innerHTML = html;
+    overlayEl.classList.remove('hidden');
+  }
+  function closeModal() {
+    overlayEl.classList.add('hidden');
+    modalBoxEl.innerHTML = '';
+    currentModal = null;
+  }
+
+  /* ---------------- screens ---------------- */
+  function showScreen(name) {
+    state.screen = name;
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) {
+      screens[i].classList.toggle('active', screens[i].id === 'screen-' + name);
+    }
+    if (name === 'title') refreshTitle();
+  }
+
+  /* ---------------- title ---------------- */
+  function nextChapterToPlay() {
+    for (var i = 0; i < 5; i++) if (saveData.rewardsClaimed.indexOf(i + 1) === -1) return i + 1;
+    return 5;
+  }
+  function refreshTitle() {
+    var n = nextChapterToPlay();
+    btnStart.textContent = saveData.rewardsClaimed.length === 0 ? '▶ START STORY' : ('▶ CONTINUE — LEVEL ' + n);
+    renderChapterList();
+    if (state.invitedBy) {
+      inviteBanner.textContent = '🎉 Invited by ' + state.invitedBy + ' — welcome to the shelter!';
+      inviteBanner.classList.remove('hidden');
+    } else {
+      inviteBanner.classList.add('hidden');
+    }
+  }
+  function renderChapterList() {
+    chapterList.innerHTML = CHAPTERS.map(function (ch, i) {
+      var unlocked = ch.id <= saveData.unlocked;
+      var stars = Number(saveData.bestStars[ch.id] || 0);
+      return '<button class="chapter-item ' + (unlocked ? '' : 'locked') + '" data-ch="' + i + '"' + (unlocked ? '' : ' disabled') + '>' +
+        '<span class="ci-num">' + (unlocked ? ch.id : '🔒') + '</span>' +
+        '<span class="ci-name">' + escapeHtml(ch.title.replace(/^Level \d+: /, '')) + '</span>' +
+        '<span class="ci-stars">' + (unlocked ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '') + '</span>' +
+        '</button>';
+    }).join('');
+    var items = chapterList.querySelectorAll('.chapter-item:not(.locked)');
+    for (var i = 0; i < items.length; i++) {
+      (function (b) {
+        b.onclick = function () { Sound.click(); showStory(parseInt(b.dataset.ch, 10), 'intro'); };
+      })(items[i]);
+    }
+  }
+
+  /* ---------------- story ---------------- */
+  function showStory(chapterIdx, phase) {
+    story = { chapterIdx: chapterIdx, phase: phase, page: 0 };
+    showScreen('story');
+    renderStory();
+  }
+  function renderStory() {
+    var ch = CHAPTERS[story.chapterIdx];
+    var slides = story.phase === 'intro' ? ch.intro : ch.outro;
+    var page = Math.min(story.page, slides.length - 1);
+    var s = slides[page];
+    storyTitle.textContent = story.phase === 'intro' ? ch.title : (ch.outroTitle || ch.title);
+    storyArt.src = ch.scene;
+    storyArt.alt = ch.title;
+    var showGoal = story.phase === 'intro' && page === 0;
+    storyGoalPill.classList.toggle('hidden', !showGoal);
+    storyGoalPill.textContent = 'Goal: collect supplies in ' + ch.moves + ' moves';
+    if (story.phase === 'outro') {
+      var item = BP_ITEMS.find(function (i) { return i.key === ch.reward; });
+      storyPropTag.classList.remove('hidden');
+      storyPropTag.innerHTML = '<svg viewBox="0 0 64 64"><use href="#ico-' + item.icon + '"/></svg> Backpack: ' + item.name + ' ×1 — ' + item.sub;
+    } else {
+      storyPropTag.classList.add('hidden');
+    }
+    storySpeaker.textContent = s.sp;
+    storyText.textContent = s.text;
+    storyText.style.animation = 'none';
+    void storyText.offsetWidth;
+    storyText.style.animation = '';
+    storyDots.innerHTML = slides.map(function (_, i) { return '<i class="' + (i === page ? 'on' : '') + '"></i>'; }).join('');
+    var last = page === slides.length - 1;
+    if (story.phase === 'intro') {
+      btnStoryNext.textContent = last ? 'Play Level ▶' : 'Next ▶';
+    } else {
+      btnStoryNext.textContent = last ? (story.chapterIdx < CHAPTERS.length - 1 ? 'Next Chapter ▶' : 'See True Ending ▶') : 'Next ▶';
+    }
+  }
+  function onStoryNext() {
+    Sound.click();
+    var ch = CHAPTERS[story.chapterIdx];
+    var slides = story.phase === 'intro' ? ch.intro : ch.outro;
+    if (story.page < slides.length - 1) { story.page++; renderStory(); return; }
+    if (story.phase === 'intro') {
+      startLevel(story.chapterIdx);
+    } else if (story.chapterIdx < CHAPTERS.length - 1) {
+      showStory(story.chapterIdx + 1, 'intro');
+    } else {
+      showEnding();
+    }
+  }
+
+  /* ---------------- board layout ---------------- */
+  function measureBoard() {
+    var w = boardGrid.clientWidth || 340;
+    cell = (w - GAP * 6) / N;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (fxCanvas) {
+      fxCanvas.width = Math.round(w * dpr);
+      fxCanvas.height = Math.round(w * dpr);
+      fxCanvas.style.width = w + 'px';
+      fxCanvas.style.height = w + 'px';
+      fxCanvas.style.left = boardGrid.offsetLeft + 'px';
+      fxCanvas.style.top = boardGrid.offsetTop + 'px';
+    }
+  }
+  function tileXY(r, c) { return { x: c * (cell + GAP), y: r * (cell + GAP) }; }
+  function positionTile(t, animate) {
+    if (!t || !t.el) return;
+    if (!animate) t.el.classList.add('no-trans');
+    t.el.style.width = cell + 'px';
+    t.el.style.height = cell + 'px';
+    var p = tileXY(t.r, t.c);
+    t.el.style.transform = 'translate3d(' + p.x + 'px,' + p.y + 'px,0)';
+    if (!animate) { void t.el.offsetWidth; t.el.classList.remove('no-trans'); }
+  }
+  function relayout() {
+    measureBoard();
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (grid[r][c]) positionTile(grid[r][c], false);
+  }
+
+  /* ---------------- tiles ---------------- */
+  function makeTile(type, r, c, special) {
+    var el = document.createElement('div');
+    el.className = 'tile';
+    el.dataset.type = type;
+    el.dataset.special = special || '';
+    el.innerHTML = '<span class="shine"></span><svg class="tile-ico" viewBox="0 0 64 64"><use href="#ico-' + type + '"/></svg>';
+    var t = { id: tileSeq++, type: type, special: special || null, el: el, r: r, c: c };
+    boardGrid.appendChild(el);
+    return t;
+  }
+  function updateTileVisual(t) {
+    t.el.dataset.type = t.type;
+    t.el.dataset.special = t.special || '';
+    var use = t.el.querySelector('use');
+    if (use) use.setAttribute('href', '#ico-' + t.type);
+  }
+  function initialCreatesMatch(r, c, type) {
+    if (c >= 2 && grid[r][c - 1] && grid[r][c - 1].type === type && grid[r][c - 2] && grid[r][c - 2].type === type) return true;
+    if (r >= 2 && grid[r - 1][c] && grid[r - 1][c].type === type && grid[r - 2][c] && grid[r - 2][c].type === type) return true;
+    return false;
+  }
+
+  function buildBoard() {
+    boardGrid.innerHTML = '';
+    fxParts = [];
+    clearFxCanvas();
+    measureBoard();
+    var guard = 0;
+    do {
+      boardGrid.innerHTML = '';
+      grid = [];
+      for (var r0 = 0; r0 < N; r0++) { grid.push([]); for (var c0 = 0; c0 < N; c0++) grid[r0].push(null); }
+      for (var r = 0; r < N; r++) {
+        for (var c = 0; c < N; c++) {
+          var type, g2 = 0;
+          do { type = randomType(); g2++; } while (g2 < 60 && initialCreatesMatch(r, c, type));
+          grid[r][c] = makeTile(type, r, c);
+        }
+      }
+      guard++;
+    } while (guard < 40 && !hasValidMove());
+
+    var tiles = [];
+    for (var rr = 0; rr < N; rr++) for (var cc = 0; cc < N; cc++) { positionTile(grid[rr][cc], false); tiles.push(grid[rr][cc]); }
+    var drop = (boardGrid.clientHeight || 400) + 24;
+    tiles.forEach(function (t) {
+      var p = tileXY(t.r, t.c);
+      t.el.classList.add('no-trans');
+      t.el.style.transform = 'translate3d(' + p.x + 'px,' + (p.y - drop) + 'px,0)';
+    });
+    void boardGrid.offsetWidth;
+    tiles.forEach(function (t) {
+      t.el.classList.remove('no-trans');
+      t.el.style.transitionDelay = (t.c * 16 + (6 - t.r) * 9) + 'ms';
+      var p = tileXY(t.r, t.c);
+      t.el.style.transform = 'translate3d(' + p.x + 'px,' + p.y + 'px,0)';
+    });
+    setTimeout(function () { tiles.forEach(function (t) { if (t.el) t.el.style.transitionDelay = ''; }); }, 700);
+    state.selected = null;
+  }
+
+  /* ---------------- match logic ---------------- */
+  function findMatchRuns() {
+    var runs = [];
+    var r, c, t, j, k, cells;
+    for (r = 0; r < N; r++) {
+      c = 0;
+      while (c < N) {
+        t = grid[r][c];
+        if (!t) { c++; continue; }
+        j = c + 1;
+        while (j < N && grid[r][j] && grid[r][j].type === t.type) j++;
+        if (j - c >= 3) { cells = []; for (k = c; k < j; k++) cells.push({ r: r, c: k }); runs.push({ dir: 'h', type: t.type, cells: cells, len: j - c }); }
+        c = j;
+      }
+    }
+    for (c = 0; c < N; c++) {
+      r = 0;
+      while (r < N) {
+        t = grid[r][c];
+        if (!t) { r++; continue; }
+        j = r + 1;
+        while (j < N && grid[j][c] && grid[j][c].type === t.type) j++;
+        if (j - r >= 3) { cells = []; for (k = r; k < j; k++) cells.push({ r: k, c: c }); runs.push({ dir: 'v', type: t.type, cells: cells, len: j - r }); }
+        r = j;
+      }
+    }
+    return runs;
+  }
+
+  function gridTypeMatrix() {
+    return grid.map(function (row) { return row.map(function (t) { return t ? t.type : null; }); });
+  }
+  function matrixHasMatchAt(tt, r, c) {
+    var t = tt[r][c];
+    if (!t) return false;
+    var n = 1, x = c - 1, y = r - 1;
+    while (x >= 0 && tt[r][x] === t) { n++; x--; }
+    x = c + 1; while (x < N && tt[r][x] === t) { n++; x++; }
+    if (n >= 3) return true;
+    n = 1;
+    while (y >= 0 && tt[y][c] === t) { n++; y--; }
+    y = r + 1; while (y < N && tt[y][c] === t) { n++; y++; }
+    return n >= 3;
+  }
+  function matrixHasAnyMatch(tt) {
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (matrixHasMatchAt(tt, r, c)) return true;
+    return false;
+  }
+  function matrixHasValidMove(tt) {
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        var dirs = [[0, 1], [1, 0]];
+        for (var d = 0; d < dirs.length; d++) {
+          var r2 = r + dirs[d][0], c2 = c + dirs[d][1];
+          if (r2 >= N || c2 >= N) continue;
+          var tmp = tt[r][c]; tt[r][c] = tt[r2][c2]; tt[r2][c2] = tmp;
+          var ok = matrixHasMatchAt(tt, r, c) || matrixHasMatchAt(tt, r2, c2);
+          tmp = tt[r][c]; tt[r][c] = tt[r2][c2]; tt[r2][c2] = tmp;
+          if (ok) return true;
+        }
+      }
+    }
+    return false;
+  }
+  function hasValidMove() {
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        var dirs = [[0, 1], [1, 0]];
+        for (var d = 0; d < dirs.length; d++) {
+          var r2 = r + dirs[d][0], c2 = c + dirs[d][1];
+          if (r2 >= N || c2 >= N) continue;
+          var a = grid[r][c], b = grid[r2][c2];
+          if (!a || !b) continue;
+          if (a.special || b.special) return true;
+        }
+      }
+    }
+    var tt = gridTypeMatrix();
+    return matrixHasValidMove(tt);
+  }
+
+  async function reshuffleBoard() {
+    var tiles = [];
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (grid[r][c]) tiles.push(grid[r][c]);
+    var types = tiles.map(function (t) { return t.type; });
+    var chosen = null;
+    for (var att = 0; att < 80 && !chosen; att++) {
+      var cand = types.slice();
+      for (var i = cand.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = cand[i]; cand[i] = cand[j]; cand[j] = tmp; }
+      var tt = [], idx = 0;
+      for (var rr = 0; rr < N; rr++) { var row = []; for (var cc = 0; cc < N; cc++) row.push(cand[idx++]); tt.push(row); }
+      if (matrixHasAnyMatch(tt)) continue;
+      if (matrixHasValidMove(tt)) chosen = cand;
+    }
+    if (!chosen) { chosen = types.slice().sort(function () { return Math.random() - 0.5; }); }
+    tiles.forEach(function (t, i) {
+      t.type = chosen[i];
+      updateTileVisual(t);
+      t.el.classList.add('flip');
+      (function (el) { setTimeout(function () { if (el) el.classList.remove('flip'); }, 430); })(t.el);
+    });
+    toast('No moves left — reshuffling!');
+    Sound.special();
+    await sleep(430);
+  }
+
+  /* expand special chains inside a set of keys */
+  function expandClearSet(initialKeys, keepSet) {
+    var set = new Set();
+    var queue = [];
+    function add(r, c) {
+      if (r < 0 || r >= N || c < 0 || c >= N) return;
+      if (!grid[r][c]) return;
+      var k = key(r, c);
+      if (keepSet && keepSet.has(k)) return;
+      if (set.has(k)) return;
+      set.add(k); queue.push(k);
+    }
+    initialKeys.forEach(function (k) { add(Math.floor(k / 10), k % 10); });
+    var triggered = new Set();
+    while (queue.length) {
+      var k = queue.shift();
+      if (triggered.has(k)) continue;
+      triggered.add(k);
+      var r = Math.floor(k / 10), c = k % 10, t = grid[r][c];
+      if (!t || !t.special) continue;
+      if (t.special === 'row') { for (var x = 0; x < N; x++) add(r, x); }
+      else if (t.special === 'col') { for (var y = 0; y < N; y++) add(y, c); }
+      else if (t.special === 'bomb') { for (var yy = r - 1; yy <= r + 1; yy++) for (var xx = c - 1; xx <= c + 1; xx++) add(yy, xx); }
+      else if (t.special === 'rainbow') {
+        for (var ry = 0; ry < N; ry++) for (var rx = 0; rx < N; rx++) {
+          var tt = grid[ry][rx];
+          if (tt && tt.type === t.type) add(ry, rx);
+        }
+      }
+    }
+    return set;
+  }
+
+  async function popCellSet(set, cascade) {
+    if (!set.size) { Sound.match(cascade); await sleep(50); return; }
+    set.forEach(function (k) {
+      var r = Math.floor(k / 10), c = k % 10, t = grid[r][c];
+      if (!t) return;
+      addGoal(t.type, 1);
+      burstAt(r, c, t.type, t.special ? 18 : 9);
+      t.el.classList.add('pop');
+      var el = t.el;
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 240);
+      grid[r][c] = null;
+    });
+    Sound.match(cascade);
+    updateGoalsUI();
+    await sleep(190);
+  }
+
+  async function resolveRuns(runs, cascade, swapKeys) {
+    var toClear = new Set();
+    var creations = new Map();
+    var i, j, run, r, c;
+    for (i = 0; i < runs.length; i++) for (j = 0; j < runs[i].cells.length; j++) toClear.add(key(runs[i].cells[j].r, runs[i].cells[j].c));
+    // intersecting horizontal + vertical runs -> bomb (L/T shape)
+    var hSet = new Set(), vSet = new Set();
+    for (i = 0; i < runs.length; i++) {
+      run = runs[i];
+      for (j = 0; j < run.cells.length; j++) {
+        if (run.dir === 'h') hSet.add(key(run.cells[j].r, run.cells[j].c));
+        else vSet.add(key(run.cells[j].r, run.cells[j].c));
+      }
+    }
+    hSet.forEach(function (k) { if (vSet.has(k)) creations.set(k, 'bomb'); });
+    // 4-in-a-row -> line blaster ; 5-in-a-row -> rainbow
+    for (i = 0; i < runs.length; i++) {
+      run = runs[i];
+      var kind = null;
+      if (run.len >= 5) kind = 'rainbow';
+      else if (run.len === 4) kind = run.dir === 'h' ? 'row' : 'col';
+      if (!kind) continue;
+      var anchor = null;
+      for (j = 0; j < run.cells.length; j++) {
+        if (swapKeys && swapKeys.indexOf(key(run.cells[j].r, run.cells[j].c)) !== -1) { anchor = run.cells[j]; break; }
+      }
+      if (!anchor) anchor = run.cells[Math.floor(run.len / 2)];
+      var ak = key(anchor.r, anchor.c);
+      var prev = creations.get(ak);
+      if (kind === 'rainbow' || !prev) creations.set(ak, kind);
+    }
+    creations.forEach(function (_, k) { toClear.delete(k); });
+
+    var expanded = expandClearSet(toClear, new Set(creations.keys()));
+    await popCellSet(expanded, cascade);
+
+    // upgrade creation tiles
+    var toUpgrade = [];
+    creations.forEach(function (kind, k) {
+      var rr = Math.floor(k / 10), cc = k % 10, t = grid[rr][cc];
+      if (!t) return;
+      toUpgrade.push([t, kind, rr, cc]);
+    });
+    for (i = 0; i < toUpgrade.length; i++) {
+      var item = toUpgrade[i], tl = item[0], kd = item[1], ur = item[2], uc = item[3];
+      tl.special = kd;
+      updateTileVisual(tl);
+      tl.el.classList.add('flip');
+      (function (el) { setTimeout(function () { if (el) el.classList.remove('flip'); }, 430); })(tl.el);
+      burstAt(ur, uc, tl.type, 14);
+      Sound.special();
+    }
+    void r; void c;
+  }
+
+  async function applyGravity() {
+    var moved = false;
+    var spawned = [];
+    for (var c = 0; c < N; c++) {
+      var write = N - 1;
+      for (var r = N - 1; r >= 0; r--) {
+        var t = grid[r][c];
+        if (t) {
+          if (write !== r) { grid[write][c] = t; grid[r][c] = null; t.r = write; t.c = c; positionTile(t, true); moved = true; }
+          write--;
+        }
+      }
+      var above = write + 1;
+      for (var r2 = write; r2 >= 0; r2--) {
+        var nt = makeTile(randomType(), r2, c);
+        grid[r2][c] = nt;
+        var p = tileXY(r2, c);
+        var startY = (r2 - above) * (cell + GAP);
+        nt.el.classList.add('no-trans');
+        nt.el.style.width = cell + 'px';
+        nt.el.style.height = cell + 'px';
+        nt.el.style.transform = 'translate3d(' + p.x + 'px,' + startY + 'px,0)';
+        spawned.push(nt);
+        moved = true;
+      }
+    }
+    if (spawned.length) {
+      void boardGrid.offsetWidth;
+      for (var i = 0; i < spawned.length; i++) {
+        var st = spawned[i];
+        st.el.classList.remove('no-trans');
+        positionTile(st, true);
+      }
+    }
+    if (moved) await sleep(235);
+  }
+
+  async function resolveBoard(swapKeys) {
+    var cascade = 0;
+    while (true) {
+      var runs = findMatchRuns();
+      if (!runs.length) break;
+      cascade++;
+      if (cascade >= 2) showCombo(cascade);
+      await resolveRuns(runs, cascade, cascade === 1 ? swapKeys : []);
+      await applyGravity();
+      await sleep(35);
+    }
+    if (!hasValidMove()) await reshuffleBoard();
+    return cascade;
+  }
+
+  /* detonate a set of tiles from boosters / special swaps */
+  async function detonateClear(initialKeys, cascade) {
+    var set = expandClearSet(initialKeys, null);
+    await popCellSet(set, cascade || 1);
+    await applyGravity();
+    await sleep(25);
+  }
+
+  /* ---------------- goals & HUD ---------------- */
+  function addGoal(type, n) {
+    for (var i = 0; i < state.goals.length; i++) {
+      var g = state.goals[i];
+      if (g.type === type && g.got < g.n) g.got = Math.min(g.n, g.got + n);
+    }
+  }
+  function goalsMet() {
+    for (var i = 0; i < state.goals.length; i++) if (state.goals[i].got < state.goals[i].n) return false;
+    return true;
+  }
+  function renderGoalRow() {
+    goalRow.innerHTML = state.goals.map(function (g, i) {
+      var ti = TYPE_INFO[g.type];
+      return '<div class="goal-chip" data-gi="' + i + '">' +
+        '<span class="mini-tile" data-type="' + g.type + '" style="--tl:' + ti.tile + ';--tm:' + ti.tile2 + ';--bd:' + ti.border + '"><svg viewBox="0 0 64 64"><use href="#ico-' + g.type + '"/></svg></span>' +
+        '<b><span class="got">' + g.got + '</span>/' + g.n + '</b><span class="g-check">✔</span></div>';
+    }).join('');
+  }
+  function updateGoalsUI() {
+    state.goals.forEach(function (g, i) {
+      var chip = goalRow.querySelector('[data-gi="' + i + '"]');
+      if (!chip) return;
+      var gotEl = chip.querySelector('.got');
+      var prev = gotEl.textContent;
+      gotEl.textContent = String(g.got);
+      chip.classList.toggle('done', g.got >= g.n);
+      if (prev !== String(g.got)) {
+        chip.classList.remove('bump');
+        void chip.offsetWidth;
+        chip.classList.add('bump');
+      }
+    });
+  }
+  function updateHUD() {
+    hudLevel.textContent = 'Level ' + (state.chapter + 1) + '/5';
+    movesNum.textContent = String(Math.max(0, state.moves));
+    hudMoves.classList.toggle('low', state.moves <= 3);
+    starsNum.textContent = String(totalStars());
+  }
+  function useMove() {
+    state.moves = Math.max(0, state.moves - 1);
+    updateHUD();
+  }
+
+  function renderBackpack(bumpKey) {
+    backpackRow.innerHTML = BP_ITEMS.map(function (item) {
+      var n = state.backpack[item.key] || 0;
+      var active = item.usable && n > 0;
+      var modeActive = (item.key === 'cans' && state.mode === 'pick-cans') ||
+        (item.key === 'firstaid' && state.mode === 'target-firstaid') ||
+        (item.key === 'flashlight' && state.mode === 'target-flashlight');
+      return '<button class="bp-item ' + (active ? 'has' : '') + ' ' + (item.usable ? '' : 'keepsake') + ' ' + (modeActive ? 'mode' : '') + ' ' + (bumpKey === item.key ? 'bump' : '') + '" data-bp="' + item.key + '" title="' + escapeHtml(item.name + ': ' + item.desc) + '">' +
+        '<span class="bp-count">×' + n + '</span>' +
+        '<span class="bp-ico"><svg viewBox="0 0 64 64"><use href="#ico-' + item.icon + '"/></svg></span>' +
+        '<span class="bp-name">' + item.name + '</span>' +
+        '<span class="bp-sub">' + item.sub + '</span>' +
+        '</button>';
+    }).join('');
+    var btns = backpackRow.querySelectorAll('.bp-item');
+    for (var i = 0; i < btns.length; i++) {
+      (function (b) { b.onclick = function () { useBooster(b.dataset.bp); }; })(btns[i]);
+    }
+  }
+
+  /* ---------------- fx particles ---------------- */
+  var fxParts = [];
+  var fxRunning = false;
+  function clearFxCanvas() {
+    try {
+      if (!fxCanvas) return;
+      var ctx = fxCanvas.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    } catch (e) { /* ignore */ }
+  }
+  function burstAt(r, c, type, count) {
+    var w = boardGrid.clientWidth || 340;
+    if (!w || !fxCanvas) return;
+    var cx = c * (cell + GAP) + cell / 2;
+    var cy = r * (cell + GAP) + cell / 2;
+    var cols = FX_COLORS[type] || ['#ffd15c', '#ffffff'];
+    for (var i = 0; i < count; i++) {
+      var a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 220;
+      fxParts.push({
+        x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 90, g: 640,
+        life: 0, max: 0.42 + Math.random() * 0.36, size: 3 + Math.random() * 5,
+        color: cols[Math.floor(Math.random() * cols.length)], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14
+      });
+    }
+    if (fxParts.length > 320) fxParts.splice(0, fxParts.length - 320);
+    if (!fxRunning) startFxLoop();
+  }
+  function startFxLoop() {
+    fxRunning = true;
+    var last = performance.now();
+    function step(now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      var ctx = fxCanvas.getContext('2d');
+      var dpr = fxCanvas.width / (fxCanvas.clientWidth || 1);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (var i = 0; i < fxParts.length; i++) {
+        var p = fxParts[i];
+        p.life += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      }
+      fxParts = fxParts.filter(function (p) { return p.life < p.max; });
+      for (var j = 0; j < fxParts.length; j++) {
+        var q = fxParts[j];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - q.life / q.max);
+        ctx.translate(q.x, q.y); ctx.rotate(q.rot);
+        ctx.fillStyle = q.color;
+        ctx.fillRect(-q.size / 2, -q.size / 2, q.size, q.size);
+        ctx.restore();
+      }
+      if (fxParts.length) requestAnimationFrame(step);
+      else { fxRunning = false; ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height); }
+    }
+    requestAnimationFrame(step);
+  }
+  function showCombo(n) {
+    comboLabel.textContent = n === 2 ? 'NICE!' : n === 3 ? 'GREAT! ×3' : n === 4 ? 'AMAZING! ×4' : 'UNSTOPPABLE! ×' + n;
+    comboLabel.classList.remove('show');
+    void comboLabel.offsetWidth;
+    comboLabel.classList.add('show');
+  }
+
+  /* ---------------- input ---------------- */
+  function cellFromEvent(e) {
+    var rect = boardGrid.getBoundingClientRect();
+    var x = e.clientX - rect.left, y = e.clientY - rect.top;
+    var step = cell + GAP;
+    var c = Math.floor(x / step), r = Math.floor(y / step);
+    if (r < 0 || r >= N || c < 0 || c >= N) return null;
+    // ignore the gap strip so taps in gutters do nothing
+    if (x - c * step > cell + GAP * 0.9 || y - r * step > cell + GAP * 0.9) return null;
+    return { r: r, c: c };
+  }
+  function clearSelection() {
+    var prev = boardGrid.querySelectorAll('.tile.selected');
+    for (var i = 0; i < prev.length; i++) prev[i].classList.remove('selected');
+    state.selected = null;
+  }
+  function handleTap(r, c) {
+    if (state.busy || modalOpen()) return;
+    if (state.mode === 'target-firstaid' || state.mode === 'target-flashlight') { executeTargetBooster(r, c); return; }
+    var tile = grid[r][c];
+    if (!tile) return;
+    if (state.selected) {
+      var sel = state.selected;
+      if (sel.r === r && sel.c === c) {
+        if (tile.special) { clearSelection(); activateSpecialTap(r, c); }
+        else clearSelection();
+        return;
+      }
+      if (Math.abs(sel.r - r) + Math.abs(sel.c - c) === 1) { clearSelection(); attemptSwap(sel, { r: r, c: c }); return; }
+      clearSelection();
+      state.selected = { r: r, c: c };
+      tile.el.classList.add('selected');
+      Sound.click();
+    } else {
+      state.selected = { r: r, c: c };
+      tile.el.classList.add('selected');
+      Sound.click();
+    }
+  }
+  function onPointerDown(e) {
+    if (state.busy || modalOpen()) return;
+    if (state.mode === 'pick-cans') return;
+    var pos = cellFromEvent(e);
+    if (!pos) return;
+    ptr = { x: e.clientX, y: e.clientY, r: pos.r, c: pos.c, swiped: false, id: e.pointerId };
+    try { if (boardGrid.setPointerCapture && e.pointerId !== undefined) boardGrid.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  }
+  function onPointerMove(e) {
+    if (!ptr || ptr.swiped || state.busy) return;
+    if (e.pointerId !== undefined && ptr.id !== undefined && e.pointerId !== ptr.id) return;
+    var dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
+    if (Math.sqrt(dx * dx + dy * dy) < 20) return;
+    ptr.swiped = true;
+    var dr = 0, dc = 0;
+    if (Math.abs(dx) > Math.abs(dy)) dc = dx > 0 ? 1 : -1; else dr = dy > 0 ? 1 : -1;
+    var from = { r: ptr.r, c: ptr.c };
+    ptr = null;
+    var to = { r: from.r + dr, c: from.c + dc };
+    if (!inBounds(to.r, to.c)) return;
+    if (state.busy || modalOpen()) return;
+    clearSelection();
+    attemptSwap(from, to);
+  }
+  function onPointerUp(e) {
+    if (!ptr) return;
+    var p = ptr;
+    ptr = null;
+    if (p.swiped || state.busy) return;
+    var pos = cellFromEvent(e);
+    if (!pos || pos.r !== p.r || pos.c !== p.c) return;
+    handleTap(p.r, p.c);
+  }
+
+  /* ---------------- swapping ---------------- */
+  async function attemptSwap(a, b) {
+    if (state.busy) return;
+    if (!inBounds(a.r, a.c) || !inBounds(b.r, b.c)) return;
+    if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) return;
+    var ta = grid[a.r][a.c], tb = grid[b.r][b.c];
+    if (!ta || !tb) return;
+    state.busy = true;
+    clearSelection();
+
+    grid[a.r][a.c] = tb; grid[b.r][b.c] = ta;
+    ta.r = b.r; ta.c = b.c; tb.r = a.r; tb.c = a.c;
+    positionTile(ta, true); positionTile(tb, true);
+    await sleep(175);
+
+    var hasSpecial = !!(ta.special || tb.special);
+    var runs = findMatchRuns();
+    if (!hasSpecial && runs.length === 0) {
+      // revert
+      grid[a.r][a.c] = ta; grid[b.r][b.c] = tb;
+      ta.r = a.r; ta.c = a.c; tb.r = b.r; tb.c = b.c;
+      positionTile(ta, true); positionTile(tb, true);
+      ta.el.classList.add('shake'); tb.el.classList.add('shake');
+      setTimeout(function () { ta.el.classList.remove('shake'); tb.el.classList.remove('shake'); }, 330);
+      Sound.invalid();
+      await sleep(190);
+      state.busy = false;
+      return;
+    }
+
+    Sound.swap();
+    useMove();
+    var swapKeys = [key(a.r, a.c), key(b.r, b.c)];
+    if (hasSpecial) {
+      await resolveSpecialSwap(ta, tb);
+      await resolveBoard([]);
+    } else {
+      await resolveBoard(swapKeys);
+    }
+    await finalizeTurn();
+  }
+
+  async function resolveSpecialSwap(ta, tb) {
+    var aRain = ta.special === 'rainbow', bRain = tb.special === 'rainbow';
+    var initial = [];
+    if (aRain || bRain) {
+      // rainbow clears all tiles of the partner's type
+      if (aRain && bRain) {
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (grid[r][c]) initial.push(key(r, c));
+      } else {
+        var rain = aRain ? ta : tb;
+        var other = aRain ? tb : ta;
+        var targetType = other.type;
+        for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) {
+          var t = grid[r2][c2];
+          if (t && (t.type === targetType || t === rain)) initial.push(key(r2, c2));
+        }
+        if (other.special) initial.push(key(other.r, other.c));
+      }
+    } else {
+      initial.push(key(ta.r, ta.c));
+      initial.push(key(tb.r, tb.c));
+    }
+    await detonateClear(initial, 1);
+  }
+
+  async function activateSpecialTap(r, c) {
+    if (state.busy) return;
+    var tile = grid[r][c];
+    if (!tile || !tile.special) return;
+    state.busy = true;
+    Sound.booster();
+    await detonateClear([key(r, c)], 1);
+    await resolveBoard([]);
+    await finalizeTurn();
+  }
+
+  async function finalizeTurn() {
+    updateGoalsUI();
+    updateHUD();
+    if (goalsMet()) { await sleep(300); state.busy = false; save(); onLevelWin(); return; }
+    if (state.moves <= 0) { await sleep(240); state.busy = false; save(); onOutOfMoves(); return; }
+    state.busy = false;
+    save();
+  }
+
+  /* ---------------- level lifecycle ---------------- */
+  function startLevel(idx) {
+    if (idx < 0 || idx >= CHAPTERS.length) return;
+    state.chapter = idx;
+    var ch = CHAPTERS[idx];
+    state.moves = ch.moves;
+    state.initialMoves = ch.moves;
+    state.goals = ch.goals.map(function (g) { return { type: g.type, n: g.n, got: 0 }; });
+    state.busy = false;
+    state.mode = 'idle';
+    state.selected = null;
+    hidePrompt();
+    cansPicker.classList.add('hidden');
+    boardGrid.classList.remove('targeting');
+    closeModal();
+    showScreen('game');
+    hudLevel.textContent = 'Level ' + (idx + 1) + '/5';
+    renderGoalRow();
+    renderBackpack();
+    updateHUD();
+    measureBoard();
+    buildBoard();
+    Sound.click();
+  }
+  function restartLevel() {
+    startLevel(state.chapter);
+  }
+
+  /* ---------------- boosters ---------------- */
+  function hidePrompt() { boardPrompt.classList.add('hidden'); boardPrompt.innerHTML = ''; }
+  function showTargetPrompt(text, keyName) {
+    boardPrompt.innerHTML = '<span>' + escapeHtml(text) + '</span><button type="button" id="btnCancelTarget">Cancel</button>';
+    boardPrompt.classList.remove('hidden');
+    var b = document.getElementById('btnCancelTarget');
+    if (b) b.onclick = function (e) { e.stopPropagation(); cancelBoosterMode(); Sound.click(); };
+    void keyName;
+  }
+  function cancelBoosterMode() {
+    state.mode = 'idle';
+    hidePrompt();
+    if (cansPicker) cansPicker.classList.add('hidden');
+    if (boardGrid) boardGrid.classList.remove('targeting');
+    renderBackpack();
+  }
+  function useBooster(keyName) {
+    if (state.busy) return;
+    if (modalOpen()) return;
+    var item = BP_ITEMS.find(function (i) { return i.key === keyName; });
+    if (!item) return;
+    if (keyName === 'ticket') {
+      toast('The Ticket is a keepsake — it unlocks the Harbor Gate at the end of the story.');
+      return;
+    }
+    if ((state.backpack[keyName] || 0) <= 0) {
+      toast('No ' + item.name + ' yet — clear a chapter to earn one!');
+      return;
+    }
+    if (state.mode !== 'idle') {
+      var same = (keyName === 'cans' && state.mode === 'pick-cans') ||
+        (keyName === 'firstaid' && state.mode === 'target-firstaid') ||
+        (keyName === 'flashlight' && state.mode === 'target-flashlight');
+      cancelBoosterMode();
+      if (same) return;
+    }
+    Sound.click();
+    if (keyName === 'formula') {
+      if (state.backpack.formula <= 0) return;
+      state.backpack.formula--;
+      state.moves += 5;
+      updateHUD();
+      renderBackpack('formula');
+      toast('Formula used: +5 moves!');
+      Sound.booster();
+      burstAt(3, 3, 'milk', 22);
+      save();
+    } else if (keyName === 'cans') {
+      if (state.backpack.cans <= 0) return;
+      state.mode = 'pick-cans';
+      renderBackpack('cans');
+      openCansPicker();
+    } else if (keyName === 'firstaid') {
+      if (state.backpack.firstaid <= 0) return;
+      state.mode = 'target-firstaid';
+      renderBackpack('firstaid');
+      boardGrid.classList.add('targeting');
+      showTargetPrompt('Tap a tile to blast a 3×3 zone (+5 moves)', 'firstaid');
+    } else if (keyName === 'flashlight') {
+      if (state.backpack.flashlight <= 0) return;
+      state.mode = 'target-flashlight';
+      renderBackpack('flashlight');
+      boardGrid.classList.add('targeting');
+      showTargetPrompt('Tap a tile to clear its whole row', 'flashlight');
+    }
+  }
+  function openCansPicker() {
+    var opts = TYPES.map(function (t) {
+      var ti = TYPE_INFO[t];
+      return '<button class="tp-opt" data-pick="' + t + '"><span class="mini-tile" style="--tl:' + ti.tile + ';--tm:' + ti.tile2 + ';--bd:' + ti.border + '"><svg viewBox="0 0 64 64"><use href="#ico-' + t + '"/></svg></span>' + ti.short + '</button>';
+    }).join('');
+    cansPicker.innerHTML = '<div class="tp-title">🥫 Cans: choose ONE supply type to clear</div><div class="tp-grid">' + opts + '</div><button class="tp-cancel" type="button">Cancel</button>';
+    cansPicker.classList.remove('hidden');
+    var btns = cansPicker.querySelectorAll('.tp-opt');
+    for (var i = 0; i < btns.length; i++) {
+      (function (b) { b.onclick = function () { pickCansType(b.dataset.pick); }; })(btns[i]);
+    }
+    var cbtn = cansPicker.querySelector('.tp-cancel');
+    if (cbtn) cbtn.onclick = function () { cancelBoosterMode(); Sound.click(); };
+  }
+  async function pickCansType(type) {
+    if (state.busy || state.mode !== 'pick-cans') return;
+    if ((state.backpack.cans || 0) <= 0) { cancelBoosterMode(); return; }
+    var keys = [];
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (grid[r][c] && grid[r][c].type === type) keys.push(key(r, c));
+    state.backpack.cans--;
+    cancelBoosterMode();
+    renderBackpack('cans');
+    Sound.booster();
+    toast('Cans: every ' + TYPE_INFO[type].name + ' cleared!');
+    save();
+    state.busy = true;
+    await detonateClear(keys, 1);
+    await resolveBoard([]);
+    await finalizeTurn();
+  }
+  async function executeTargetBooster(r, c) {
+    if (state.busy) return;
+    var mode = state.mode;
+    var keys = [];
+    if (mode === 'target-firstaid') {
+      if ((state.backpack.firstaid || 0) <= 0) { cancelBoosterMode(); return; }
+      state.backpack.firstaid--;
+      state.moves += 5;
+      for (var y = r - 1; y <= r + 1; y++) for (var x = c - 1; x <= c + 1; x++) if (inBounds(y, x)) keys.push(key(y, x));
+      cancelBoosterMode();
+      updateHUD();
+      renderBackpack('firstaid');
+      Sound.booster();
+      toast('First Aid: +5 moves & 3×3 cleared!');
+    } else if (mode === 'target-flashlight') {
+      if ((state.backpack.flashlight || 0) <= 0) { cancelBoosterMode(); return; }
+      state.backpack.flashlight--;
+      for (var xx = 0; xx < N; xx++) keys.push(key(r, xx));
+      cancelBoosterMode();
+      renderBackpack('flashlight');
+      Sound.booster();
+      toast('Flashlight: row cleared!');
+    } else {
+      return;
+    }
+    save();
+    state.busy = true;
+    await detonateClear(keys, 1);
+    await resolveBoard([]);
+    await finalizeTurn();
+  }
+
+  /* ---------------- win ---------------- */
+  function onLevelWin() {
+    if (state.screen !== 'game') return;
+    cancelBoosterMode();
+    clearSelection();
+    var ch = CHAPTERS[state.chapter];
+    var initial = ch.moves;
+    var stars = 1;
+    if (state.moves >= Math.ceil(initial * 0.15)) stars = 2;
+    if (state.moves >= Math.ceil(initial * 0.35)) stars = 3;
+    var prevBest = Number(saveData.bestStars[ch.id] || 0);
+    saveData.bestStars[ch.id] = Math.max(prevBest, stars);
+    var rewardNew = false;
+    if (saveData.rewardsClaimed.indexOf(ch.id) === -1) {
+      saveData.rewardsClaimed.push(ch.id);
+      state.backpack[ch.reward] = (state.backpack[ch.reward] || 0) + 1;
+      rewardNew = true;
+    }
+    saveData.unlocked = Math.max(saveData.unlocked, Math.min(5, ch.id + 1));
+    save();
+    renderBackpack(rewardNew ? ch.reward : null);
+    updateHUD();
+    Sound.win();
+    [0, 1, 2].forEach(function (i) { setTimeout(function () { burstAt(1 + i * 2, 3, ['milk', 'water', 'bread'][i], 26); }, i * 160); });
+
+    var item = BP_ITEMS.find(function (i) { return i.key === ch.reward; });
+    var html = '<div class="modal-ribbon">LEVEL CLEAR!</div>' +
+      '<div class="stars-row">' + [1, 2, 3].map(function (i) { return '<span class="' + (i <= stars ? 'lit' : '') + '">★</span>'; }).join('') + '</div>' +
+      '<div class="modal-sub">' + state.goals.map(function (g) { return TYPE_INFO[g.type].name + ' ' + g.got + '/' + g.n; }).join(' · ') + '</div>' +
+      (rewardNew
+        ? '<div class="reward-card"><div class="rw-ico"><svg viewBox="0 0 64 64"><use href="#ico-' + item.icon + '"/></svg></div><div><div class="rw-tag">NEW BACKPACK ITEM</div><h3>' + item.name + ' ×1</h3><p>' + escapeHtml(item.desc) + '</p></div></div>'
+        : '<div class="reward-note">Replay clear! The ' + item.name + ' reward was already claimed.</div>') +
+      '<div class="modal-actions"><button id="btnContinueStory" class="btn btn-primary btn-block">Continue Story ▶</button></div>';
+    openModal(html, 'reward');
+    var btn = document.getElementById('btnContinueStory');
+    btn.onclick = function () { Sound.click(); closeModal(); showStory(state.chapter, 'outro'); };
+  }
+
+  /* ---------------- out of moves / monetization ---------------- */
+  function simulateAd() {
+    return new Promise(function (resolve) {
+      var div = document.createElement('div');
+      div.className = 'ad-overlay';
+      div.id = 'adPreview';
+      div.innerHTML = '<div class="ad-badge">AD PREVIEW · DEMO</div><h3>Watching rewarded ad…</h3><p>Your +5 moves unlock when the preview finishes.</p><div class="ad-count" id="adCount">3</div><div class="ad-bar"><i id="adBarFill"></i></div>';
+      app.appendChild(div);
+      var total = 3000, started = performance.now();
+      var timer = setInterval(function () {
+        var t = Math.min(total, performance.now() - started);
+        var cEl = div.querySelector('#adCount');
+        var fEl = div.querySelector('#adBarFill');
+        if (cEl) cEl.textContent = String(Math.max(0, Math.ceil((total - t) / 1000)));
+        if (fEl) fEl.style.width = (t / total * 100) + '%';
+        if (t >= total) {
+          clearInterval(timer);
+          setTimeout(function () { if (div.parentNode) div.parentNode.removeChild(div); resolve(true); }, 160);
+        }
+      }, 80);
+    });
+  }
+  var MonetagRewarded = {
+    isLive: function () { return !!CONFIG.MONETAG_ZONE_ID; },
+    show: function () {
+      var self = this;
+      if (!CONFIG.MONETAG_ZONE_ID) return simulateAd();
+      return self._showLive().then(function (done) { return done ? true : simulateAd(); }).catch(function () { return simulateAd(); });
+    },
+    _showLive: function () {
+      return new Promise(function (resolve, reject) {
+        function tryShow() {
+          var zone = CONFIG.MONETAG_ZONE_ID;
+          var fn = window['show_' + zone] || window.showRewarded || window.show_rewarded;
+          if (typeof fn !== 'function') { reject(new Error('Monetag SDK function not found for zone')); return; }
+          try {
+            fn({ type: 'inApp', inAppSettings: { frequency: 2, capping: 0.1, interval: 30, timeout: 10, everyPage: false } });
+          } catch (e) { /* continue waiting */ }
+          var done = false;
+          function finish(v) { if (!done) { done = true; document.removeEventListener('visibilitychange', onVis); resolve(v); } }
+          function onVis() { if (!document.hidden) setTimeout(function () { finish(true); }, 800); }
+          document.addEventListener('visibilitychange', onVis);
+          setTimeout(function () { finish(true); }, 30000);
+        }
+        if (document.querySelector('script[data-monetag]')) { tryShow(); return; }
+        var s = document.createElement('script');
+        s.src = 'https://libtl.com/sdk.js?zone=' + encodeURIComponent(CONFIG.MONETAG_ZONE_ID);
+        s.async = true;
+        s.dataset.monetag = '1';
+        s.onload = function () { setTimeout(tryShow, 350); };
+        s.onerror = function () { reject(new Error('Monetag SDK failed to load')); };
+        document.head.appendChild(s);
+      });
+    }
+  };
+
+  async function purchaseStars(plan, price) {
+    var tg = getTG();
+    if (CONFIG.API_BASE && tg) {
+      try {
+        var res = await fetch(CONFIG.API_BASE.replace(/\/$/, '') + '/api/stars/invoice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ plan: plan, price: price, initData: tg.initData || '' })
+        });
+        var data = await res.json();
+        var slug = data.invoice_link || data.slug;
+        if (!slug) throw new Error('no invoice link');
+        var status = await new Promise(function (resolve) { tg.openInvoice(slug, resolve); });
+        if (status === 'paid') return { ok: true, demo: false };
+        toast('Stars payment ' + status + ' — nothing was charged.');
+        return { ok: false };
+      } catch (e) {
+        toast('Stars checkout unavailable — please try again.');
+        return { ok: false };
+      }
+    }
+    // Demo mode (clearly labelled on the buttons + footnote): grants immediately.
+    return { ok: true, demo: true };
+  }
+
+  function onOutOfMoves() {
+    if (state.screen !== 'game') return;
+    cancelBoosterMode();
+    clearSelection();
+    Sound.lose();
+    var ch = CHAPTERS[state.chapter];
+    var adLive = MonetagRewarded.isLive();
+    var starsLive = !!CONFIG.API_BASE;
+    var qbp = BP_ITEMS.filter(function (i) { return i.usable && (state.backpack[i.key] || 0) > 0; }).map(function (i) {
+      return '<button type="button" data-qbp="' + i.key + '"><svg viewBox="0 0 64 64"><use href="#ico-' + i.icon + '"/></svg>' + i.name + ' ×' + state.backpack[i.key] + '</button>';
+    }).join('');
+    var html = '<div class="modal-ribbon">OUT OF MOVES!</div>' +
+      '<h2>The horde is closing in!</h2>' +
+      '<p class="modal-sub">' + escapeHtml(ch.failLine) + '</p>' +
+      (qbp ? '<div class="quick-bp">' + qbp + '</div>' : '') +
+      '<div class="ooo-list">' +
+      '<button id="btnWatchAd" class="btn btn-ad btn-block">📺 Watch Ad · +5 Moves' + (adLive ? '' : '<span class="tag-demo">3s PREVIEW</span>') + '</button>' +
+      '<button id="btnStars15" class="btn btn-stars btn-block"><span class="emoji">⭐</span> +8 Moves — 15<span class="emoji">⭐</span>' + (starsLive ? '' : '<span class="tag-demo">DEMO</span>') + '</button>' +
+      '<button id="btnStars35" class="btn btn-stars btn-block"><span class="emoji">🎒</span> Survival Pack — 35<span class="emoji">⭐</span>' + (starsLive ? '' : '<span class="tag-demo">DEMO</span>') + '</button>' +
+      '</div>' +
+      '<div class="ooo-row">' +
+      '<button id="btnRetryLevel" class="btn btn-ghost">↻ Retry Level</button>' +
+      '<button id="btnShareCliff" class="btn btn-ghost">📣 Share Cliffhanger</button>' +
+      '</div>' +
+      '<button id="btnOooTitle" class="btn btn-ghost btn-block" style="margin-top:8px">Back to Title</button>' +
+      ((!adLive || !starsLive) ? '<div class="ooo-note">Demo mode: ' +
+        (!adLive ? 'rewarded ad runs a simulated 3s preview (set MONETAG_ZONE_ID to go live). ' : '') +
+        (!starsLive ? 'Telegram Stars checkout unlocks when API_BASE is connected. ' : '') +
+        'Rewards are granted for preview.</div>' : '');
+    openModal(html, 'ooo');
+
+    document.getElementById('btnWatchAd').onclick = onWatchAd;
+    document.getElementById('btnStars15').onclick = function () { onStarsPurchase('revive8', 15, 'add-moves'); };
+    document.getElementById('btnStars35').onclick = function () { onStarsPurchase('survival35', 35, 'survival-pack'); };
+    document.getElementById('btnRetryLevel').onclick = function () { Sound.click(); closeModal(); restartLevel(); };
+    document.getElementById('btnShareCliff').onclick = function () { Sound.click(); shareSheet(cliffText(ch), true, true); };
+    document.getElementById('btnOooTitle').onclick = function () { Sound.click(); closeModal(); cancelBoosterMode(); showScreen('title'); };
+    var qb = modalBoxEl.querySelectorAll('[data-qbp]');
+    for (var i = 0; i < qb.length; i++) {
+      (function (b) { b.onclick = function () { var k = b.dataset.qbp; closeModal(); useBooster(k); }; })(qb[i]);
+    }
+  }
+  async function onWatchAd() {
+    if (state.busy) return;
+    Sound.click();
+    var ok = await MonetagRewarded.show();
+    if (!ok) return;
+    state.moves += 5;
+    updateHUD();
+    save();
+    Sound.adDone();
+    toast('📺 Ad reward: +5 moves!');
+    closeModal();
+  }
+  async function onStarsPurchase(plan, price, effect) {
+    if (state.busy) return;
+    Sound.click();
+    var res = await purchaseStars(plan, price);
+    if (!res.ok) return;
+    if (effect === 'add-moves') {
+      state.moves += 8;
+      toast(res.demo ? 'DEMO MODE: +8 moves granted (15⭐ preview)' : '⭐ +8 moves unlocked!');
+    } else {
+      state.moves += 10;
+      state.backpack.formula = (state.backpack.formula || 0) + 1;
+      state.backpack.cans = (state.backpack.cans || 0) + 1;
+      state.backpack.firstaid = (state.backpack.firstaid || 0) + 1;
+      state.backpack.flashlight = (state.backpack.flashlight || 0) + 1;
+      toast(res.demo ? 'DEMO MODE: Survival Pack delivered (+10 moves & boosters)' : '⭐ Survival Pack delivered!');
+    }
+    updateHUD();
+    renderBackpack(effect === 'survival-pack' ? 'formula' : null);
+    save();
+    Sound.star();
+    closeModal();
+  }
+
+  /* ---------------- share / invite ---------------- */
+  function baseShareURL() {
+    if (CONFIG.SHARE_BASE) return CONFIG.SHARE_BASE;
+    if (location.protocol === 'http:' || location.protocol === 'https:') return location.origin + location.pathname;
+    return 'https://andystark752.github.io/games/last-tin-apocalypse/';
+  }
+  function shareLink() { return baseShareURL() + '?startapp=ref_' + state.refCode; }
+  function tgBotLink() { return 'https://t.me/' + (CONFIG.BOT_USERNAME || 'elonneo_bot') + '?startapp=ref_' + state.refCode; }
+  function inviteText() { return 'The last tin of formula is all that stands between this family and the horde 🧟 Can you survive all 5 chapters of The Last Tin: Apocalypse Match-3? Play free:'; }
+  function cliffText(ch) {
+    var lines = {
+      1: 'a baby is wailing behind a barricade and only one spoonful of formula is left',
+      2: 'the bitten neighbor is lying through the chained door',
+      3: "the baby's fever is climbing and the pharmacy is past the horde",
+      4: 'the whole street is crawling with zombies and the harbor is on the other side',
+      5: 'the Harbor Gate is about to close before dawn'
+    };
+    return 'I\'m stuck on Level ' + ch.id + ' of The Last Tin: ' + (lines[ch.id] || 'the horde is closing in') + '! Help me save the family:';
+  }
+  async function copyText(s) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(s); return true; }
+    } catch (e) { /* fall through */ }
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = s;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, s.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  var shareReturnToOoo = false;
+  function shareSheet(text, isCliff, returnToOoo) {
+    shareReturnToOoo = !!returnToOoo;
+    var link = shareLink();
+    var tg = getTG();
+    var html = '<div class="modal-ribbon">' + (isCliff ? 'SHARE THE CLIFFHANGER' : 'INVITE A FRIEND') + '</div>' +
+      '<p class="modal-sub" style="margin-top:12px">Send this to a friend. When they join with your link, they start your rescue chain!</p>' +
+      '<div class="share-text">"' + escapeHtml(text) + '"</div>' +
+      '<div class="share-link" id="shareLinkBox">' + escapeHtml(link) + '</div>' +
+      '<div class="share-actions">' +
+      '<button id="btnCopyLink" class="btn btn-primary btn-block">🔗 Copy Invite Link</button>' +
+      (tg ? '<button id="btnTgShare" class="btn btn-ghost btn-block">✈️ Send on Telegram</button>' : '') +
+      '<button id="btnTgBot" class="btn btn-ghost btn-block">🤖 Open in Telegram bot (@' + escapeHtml(CONFIG.BOT_USERNAME || 'elonneo_bot') + ')</button>' +
+      '<button id="btnCloseShare" class="btn btn-ghost btn-block">Close</button>' +
+      '</div>';
+    openModal(html, 'share');
+    document.getElementById('btnCopyLink').onclick = async function () {
+      var ok = await copyText(text + ' ' + link);
+      Sound.click();
+      toast(ok ? 'Invite link copied — go paste it to a friend!' : 'Copy failed — long-press the link above to copy it.');
+    };
+    var tgShare = document.getElementById('btnTgShare');
+    if (tgShare && tg) {
+      tgShare.onclick = function () {
+        Sound.click();
+        try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text)); } catch (e) { window.open('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text), '_blank', 'noopener'); }
+      };
+    }
+    document.getElementById('btnTgBot').onclick = function () {
+      Sound.click();
+      var url = tgBotLink();
+      if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(url); return; } catch (e) { /* ignore */ } }
+      window.open(url, '_blank', 'noopener');
+    };
+    document.getElementById('btnCloseShare').onclick = function () {
+      Sound.click();
+      closeModal();
+      var back = shareReturnToOoo; shareReturnToOoo = false;
+      if (back && state.screen === 'game' && state.moves <= 0 && !goalsMet()) onOutOfMoves();
+    };
+  }
+
+  /* ---------------- ending ---------------- */
+  function showEnding() {
+    showScreen('ending');
+    endingArt.src = CHAPTERS[4].scene;
+    endChapters.textContent = saveData.rewardsClaimed.length + '/5';
+    endStars.textContent = String(totalStars());
+    endMoves.textContent = String(Math.max(0, state.moves));
+    Sound.win();
+  }
+
+  /* ---------------- mute ---------------- */
+  function updateMuteIcon() {
+    if (muteIconUse) muteIconUse.setAttribute('href', state.muted ? '#ico-muted' : '#ico-sound');
+    btnMute.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+    btnMute.title = state.muted ? 'Sound off — tap to unmute' : 'Sound on — tap to mute';
+  }
+  function toggleMute() {
+    state.muted = !state.muted;
+    updateMuteIcon();
+    save();
+    if (!state.muted) Sound.click();
+    toast(state.muted ? '🔇 Sound off' : '🔊 Sound on', 1200);
+  }
+
+  /* ---------------- home / leave ---------------- */
+  function onHome() {
+    if (state.busy) return;
+    if (state.screen === 'title') return;
+    if (state.screen === 'game' && state.moves < CHAPTERS[state.chapter].moves && !goalsMet()) {
+      openModal('<div class="modal-ribbon">LEAVE LEVEL?</div><p class="modal-sub" style="margin-top:14px">Your Backpack and unlocked chapters are saved, but this level will restart from the top.</p>' +
+        '<div class="modal-actions"><button id="btnStay" class="btn btn-primary btn-block">Keep Playing</button><button id="btnLeave" class="btn btn-ghost btn-block">Leave to Title</button></div>', 'confirm');
+      document.getElementById('btnStay').onclick = function () { Sound.click(); closeModal(); };
+      document.getElementById('btnLeave').onclick = function () { Sound.click(); closeModal(); cancelBoosterMode(); showScreen('title'); };
+    } else {
+      cancelBoosterMode();
+      showScreen('title');
+    }
+  }
+
+  /* ---------------- invite parsing ---------------- */
+  function parseInvite() {
+    var code = null;
+    try {
+      var q = new URLSearchParams(location.search);
+      var raw = q.get('startapp') || q.get('ref') || '';
+      var m = String(raw).match(/ref_([a-z0-9]{3,12})/i);
+      if (m) code = m[1];
+    } catch (e) { /* ignore */ }
+    if (!code) {
+      var tg = window.Telegram && window.Telegram.WebApp;
+      var sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+      if (sp) { var m2 = String(sp).match(/ref_([a-z0-9]{3,12})/i); if (m2) code = m2[1]; }
+    }
+    if (code && code !== state.refCode) { state.invitedBy = code; save(); }
+  }
+
+  /* ---------------- wiring ---------------- */
+  function bindUI() {
+    btnHome.onclick = function () { Sound.click(); onHome(); };
+    btnMute.onclick = toggleMute;
+    btnShareTop.onclick = function () { Sound.click(); shareSheet(inviteText(), false); };
+    btnStart.onclick = function () { Sound.click(); showStory(nextChapterToPlay() - 1, 'intro'); };
+    btnChapters.onclick = function () {
+      Sound.click();
+      chapterList.classList.toggle('hidden');
+      renderChapterList();
+    };
+    btnInvite.onclick = function () { Sound.click(); shareSheet(inviteText(), false); };
+    btnStoryNext.onclick = onStoryNext;
+    document.getElementById('btnEndShare').onclick = function () { Sound.click(); shareSheet('I escaped the apocalypse in The Last Tin: Apocalypse Match-3 — 5 chapters, one last boat. Can you reach the Harbor Gate?', false); };
+    document.getElementById('btnEndReplay').onclick = function () { Sound.click(); chapterList.classList.remove('hidden'); showStory(0, 'intro'); };
+    document.getElementById('btnEndTitle').onclick = function () { Sound.click(); showScreen('title'); };
+
+    boardGrid.addEventListener('pointerdown', onPointerDown);
+    boardGrid.addEventListener('pointermove', onPointerMove);
+    boardGrid.addEventListener('pointerup', onPointerUp);
+    boardGrid.addEventListener('pointercancel', function () { ptr = null; });
+    boardGrid.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+    document.addEventListener('pointerdown', function () { Sound.unlock(); }, { once: true });
+
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { if (state.screen === 'game' && !state.busy) relayout(); }, 80);
+    });
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () {
+        if (state.screen === 'game' && !state.busy) {
+          var oldCell = cell;
+          measureBoard();
+          if (Math.abs(oldCell - cell) > 0.2) relayout();
+        }
+      });
+      ro.observe(boardGrid);
+    }
+    window.addEventListener('tg-sdk-ready', function () {
+      try {
+        var tg = window.Telegram && window.Telegram.WebApp;
+        if (tg) { tg.ready(); tg.expand(); parseInvite(); refreshTitle(); }
+      } catch (e) { /* ignore */ }
+    });
+  }
+
+  /* ---------------- test API ---------------- */
+  function buildTestAPI() {
+    function findMove() {
+      var tt = gridTypeMatrix();
+      var goalTypes = {};
+      state.goals.forEach(function (g) { if (g.got < g.n) goalTypes[g.type] = true; });
+      var best = null;
+      function scanMatrix() {
+        var runs = [];
+        for (var r = 0; r < N; r++) {
+          var c = 0;
+          while (c < N) {
+            var t = tt[r][c];
+            if (!t) { c++; continue; }
+            var j = c + 1; while (j < N && tt[r][j] === t) j++;
+            if (j - c >= 3) { var cells = []; for (var k = c; k < j; k++) cells.push(r * 10 + k); runs.push({ cells: cells, len: j - c }); }
+            c = j;
+          }
+        }
+        for (var c2 = 0; c2 < N; c2++) {
+          var r2 = 0;
+          while (r2 < N) {
+            var t2 = tt[r2][c2];
+            if (!t2) { r2++; continue; }
+            var j2 = r2 + 1; while (j2 < N && tt[j2][c2] === t2) j2++;
+            if (j2 - r2 >= 3) { var cells2 = []; for (var k2 = r2; k2 < j2; k2++) cells2.push(k2 * 10 + c2); runs.push({ cells: cells2, len: j2 - r2 }); }
+            r2 = j2;
+          }
+        }
+        return runs;
+      }
+      for (var r = 0; r < N; r++) {
+        for (var c = 0; c < N; c++) {
+          var dirs = [[0, 1], [1, 0]];
+          for (var d = 0; d < dirs.length; d++) {
+            var r2 = r + dirs[d][0], c2 = c + dirs[d][1];
+            if (r2 >= N || c2 >= N) continue;
+            var a = grid[r][c], b = grid[r2][c2];
+            if (!a || !b) continue;
+            var score = 0;
+            if (a.special || b.special) score = 45;
+            var tmp = tt[r][c]; tt[r][c] = tt[r2][c2]; tt[r2][c2] = tmp;
+            var runs = scanMatrix();
+            if (runs.length) {
+              var seen = {};
+              var cellsCount = 0, goalCount = 0;
+              runs.forEach(function (run) {
+                run.cells.forEach(function (k) {
+                  if (seen[k]) return; seen[k] = true; cellsCount++;
+                  var ty = tt[Math.floor(k / 10)][k % 10];
+                  if (goalTypes[ty]) goalCount++;
+                });
+              });
+              score += cellsCount * 10 + goalCount * 120;
+            }
+            tmp = tt[r][c]; tt[r][c] = tt[r2][c2]; tt[r2][c2] = tmp;
+            if (score > 0 && (!best || score > best.score)) best = { a: { r: r, c: c }, b: { r: r2, c: c2 }, score: score };
+          }
+        }
+      }
+      return best;
+    }
+    return {
+      version: '1.0.0',
+      state: function () {
+        return {
+          screen: state.screen, chapter: state.chapter, moves: state.moves, initialMoves: state.initialMoves,
+          goals: state.goals.map(function (g) { return { type: g.type, n: g.n, got: g.got }; }),
+          backpack: Object.assign({}, state.backpack),
+          stars: totalStars(), bestStars: Object.assign({}, saveData.bestStars),
+          unlocked: saveData.unlocked, rewardsClaimed: saveData.rewardsClaimed.slice(),
+          muted: state.muted, mode: state.mode, busy: state.busy,
+          overlay: modalOpen(), modal: currentModal,
+          refCode: state.refCode, invitedBy: state.invitedBy,
+          story: { chapterIdx: story.chapterIdx, phase: story.phase, page: story.page },
+          cell: cell, gap: GAP,
+          board: grid.map(function (row) { return row.map(function (t) { return t ? { type: t.type, special: t.special || null } : null; }); })
+        };
+      },
+      cellCenter: function (r, c) {
+        var rect = boardGrid.getBoundingClientRect();
+        return { x: rect.left + c * (cell + GAP) + cell / 2, y: rect.top + r * (cell + GAP) + cell / 2 };
+      },
+      findMove: findMove,
+      config: function () { return { monetag: !!CONFIG.MONETAG_ZONE_ID, apiBase: !!CONFIG.API_BASE }; },
+      debug: {
+        setMoves: function (n) { state.moves = n; updateHUD(); },
+        grant: function (k, n) { state.backpack[k] = (state.backpack[k] || 0) + (n || 1); save(); renderBackpack(k); },
+        loadLevel: function (idx) { startLevel(idx); },
+        forceOutOfMoves: function () { state.moves = 0; updateHUD(); state.busy = false; onOutOfMoves(); },
+        fillGoals: function () { state.goals.forEach(function (g) { g.got = g.n; }); updateGoalsUI(); },
+        setBoard: function (rows) {
+          var map = { w: 'water', p: 'pill', m: 'milk', l: 'light', c: 'can', b: 'bread' };
+          for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+            var t = grid[r][c]; if (!t) continue;
+            var v = rows[r][c]; var ty = map[v] || v;
+            if (TYPE_INFO[ty]) { t.type = ty; t.special = null; updateTileVisual(t); }
+          }
+          clearSelection();
+        },
+        reshuffle: function () { return reshuffleBoard(); },
+        resetSave: function () { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} location.reload(); }
+      }
+    };
+  }
+
+  /* ---------------- init ---------------- */
+  function init() {
+    app = $('app');
+    boardGrid = $('boardGrid'); boardEl = $('board'); fxCanvas = $('fx'); comboLabel = $('comboLabel');
+    boardPrompt = $('boardPrompt'); cansPicker = $('cansPicker'); overlayEl = $('overlay'); modalBoxEl = $('modalBox'); toastWrap = $('toastWrap');
+    goalRow = $('goalRow'); backpackRow = $('backpackRow');
+    hudLevel = $('hudLevel'); hudMoves = $('hudMoves'); movesNum = $('movesNum'); starsNum = $('starsNum'); hudStars = $('hudStars');
+    storyTitle = $('storyTitle'); storyArt = $('storyArt'); storyGoalPill = $('storyGoalPill'); storyPropTag = $('storyPropTag');
+    storySpeaker = $('storySpeaker'); storyText = $('storyText'); storyDots = $('storyDots'); btnStoryNext = $('btnStoryNext');
+    btnHome = $('btnHome'); btnMute = $('btnMute'); btnShareTop = $('btnShareTop'); muteIconUse = $('muteIconUse');
+    btnStart = $('btnStart'); btnChapters = $('btnChapters'); btnInvite = $('btnInvite'); chapterList = $('chapterList'); inviteBanner = $('inviteBanner');
+    endingArt = $('endingArt'); endingText = $('endingText'); endChapters = $('endChapters'); endStars = $('endStars'); endMoves = $('endMoves');
+
+    loadSave();
+    bindUI();
+    parseInvite();
+    updateMuteIcon();
+    renderChapterList();
+    showScreen('title');
+
+    window.__LTM__ = buildTestAPI();
+
+    // Invite banner reflects either URL or Telegram start_param
+    if (state.invitedBy) refreshTitle();
+
+    if (window.Telegram && window.Telegram.WebApp) {
+      try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
