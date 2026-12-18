@@ -326,7 +326,7 @@ button:focus-visible, .tile:focus-visible { outline: 2px solid var(--cyan); outl
   max-width: 100%; padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
   background: rgba(22,29,72,.97); border: 1px solid var(--stroke-2); color: var(--text);
   box-shadow: 0 10px 28px rgba(0,0,0,.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  animation: toastIn .22s ease-out, toastOut .3s ease-in 2.5s forwards;
+  animation: toastIn .22s ease-out, toastOut .3s ease-in 2.35s forwards;
 }
 .toast.good { border-color: rgba(124,227,139,.55); color: #d9ffe0; }
 .toast.warn { border-color: rgba(255,209,102,.6); color: #fff1c2; }
@@ -2868,8 +2868,8 @@ window.GAME_CONFIG = {
     t.className = 'toast' + (kind ? ' ' + kind : '');
     t.textContent = text;
     els.toasts.appendChild(t);
-    while (els.toasts.children.length > 3) els.toasts.firstChild.remove();
-    setTimeout(function () { t.remove(); }, 3100);
+    while (els.toasts.children.length > 2) els.toasts.firstChild.remove();
+    setTimeout(function () { t.remove(); }, 3000);
   }
 
   /* ---------------- game events ---------------- */
