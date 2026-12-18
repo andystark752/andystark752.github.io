@@ -1,0 +1,3849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Starlight Merge — Cozy Merge &amp; Light Tycoon</title>
+<meta name="description" content="Starlight Merge: a cozy one-hand merge and idle tycoon game for Telegram. Merge starlight seeds into sky castles, fill customer orders, and climb the weekly leaderboard.">
+<meta name="theme-color" content="#0b1026">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Starlight Merge — Cozy Merge &amp; Light Tycoon">
+<meta property="og:description" content="Merge starlight seeds into sky castles. Fill orders, earn coins, climb the weekly leaderboard!">
+<meta property="og:url" content="https://andystark752.github.io/games/starlight-merge/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='40%25' cy='30%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23fff6c4'/%3E%3Cstop offset='.55' stop-color='%23ffd166'/%3E%3Cstop offset='1' stop-color='%23c77d10'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230b1026'/%3E%3Cpath d='M32 8l6.4 14.4L53 24l-11 9.6L45.4 49 32 41.4 18.6 49 22 33.6 11 24l14.6-1.6z' fill='url(%23g)'/%3E%3C/svg%3E">
+<!-- Telegram Mini App SDK (only optional remote script; the game works without it in any browser) -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* =====================================================================
+   Starlight Merge — mobile-first cozy night-sky UI
+   ===================================================================== */
+:root {
+  --bg: #080c20;
+  --bg2: #111838;
+  --panel: rgba(255, 255, 255, 0.055);
+  --panel-2: rgba(255, 255, 255, 0.09);
+  --stroke: rgba(255, 255, 255, 0.1);
+  --stroke-2: rgba(255, 255, 255, 0.17);
+  --text: #f5f2ff;
+  --muted: #a9b0d8;
+  --dim: #7e86b6;
+  --gold: #ffd166;
+  --gold-deep: #f59f00;
+  --cyan: #5eead4;
+  --sky: #6cc8ff;
+  --pink: #ff8fc7;
+  --violet: #b28dff;
+  --green: #7ce38b;
+  --red: #ff6b81;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #080c20;
+  color: var(--text);
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", Roboto, -apple-system, "Helvetica Neue", Arial, "Liberation Sans", "DejaVu Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  background:
+    radial-gradient(1.6px 1.6px at 12% 16%, rgba(255,255,255,.65) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 82% 12%, rgba(255,255,255,.55) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 68% 30%, rgba(255,255,255,.4) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 24% 46%, rgba(255,255,255,.35) 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 90% 62%, rgba(255,255,255,.35) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 8% 74%, rgba(255,255,255,.3) 50%, transparent 51%),
+    radial-gradient(900px 620px at 50% -12%, #2c3274 0%, transparent 62%),
+    linear-gradient(180deg, #0b1026 0%, #0a0e22 55%, #080b1c 100%);
+  background-attachment: fixed;
+}
+
+button { font-family: inherit; }
+button:focus-visible, .tile:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+
+.ic { width: 1em; height: 1em; display: block; }
+
+/* ---------------- app shell ---------------- */
+.app {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  height: 100dvh;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0 10px calc(6px + var(--safe-b));
+  user-select: none;
+  -webkit-user-select: none;
+}
+@supports (height: 100dvh) {
+  .app { height: 100dvh; }
+}
+
+@media (min-width: 720px) and (min-height: 700px) {
+  body { align-items: center; }
+  .app {
+    height: min(844px, 100dvh);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 34px;
+    margin: 0;
+    padding: 12px 14px 12px;
+    background: rgba(9, 13, 34, 0.55);
+    box-shadow: 0 30px 90px -30px #000, 0 0 0 6px rgba(255,255,255,.02);
+    overflow: hidden;
+  }
+}
+
+/* ---------------- HUD ---------------- */
+.hud { display: flex; flex-direction: column; gap: 6px; padding-top: calc(6px + var(--safe-t)); flex: none; }
+.hud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.profile { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 12.5px; color: #fff; letter-spacing: .3px;
+  border: 2px solid rgba(255,255,255,.25); overflow: hidden; position: relative;
+  background: linear-gradient(135deg, #6b4bff, #c06bff);
+  box-shadow: 0 0 0 3px rgba(255,255,255,.05);
+}
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.profile-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.profile-name-row { display: flex; align-items: center; gap: 6px; }
+.profile-name { font-size: 13.5px; font-weight: 800; max-width: 132px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.level-chip {
+  font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255,209,102,.22), rgba(255,143,199,.18));
+  color: var(--gold); border: 1px solid rgba(255,209,102,.35); white-space: nowrap;
+}
+.xp-bar { width: 140px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+.xp-bar span { display: block; height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #5eead4, #6cc8ff, #ff8fc7); transition: width .3s ease; }
+.hud-actions { display: flex; gap: 6px; flex: none; }
+.icon-btn {
+  width: 32px; height: 32px; border-radius: 11px; padding: 0;
+  border: 1px solid var(--stroke); background: var(--panel); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer;
+}
+.icon-btn:active { transform: scale(.94); }
+
+.hud-res { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px; height: 29px; padding: 0 9px;
+  border-radius: 999px; background: var(--panel); border: 1px solid var(--stroke);
+  font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.pill-ic { display: inline-flex; font-size: 14px; }
+.pill-coins { color: #ffe9a6; }
+.pill-coins .pill-ic { color: var(--gold); }
+.pill-gems { color: #c9f4ff; }
+.pill-gems .pill-ic { color: var(--sky); }
+.pill-energy { color: #fff1c2; cursor: pointer; padding-right: 10px; }
+.pill-energy .pill-ic { color: var(--gold); }
+.pill-sub { font-size: 9.5px; font-weight: 700; color: var(--muted); margin-left: 1px; }
+.pill-energy.low { border-color: rgba(255,107,129,.65); color: #ffc2cb; animation: lowPulse 1.6s ease-in-out infinite; }
+.pill-energy.low .pill-ic { color: #ff8fa0; }
+.pill-energy.bonus { border-color: rgba(124,227,139,.5); box-shadow: 0 0 12px rgba(124,227,139,.22); }
+.boost-chip {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 3px;
+  height: 26px; padding: 0 8px; border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255,209,102,.26), rgba(255,143,199,.22));
+  border: 1px solid rgba(255,209,102,.55); color: #ffe9a6; font-size: 10px; font-weight: 800;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.boost-chip[hidden] { display: none; }
+.boost-chip .ic { font-size: 11px; }
+
+/* ---------------- orders ---------------- */
+.orders-wrap { display: flex; flex-direction: column; gap: 5px; flex: none; }
+.section-label {
+  display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--muted);
+}
+.section-sub { font-size: 9.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--dim); }
+.orders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.order-card {
+  position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  padding: 6px 7px; border-radius: 14px; text-align: left; color: var(--text); font: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,255,255,.09); cursor: pointer; overflow: hidden;
+  transition: transform .12s ease, border-color .2s;
+}
+.order-card:active { transform: scale(.97); }
+.order-card.ready {
+  border-color: rgba(255,209,102,.85);
+  background: linear-gradient(180deg, rgba(255,209,102,.2), rgba(255,209,102,.06));
+  animation: readyGlow 1.8s ease-in-out infinite;
+}
+.order-card.shake { animation: shake .3s ease; }
+.order-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.order-avatar { width: 18px; height: 18px; border-radius: 50%; overflow: hidden; flex: none; display: inline-flex; }
+.order-avatar svg { width: 100%; height: 100%; display: block; }
+.order-name { font-size: 10px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.order-count { margin-left: auto; flex: none; font-size: 9px; font-weight: 800; color: var(--dim); background: rgba(0,0,0,.3); padding: 1px 5px; border-radius: 6px; }
+.order-count.ok { color: #2a1500; background: var(--gold); }
+.order-want { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.order-item { width: 26px; height: 26px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.order-item svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 5px var(--c, #fff)); }
+.order-qty { font-size: 12px; font-weight: 900; color: var(--gold); flex: none; }
+.order-tiername { font-size: 9px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.order-rewards { display: flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 800; color: #ffe9a6; white-space: nowrap; overflow: hidden; }
+.rw { display: inline-flex; align-items: center; gap: 2px; }
+.rw .ic { font-size: 10px; }
+.rw-gem { color: #bfefff; }
+.rw-xp { color: #c9dcff; }
+
+/* ---------------- hint bar ---------------- */
+.hint-bar {
+  flex: none; min-height: 25px; display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 0 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: var(--muted);
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06);
+  white-space: nowrap; overflow: hidden;
+}
+.hint-bar span.hint-txt { overflow: hidden; text-overflow: ellipsis; }
+.hint-bar.active { color: #fff3c4; border-color: rgba(255,209,102,.4); background: rgba(255,209,102,.08); }
+.hint-bar.warn { color: #ffd0d8; border-color: rgba(255,107,129,.45); background: rgba(255,107,129,.1); }
+.hint-bar .hint-ic { width: 17px; height: 17px; flex: none; display: inline-flex; }
+.hint-bar .hint-ic svg { width: 100%; height: 100%; display: block; }
+.hint-bar b { color: var(--text); }
+
+/* ---------------- board ---------------- */
+.board-wrap {
+  position: relative; flex: 1 1 auto; min-height: 0; padding: 8px; border-radius: 22px;
+  background: linear-gradient(180deg, rgba(93,107,255,.15), rgba(10,14,40,.6));
+  border: 1px solid rgba(255,255,255,.09);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 18px 40px -24px #000;
+  transition: box-shadow .3s ease, border-color .3s ease;
+}
+.board-wrap.boosted {
+  border-color: rgba(255,209,102,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 0 0 1px rgba(255,209,102,.22), 0 0 34px -6px rgba(255,180,60,.5);
+}
+.board {
+  position: relative; z-index: 1; width: 100%; height: 100%;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 6px; touch-action: none;
+}
+.tile {
+  position: relative; min-width: 0; min-height: 0; padding: 3px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;
+  background: linear-gradient(160deg, rgba(255,255,255,.085), rgba(255,255,255,.025));
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+  touch-action: none; transition: transform .1s ease;
+}
+.tile::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at 50% 48%, var(--c, #fff) 0%, transparent 68%); opacity: .17;
+}
+.tile.empty { background: rgba(255,255,255,.025); border: 1px dashed rgba(255,255,255,.07); box-shadow: none; }
+.tile.empty::before { display: none; }
+.tile .item-svg { position: relative; z-index: 1; width: 92%; height: 92%; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,.38)); pointer-events: none; }
+.tier-badge {
+  position: absolute; top: 4px; left: 4px; z-index: 2; font-size: 9px; font-weight: 800; line-height: 1;
+  padding: 2px 4px; border-radius: 6px; background: rgba(6,9,26,.62); color: var(--c, #fff);
+  border: 1px solid rgba(255,255,255,.09);
+}
+.tile-rate {
+  position: absolute; bottom: 3px; right: 4px; z-index: 2; font-size: 8.5px; font-weight: 800;
+  color: rgba(255,255,255,.62); letter-spacing: -.2px; text-shadow: 0 1px 2px #000; pointer-events: none;
+}
+.tile.selected {
+  outline: 2px solid var(--gold); outline-offset: -2px; transform: scale(1.035); z-index: 3;
+  box-shadow: 0 0 0 3px rgba(255,209,102,.18), 0 0 22px rgba(255,209,102,.4);
+}
+.tile.drop-target { outline: 2px dashed rgba(108,200,255,.85); outline-offset: -2px; background: rgba(108,200,255,.12); }
+.tile.drop-valid { outline: 2px solid var(--green); background: rgba(124,227,139,.16); box-shadow: 0 0 18px rgba(124,227,139,.4); }
+.tile.dragging { opacity: .28; }
+.tile.pop { animation: tilePop .4s cubic-bezier(.2, 1.4, .4, 1); z-index: 4; }
+.tile.spawn { animation: tileSpawn .32s cubic-bezier(.2, 1.2, .4, 1); }
+.tile.shake { animation: shake .3s ease; }
+
+.drag-ghost {
+  position: fixed; left: 0; top: 0; z-index: 120; pointer-events: none; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: radial-gradient(circle at 50% 48%, var(--c, #fff) 0%, transparent 72%), rgba(20,26,64,.92);
+  border: 1.5px solid rgba(255,255,255,.32);
+  box-shadow: 0 14px 30px rgba(0,0,0,.55), 0 0 24px rgba(255,209,102,.25);
+}
+.drag-ghost .item-svg { width: 80%; height: 80%; display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+.drag-ghost .tier-badge { display: none; }
+.drag-ghost .tile-rate { display: none; }
+
+.fx-layer { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; border-radius: 22px; }
+.particle { position: absolute; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); animation: particleFly .64s cubic-bezier(.15,.7,.3,1) forwards; }
+.fx-ring { position: absolute; border-radius: 50%; border: 2px solid var(--c, #fff); pointer-events: none; transform: translate(-50%, -50%); animation: ringOut .5s ease-out forwards; }
+.float-text {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap;
+  font-size: 11px; font-weight: 900; color: var(--c, #fff); letter-spacing: .2px;
+  text-shadow: 0 1px 4px #000, 0 0 14px rgba(0,0,0,.7); animation: floatUp .98s ease-out forwards;
+}
+
+/* ---------------- dock ---------------- */
+.dock { display: flex; align-items: stretch; gap: 6px; flex: none; }
+.spawn-btn {
+  flex: 1.62; display: flex; align-items: center; justify-content: center; gap: 6px; height: 56px; padding: 0 4px;
+  border-radius: 18px; border: 1px solid rgba(255,232,160,.65); cursor: pointer; color: #2a1500;
+  background: linear-gradient(180deg, #ffe38a, #ffb020 60%, #ee9410);
+  box-shadow: 0 8px 22px -8px rgba(255,176,32,.6), inset 0 1px 0 rgba(255,255,255,.55);
+  transition: transform .1s ease, filter .2s ease;
+}
+.spawn-btn:active { transform: scale(.97); }
+.spawn-btn.low { filter: saturate(.6) brightness(.85); }
+.spawn-ic { width: 26px; height: 26px; display: inline-flex; }
+.spawn-ic svg { width: 100%; height: 100%; }
+.spawn-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; }
+.spawn-text b { font-size: 13px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap; }
+.spawn-text small { font-size: 10px; font-weight: 800; opacity: .78; }
+.dock-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  height: 56px; border-radius: 18px; border: 1px solid var(--stroke); background: var(--panel);
+  color: var(--text); font-size: 10px; font-weight: 800; cursor: pointer;
+  transition: transform .1s ease, background .15s;
+}
+.dock-btn:active { transform: scale(.95); }
+.dock-ic { width: 20px; height: 20px; display: inline-flex; }
+#icShop { color: #ff8fc7; }
+#icTrophy { color: var(--gold); }
+#icInvite { color: var(--cyan); }
+
+/* ---------------- toasts ---------------- */
+.toasts {
+  position: fixed; top: calc(10px + var(--safe-t)); left: 50%; transform: translateX(-50%);
+  width: min(420px, calc(100vw - 24px)); display: flex; flex-direction: column; align-items: center; gap: 6px;
+  z-index: 200; pointer-events: none;
+}
+.toast {
+  max-width: 100%; padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: rgba(22,29,72,.97); border: 1px solid var(--stroke-2); color: var(--text);
+  box-shadow: 0 10px 28px rgba(0,0,0,.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  animation: toastIn .22s ease-out, toastOut .3s ease-in 2.5s forwards;
+}
+.toast.good { border-color: rgba(124,227,139,.55); color: #d9ffe0; }
+.toast.warn { border-color: rgba(255,209,102,.6); color: #fff1c2; }
+
+/* ---------------- modals ---------------- */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(4,7,20,.68); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn .18s ease;
+}
+.sheet {
+  width: min(460px, 100%); max-height: 84dvh; display: flex; flex-direction: column;
+  background: linear-gradient(180deg, #1a2254, #121840);
+  border: 1px solid var(--stroke-2); border-bottom: none; border-radius: 24px 24px 0 0;
+  box-shadow: 0 -20px 60px rgba(0,0,0,.5); animation: sheetUp .26s cubic-bezier(.2,.8,.2,1);
+  padding-bottom: var(--safe-b);
+}
+.sheet-grip { width: 38px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.22); margin: 8px auto 2px; flex: none; }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 6px 16px 8px; flex: none; }
+.sheet-head h2 { margin: 0; font-size: 17px; font-weight: 900; letter-spacing: -.2px; }
+.sheet-sub { margin: 2px 0 0; font-size: 11px; font-weight: 600; color: var(--muted); }
+.sheet-body { padding: 2px 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+.sheet-body::-webkit-scrollbar { width: 0; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 40px; padding: 0 14px;
+  border-radius: 13px; border: 1px solid var(--stroke); background: var(--panel); color: var(--text);
+  font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: transform .1s ease, filter .15s;
+}
+.btn:active { transform: scale(.96); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-sm { height: 34px; padding: 0 11px; font-size: 11.5px; border-radius: 11px; }
+.btn-primary {
+  border-color: rgba(255,232,160,.65); color: #2a1500;
+  background: linear-gradient(180deg, #ffe38a, #ffb020 65%, #ee9410);
+  box-shadow: 0 6px 16px -8px rgba(255,176,32,.7), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.btn-ghost { background: rgba(255,255,255,.05); }
+.btn-block { width: 100%; height: 46px; font-size: 13.5px; }
+.btn .ic { font-size: 14px; }
+.btn-star {
+  border-color: rgba(108,200,255,.55); color: #eaf7ff;
+  background: linear-gradient(180deg, #3d7bff, #5b45e0 70%, #4a2fc4);
+  box-shadow: 0 6px 16px -8px rgba(93,128,255,.8), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.star-ic { display: inline-flex; color: #ffe066; }
+.gem-ic { display: inline-flex; color: #6cc8ff; }
+
+.shop-balance { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; font-weight: 800; color: #ffe9a6; }
+.shop-balance .rw { padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.055); border: 1px solid var(--stroke); }
+.shop-section { display: flex; flex-direction: column; gap: 6px; }
+.shop-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 0; }
+.shop-sec-head h3 { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
+.mode-chip { font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid var(--stroke); color: var(--muted); white-space: nowrap; }
+.mode-chip.live { color: #d9ffe0; border-color: rgba(124,227,139,.5); background: rgba(124,227,139,.12); }
+.shop-card {
+  display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 15px;
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,255,255,.09);
+}
+.shop-ic {
+  width: 34px; height: 34px; flex: none; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 19px; background: rgba(255,209,102,.14); color: var(--gold); border: 1px solid rgba(255,209,102,.3);
+}
+.ad-ic { color: #ffe066; }
+.shop-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.shop-info b { font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.shop-info small { font-size: 10px; font-weight: 600; color: var(--muted); line-height: 1.3; }
+.shop-info .tag { font-style: normal; font-size: 8.5px; font-weight: 800; padding: 1px 5px; border-radius: 99px; background: rgba(255,209,102,.2); color: var(--gold); }
+.shop-note { margin: 0; font-size: 9.5px; line-height: 1.45; color: var(--dim); }
+.shop-note code, .demo-banner code, .rank-banner code, .checkout-steps code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .95em; color: #ffe9a6; }
+.demo-banner, .rank-banner {
+  display: flex; align-items: flex-start; gap: 7px; padding: 8px 10px; border-radius: 12px;
+  font-size: 10px; line-height: 1.4; font-weight: 600; color: #ffeec0;
+  background: rgba(255,209,102,.09); border: 1px dashed rgba(255,209,102,.4);
+}
+.demo-banner .ic, .rank-banner .ic { font-size: 14px; flex: none; margin-top: 1px; color: var(--gold); }
+
+/* leaderboard */
+.ranks-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rank-list { display: flex; flex-direction: column; gap: 4px; }
+.rank-row {
+  display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 12px;
+  background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.05); font-size: 11.5px; font-weight: 700;
+}
+.rank-row.me { background: linear-gradient(90deg, rgba(255,209,102,.2), rgba(255,209,102,.06)); border-color: rgba(255,209,102,.55); }
+.rank-num { width: 20px; text-align: center; font-size: 11px; font-weight: 900; color: var(--dim); flex: none; font-variant-numeric: tabular-nums; }
+.rank-num.top { color: #2a1500; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; }
+.rank-num.top1 { background: linear-gradient(135deg, #fff3a6, #ffb020); }
+.rank-num.top2 { background: linear-gradient(135deg, #eef2ff, #b6c2e8); }
+.rank-num.top3 { background: linear-gradient(135deg, #ffd0a8, #e08a4a); }
+.rank-avatar {
+  width: 24px; height: 24px; border-radius: 50%; flex: none; overflow: hidden; position: relative;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; color: #fff;
+  background: linear-gradient(135deg, hsl(var(--h, 250) 70% 58%), hsl(calc(var(--h, 250) + 45) 72% 46%));
+}
+.rank-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rank-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-name em { font-style: normal; font-size: 8.5px; font-weight: 800; margin-left: 4px; padding: 1px 5px; border-radius: 99px; background: rgba(255,209,102,.28); color: #ffe9a6; }
+.rank-tier { flex: none; font-size: 8.5px; font-weight: 800; color: var(--cyan); background: rgba(94,234,212,.1); border: 1px solid rgba(94,234,212,.28); padding: 1px 4px; border-radius: 6px; }
+.rank-score { flex: none; font-size: 11.5px; font-weight: 900; color: #ffe9a6; font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; }
+.rank-gap { text-align: center; font-size: 10px; color: var(--dim); letter-spacing: 2px; line-height: 1; }
+
+/* invite */
+.invite-hero {
+  display: flex; align-items: center; gap: 8px; padding: 11px 12px; border-radius: 15px;
+  background: linear-gradient(135deg, rgba(255,209,102,.18), rgba(255,143,199,.14)); border: 1px solid rgba(255,209,102,.4);
+  font-size: 16px; font-weight: 900; color: #ffe9a6;
+}
+.invite-hero .ic { font-size: 20px; color: var(--gold); flex: none; }
+.invite-hero small { font-size: 10px; font-weight: 600; color: var(--muted); }
+.share-text-preview {
+  padding: 9px 11px; border-radius: 13px; font-size: 11px; line-height: 1.45; font-weight: 600; color: var(--muted);
+  background: rgba(0,0,0,.22); border: 1px solid var(--stroke); word-break: break-word; user-select: text; -webkit-user-select: text;
+}
+.link-box {
+  display: flex; align-items: center; gap: 6px; padding: 5px 5px 5px 10px; border-radius: 13px;
+  background: rgba(0,0,0,.26); border: 1px solid var(--stroke);
+}
+.link-box code { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; color: #cfe8ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: all; -webkit-user-select: all; }
+.invite-stats { font-size: 10.5px; color: var(--muted); text-align: center; }
+.invite-stats b { color: var(--gold); }
+
+/* settings / help */
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 13px;
+  background: rgba(255,255,255,.04); border: 1px solid var(--stroke); font-size: 12px; font-weight: 700;
+}
+.setting-row small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.switch {
+  width: 40px; height: 24px; border-radius: 99px; border: 1px solid var(--stroke-2); background: rgba(255,255,255,.08);
+  position: relative; cursor: pointer; flex: none; padding: 0; transition: background .2s;
+}
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s ease; }
+.switch[aria-checked="true"] { background: linear-gradient(90deg, #5eead4, #6cc8ff); }
+.switch[aria-checked="true"]::after { transform: translateX(16px); }
+.how-list { margin: 0; padding: 0 0 0 2px; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.4; }
+.how-list li { display: flex; gap: 7px; align-items: flex-start; }
+.how-list b { color: var(--text); }
+.how-list .num {
+  flex: none; width: 17px; height: 17px; border-radius: 50%; background: rgba(255,209,102,.2); color: var(--gold);
+  font-size: 9px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px;
+}
+.tier-strip { display: flex; align-items: center; justify-content: space-between; gap: 0; padding: 8px 5px; border-radius: 13px; background: rgba(0,0,0,.2); border: 1px solid var(--stroke); overflow-x: auto; overflow-y: hidden; }
+.tier-strip .ts-item { width: 21px; height: 21px; flex: 0 0 auto; }
+.tier-strip .ts-item svg { width: 100%; height: 100%; display: block; }
+.tier-strip .ts-arrow { font-size: 8px; color: var(--dim); flex: none; line-height: 1; }
+.status-grid { display: flex; flex-direction: column; gap: 5px; }
+.status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--muted); padding: 0 2px; }
+.status-row b { color: var(--text); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 62%; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; background: var(--dim); }
+.dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+/* checkout */
+.checkout-item { display: flex; align-items: center; gap: 9px; padding: 10px; border-radius: 15px; background: rgba(255,255,255,.055); border: 1px solid var(--stroke); }
+.checkout-price { flex: none; display: inline-flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 900; color: #ffe066; }
+.checkout-price .ic { font-size: 14px; }
+.checkout-steps { display: flex; flex-direction: column; gap: 6px; }
+.step { display: flex; align-items: flex-start; gap: 8px; font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--muted); padding: 8px 10px; border-radius: 11px; background: rgba(255,255,255,.035); border: 1px solid var(--stroke); }
+.step .n { width: 18px; height: 18px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; background: rgba(255,255,255,.1); color: var(--muted); margin-top: 0; }
+.step .step-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.step.done { color: #d9ffe0; border-color: rgba(124,227,139,.35); }
+.step.done .n { background: rgba(124,227,139,.25); color: #d9ffe0; }
+.sheet-actions { display: flex; gap: 8px; }
+.sheet-actions .btn { flex: 1; }
+
+/* simulated ad preview */
+.ad-backdrop { align-items: center; }
+.ad-card {
+  width: min(340px, calc(100% - 36px)); padding: 20px 18px 16px; border-radius: 24px; text-align: center;
+  background: linear-gradient(180deg, #1c2458, #121840); border: 1px solid var(--stroke-2);
+  box-shadow: 0 24px 60px rgba(0,0,0,.6); animation: sheetUp .22s cubic-bezier(.2,.8,.2,1);
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+}
+.ad-badge { font-size: 9px; font-weight: 900; letter-spacing: 1px; padding: 3px 9px; border-radius: 999px; background: rgba(255,209,102,.16); border: 1px solid rgba(255,209,102,.45); color: var(--gold); }
+.ad-visual { position: relative; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 44px; color: var(--gold); }
+.ad-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255,209,102,.5); animation: adPulse 1.2s ease-in-out infinite; }
+.ad-card h3 { margin: 0; font-size: 16px; font-weight: 900; }
+.ad-card p { margin: 0; font-size: 10.5px; line-height: 1.45; color: var(--muted); font-weight: 600; }
+.ad-progress { width: 100%; height: 6px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+.ad-progress span { display: block; height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #5eead4, #ffd166); transition: width .95s linear; }
+.ad-count { font-size: 11px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* offline welcome */
+.gain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gain { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 8px; border-radius: 15px; background: rgba(255,255,255,.05); border: 1px solid var(--stroke); }
+.gain .ic { font-size: 22px; }
+.gain b { font-size: 16px; font-weight: 900; color: #ffe9a6; }
+.gain small { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+
+/* ---------------- animations ---------------- */
+@keyframes tilePop { 0% { transform: scale(.55); } 55% { transform: scale(1.16); } 100% { transform: scale(1); } }
+@keyframes tileSpawn { 0% { transform: scale(.4) translateY(6px); opacity: .2; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes lowPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,107,129,0); } 50% { box-shadow: 0 0 0 4px rgba(255,107,129,.18); } }
+@keyframes readyGlow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255,209,102,.25), 0 0 14px rgba(255,209,102,.18); }
+  50% { box-shadow: 0 0 0 1px rgba(255,209,102,.5), 0 0 22px rgba(255,209,102,.4); }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheetUp { from { transform: translateY(24px); opacity: .4; } to { transform: translateY(0); opacity: 1; } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-8px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-8px) scale(.96); } }
+@keyframes particleFly {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -30px))) scale(.3); }
+}
+@keyframes ringOut { 0% { width: 14px; height: 14px; opacity: .85; } 100% { width: 96px; height: 96px; opacity: 0; } }
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(.8); }
+  18% { opacity: 1; transform: translate(-50%, -70%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -190%) scale(1); }
+}
+@keyframes adPulse { 0%, 100% { transform: scale(1); opacity: .8; } 50% { transform: scale(1.12); opacity: .35; } }
+
+@media (max-height: 700px) {
+  .orders-wrap .section-label { display: none; }
+  .hint-bar { min-height: 22px; font-size: 9.5px; }
+  .spawn-btn, .dock-btn { height: 50px; }
+  .hud-top { gap: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
+}
+
+</style>
+</head>
+<body>
+<div id="app" class="app">
+  <header class="hud">
+    <div class="hud-top">
+      <div class="profile">
+        <span class="avatar" id="hudAvatar" aria-hidden="true">G</span>
+        <div class="profile-meta">
+          <div class="profile-name-row">
+            <span class="profile-name" id="hudName">Guest</span>
+            <span class="level-chip" id="hudLevel">Lv 1</span>
+          </div>
+          <div class="xp-bar" aria-label="Experience to next level"><span id="xpFill"></span></div>
+        </div>
+      </div>
+      <div class="hud-actions">
+        <button class="icon-btn" id="btnSound" type="button" aria-label="Toggle sound" title="Sound"></button>
+        <button class="icon-btn" id="btnSettings" type="button" aria-label="Settings" title="Settings"></button>
+      </div>
+    </div>
+    <div class="hud-res">
+      <div class="pill pill-coins" id="pillCoins" title="Coins"><span class="pill-ic" id="icCoin"></span><b id="hudCoins">0</b></div>
+      <div class="pill pill-gems" id="pillGems" title="Gems"><span class="pill-ic" id="icGem"></span><b id="hudGems">0</b></div>
+      <button class="pill pill-energy" id="pillEnergy" type="button" aria-label="Energy — open shop">
+        <span class="pill-ic" id="icEnergy"></span><b id="hudEnergy">30/30</b><span class="pill-sub" id="hudEnergyTimer">Full</span>
+      </button>
+      <span class="boost-chip" id="boostChip" hidden></span>
+    </div>
+  </header>
+
+  <section class="orders-wrap" aria-label="Customer Orders">
+    <div class="section-label"><span>Customer Orders</span><span class="section-sub">Tap a ready order to deliver</span></div>
+    <div class="orders" id="ordersRow"></div>
+  </section>
+
+  <div class="hint-bar" id="hintBar" aria-live="polite"></div>
+
+  <div class="board-wrap" id="boardWrap">
+    <div class="board" id="board" role="grid" aria-label="5 by 6 merge board"></div>
+    <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+  </div>
+
+  <nav class="dock" aria-label="Main actions">
+    <button class="spawn-btn" id="btnSpawn" type="button">
+      <span class="spawn-ic" id="icSpawn"></span>
+      <span class="spawn-text"><b>Spawn Seed</b><small id="spawnCost">−1 Energy</small></span>
+    </button>
+    <button class="dock-btn" id="btnShop" type="button"><span class="dock-ic" id="icShop"></span><span>Shop</span></button>
+    <button class="dock-btn" id="btnRanks" type="button"><span class="dock-ic" id="icTrophy"></span><span>Ranks</span></button>
+    <button class="dock-btn" id="btnInvite" type="button"><span class="dock-ic" id="icInvite"></span><span>Invite</span></button>
+  </nav>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<script>
+/* ===== config.js ===== */
+/* =====================================================================
+   Starlight Merge — runtime configuration
+   ---------------------------------------------------------------------
+   Edit these values, then run `python3 build.py` and deploy dist/.
+   Nothing secret belongs here: the Telegram Bot Token lives ONLY in
+   the Cloudflare Worker (see backend/README_DEPLOY.md).
+   ===================================================================== */
+window.GAME_CONFIG = {
+  VERSION: '1.0.0',
+  APP_NAME: 'Starlight Merge',
+
+  /* Cloudflare Worker base URL, e.g. 'https://starlight-merge-api.workers.dev'.
+     When empty: Stars checkout shows a "Checkout Ready (connect backend)"
+     state and the leaderboard runs as a local seeded preview board. */
+  API_BASE: '',
+
+  /* Monetag Rewarded zone id (digits). When empty: "Watch Ad" runs an
+     honest simulated preview (clearly labelled) instead of a real ad. */
+  MONETAG_ZONE_ID: '',
+  MONETAG_SDK_URL: 'https://al5sm.com/tag.min.js',
+
+  /* Public URL of the game, used to build ?startapp=ref_<uid> share links. */
+  SHARE_URL: 'https://andystark752.github.io/games/starlight-merge/',
+
+  /* Board */
+  GRID_COLS: 5,
+  GRID_ROWS: 6,
+  MAX_TIER: 12,
+
+  /* Energy economy (core monetization loop) */
+  ENERGY_MAX: 30,
+  ENERGY_BONUS_CAP: 60,     // ads / packs / referrals may overfill up to 60
+  ENERGY_REGEN_SEC: 120,    // +1 energy every 2 minutes
+  ENERGY_AD_REWARD: 12,     // Watch Ad -> +12 Energy
+  ENERGY_PACK: 60,          // +60 Energy Pack
+  REFERRAL_REWARD: 25,      // Invite click -> +25 Energy hook
+  GEM_REFILL_COST: 6,
+  GEM_REFILL_AMOUNT: 10,
+  BOOST_MS: 60 * 60 * 1000, // 2x Income & Auto-Merge for 1 hour
+
+  /* Offline progression */
+  OFFLINE_CAP_HOURS: 8,
+
+  SAVE_KEY: 'starlight_merge_save_v1',
+};
+
+/* ===== icons.js ===== */
+/* =====================================================================
+   Starlight Merge — hand-drawn inline SVG icon set (self-contained)
+   ===================================================================== */
+(function () {
+  'use strict';
+  const SM = (window.SM = window.SM || {});
+
+  const wrap = (inner, vb) =>
+    '<svg class="ic" viewBox="' + (vb || '0 0 24 24') + '" aria-hidden="true" focusable="false">' + inner + '</svg>';
+
+  SM.Icons = {
+    coin: wrap(
+      '<defs><radialGradient id="icoCoin" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff4b8"/><stop offset=".55" stop-color="#ffd166"/><stop offset="1" stop-color="#d98a12"/></radialGradient></defs>' +
+      '<circle cx="12" cy="12" r="10" fill="url(#icoCoin)" stroke="#8a5a00" stroke-width="1.2"/>' +
+      '<path d="M12 6.3l1.6 3.4 3.7.5-2.7 2.6.65 3.7L12 14.7l-3.25 1.8.65-3.7L6.7 10.2l3.7-.5z" fill="#fffbe8" stroke="#b87b08" stroke-width=".6"/>'
+    ),
+    gem: wrap(
+      '<defs><linearGradient id="icoGem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9df7ff"/><stop offset=".5" stop-color="#54c8ff"/><stop offset="1" stop-color="#8b6bff"/></linearGradient></defs>' +
+      '<path d="M6 4h12l4 6-10 11L2 10z" fill="url(#icoGem)" stroke="#2b3f9e" stroke-width="1.1" stroke-linejoin="round"/>' +
+      '<path d="M2 10h20M8 4l4 17M16 4l-4 17M6 4l6 6 6-6" stroke="#eafcff" stroke-width=".8" opacity=".75" fill="none"/>'
+    ),
+    energy: wrap(
+      '<defs><linearGradient id="icoEnergy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs>' +
+      '<circle cx="12" cy="12" r="10" fill="rgba(255,209,102,.16)" stroke="rgba(255,209,102,.55)" stroke-width="1.2"/>' +
+      '<path d="M13.2 4.5L6.2 13h4.4l-.9 6.5L17.8 10h-4.6z" fill="url(#icoEnergy)" stroke="#9a6400" stroke-width=".7" stroke-linejoin="round"/>'
+    ),
+    star: wrap(
+      '<path d="M12 2.6l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.5l-5.4 2.9 1.1-6.1L3.2 9l6.1-.8z" fill="currentColor"/>'
+    ),
+    close: wrap(
+      '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>'
+    ),
+    trophy: wrap(
+      '<path d="M7 4h10v2h3v3c0 2.3-1.7 4.1-4 4.4A5 5 0 0 1 13 16v2h4v2H7v-2h4v-2a5 5 0 0 1-3-2.6C5.7 13.1 4 11.3 4 9V6h3z" fill="currentColor"/>' +
+      '<path d="M7 8H5.5v1c0 1.4 1 2.5 2.3 2.8V8zm10 0v3.8c1.3-.3 2.3-1.4 2.3-2.8V8z" fill="rgba(0,0,0,.25)"/>'
+    ),
+    invite: wrap(
+      '<circle cx="9" cy="8" r="3.4" fill="currentColor"/><path d="M3 19c0-3.2 2.6-5.4 6-5.4s6 2.2 6 5.4v1H3z" fill="currentColor"/>' +
+      '<path d="M18.5 7v6M15.5 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
+    ),
+    shop: wrap(
+      '<path d="M4 8l1.2-3.5h13.6L20 8v2.5a2.5 2.5 0 0 1-2.5 2.5c-1 0-1.9-.6-2.3-1.5A2.6 2.6 0 0 1 12.9 13c-1 0-1.9-.6-2.3-1.5A2.6 2.6 0 0 1 8.3 13 2.55 2.55 0 0 1 4 10.5z" fill="currentColor"/>' +
+      '<path d="M5.2 13.6V20h13.6v-6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M9.5 20v-4h5v4" fill="none" stroke="currentColor" stroke-width="2"/>'
+    ),
+    settings: wrap(
+      '<path d="M10.3 2.5h3.4l.5 2.4 1.9.8 2-1.4 2.4 2.4-1.4 2 .8 1.9 2.4.5v3.4l-2.4.5-.8 1.9 1.4 2-2.4 2.4-2-1.4-1.9.8-.5 2.4h-3.4l-.5-2.4-1.9-.8-2 1.4-2.4-2.4 1.4-2-.8-1.9-2.4-.5v-3.4l2.4-.5.8-1.9-1.4-2 2.4-2.4 2 1.4 1.9-.8z" fill="currentColor"/>' +
+      '<circle cx="12" cy="12" r="3.2" fill="#12183a"/>'
+    ),
+    soundOn: wrap(
+      '<path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z" fill="currentColor"/>' +
+      '<path d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M17.8 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+    ),
+    soundOff: wrap(
+      '<path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z" fill="currentColor"/>' +
+      '<path d="M15.5 9.5l4.8 5M20.3 9.5l-4.8 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>'
+    ),
+    play: wrap(
+      '<circle cx="12" cy="12" r="10" fill="currentColor" opacity=".18"/><path d="M9 6.8l9 5.2-9 5.2z" fill="currentColor"/>'
+    ),
+    boost: wrap(
+      '<path d="M13 2.5L5 13.5h5.5L10 21.5l8-11.5h-5.5z" fill="currentColor"/>'
+    ),
+    clock: wrap(
+      '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+    ),
+    share: wrap(
+      '<path d="M14 4l6 5-6 5v-3.2c-4.8 0-8 1.6-10 5.2.6-5 3.5-8.6 10-9.2z" fill="currentColor"/>'
+    ),
+    copy: wrap(
+      '<rect x="8" y="8" width="11" height="12" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 16V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+    ),
+    info: wrap(
+      '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5.5M12 7.4v.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
+    ),
+    check: wrap(
+      '<path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'
+    ),
+    gift: wrap(
+      '<rect x="4" y="9.5" width="16" height="11" rx="2" fill="currentColor"/><rect x="3" y="6.5" width="18" height="3.5" rx="1.2" fill="currentColor"/><path d="M12 6.5V20M12 6.5C10 3 6.5 3 7 5.2c.4 1.6 3 1.3 5 1.3zm0 0c2-3.5 5.5-3.5 5-1.3-.4 1.6-3 1.3-5 1.3z" fill="none" stroke="#12183a" stroke-width="1.4"/>'
+    ),
+    sparkle: wrap(
+      '<path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9zM19 15.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" fill="currentColor"/>',
+      '0 0 24 24'
+    ),
+    lock: wrap(
+      '<rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/>'
+    ),
+    refresh: wrap(
+      '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+    ),
+    arrow: wrap(
+      '<path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+    ),
+  };
+})();
+
+/* ===== items.js ===== */
+/* =====================================================================
+   Starlight Merge — 12 hand-drawn SVG item tiers + metadata
+   Chain: Starlight Seed -> Snow Sprout -> Dew Crystal -> Star Lantern ->
+   Clockwork -> Sky Telescope -> Observatory -> Cloud Mill -> Sky Castle ->
+   Aurora Spire -> Celestial Engine -> Nova Crown
+   ===================================================================== */
+(function () {
+  'use strict';
+  const SM = (window.SM = window.SM || {});
+
+  const list = [
+    {
+      tier: 1,
+      name: 'Starlight Seed',
+      short: 'Seed',
+      income: 0,
+      color: '#ffd166',
+      glow: '#ffd166',
+      svg:
+        '<svg class="item-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<defs><radialGradient id="ig1" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd166"/><stop offset="1" stop-color="#c97a10"/></radialGradient></defs>' +
+        '<ellipse cx="50" cy="86" rx="22" ry="4.5" fill="#000" opacity=".3"/>' +
+        '<path d="M50 82 C28 78 24 58 36 46 C43 55 47 60 50 61 C53 60 57 55 64 46 C76 58 72 78 50 82Z" fill="url(#ig1)" stroke="#9a6400" stroke-width="1.6"/>' +
+        '<path d="M50 78 C39 74 35 63 39 54 C42 60 46 63 50 64 C54 63 58 60 61 54 C65 63 61 74 50 78Z" fill="#fff3b8" opacity=".45"/>' +
+        '<path d="M50 62 C50 54 50 48 50 42" stroke="#7be08c" stroke-width="3.4" stroke-linecap="round" fill="none"/>' +
+        '<path d="M50 53 C40 53 34 46 33 37 C43 37 49 43 50 53Z" fill="#9cf0a8" stroke="#3f9d5a" stroke-width="1"/>' +
+        '<path d="M50 47 C60 47 66 40 67 31 C57 31 51 37 50 47Z" fill="#b9f6c4" stroke="#3f9d5a" stroke-width="1"/>' +
+        '<path d="M50 42 C48 36 49 30 50 26 C51 30 52 36 50 42Z" fill="#d6ffdd"/>' +
+        '<path d="M76 12 l1.9 4.9 4.9.5-3.7 3.2 1.1 4.8L76 22.7 71.8 25.4l1.1-4.8-3.7-3.2 4.9-.5z" fill="#fffbe6" stroke="#ffd166" stroke-width=".8"/>' +
+        '<circle cx="24" cy="28" r="2" fill="#ffe9a6"/><circle cx="82" cy="36" r="1.5" fill="#ffe9a6"/>' +
+        '</svg>',
+    },
+    {
+      tier: 2,
+      name: 'Snow Sprout',
+      short: 'Sprout',
+      income: 0.5,
+      color: '#7ce38b',
+      glow: '#7ce38b',
+      svg:
+        '<svg class="item-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<defs><linearGradient id="ig2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ce38b"/><stop offset="1" stop-color="#2f9e58"/></linearGradient></defs>' +
+        '<ellipse cx="50" cy="88" rx="26" ry="4.5" fill="#000" opacity=".3"/>' +
+        '<path d="M33 70 h34 l-5 15 h-24z" fill="#b56b46" stroke="#7d4426" stroke-width="1.8"/>' +
+        '<rect x="28" y="63" width="44" height="10" rx="5" fill="#d98a5f" stroke="#7d4426" stroke-width="1.8"/>' +
+        '<ellipse cx="50" cy="64" rx="17" ry="3.4" fill="#5a3a22"/>' +
+        '<path d="M50 64 V38" stroke="#2f9e58" stroke-width="4.6" stroke-linecap="round" fill="none"/>' +
+        '<path d="M50 52 C38 52 28 44 26 31 C40 29 50 37 50 52Z" fill="url(#ig2)" stroke="#1f7a44" stroke-width="1.2"/>' +
+        '<path d="M50 45 C62 45 72 37 74 24 C60 22 50 30 50 45Z" fill="#9cf0a8" stroke="#2f9e58" stroke-width="1.2"/>' +
+        '<path d="M50 48 L37 38M50 41 L63 31" stroke="#1f7a44" stroke-width="1.1" opacity=".55" fill="none"/>' +
+        '<circle cx="50" cy="31" r="5" fill="#e6ffe9" stroke="#2f9e58" stroke-width="1.2"/>' +
+        '<path d="M78 18 l1.4 3.6 3.6.4-2.7 2.4.8 3.5-3.1-1.8-3.1 1.8.8-3.5-2.7-2.4 3.6-.4z" fill="#eaffee"/>' +
+        '<circle cx="22" cy="46" r="1.8" fill="#c9ffd2"/>' +
+        '</svg>',
+    },
+    {
+      tier: 3,
+      name: 'Dew Crystal',
+      short: 'Crystal',
+      income: 1.2,
+      color: '#4dd8ff',
+      glow: '#4dd8ff',
+      svg:
+        '<svg class="item-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<defs><linearGradient id="ig3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9fbff"/><stop offset=".45" stop-color="#4dd8ff"/><stop offset="1" stop-color="#1a6dd6"/></linearGradient>' +
+        '<linearGradient id="ig3b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fe9ff"/><stop offset="1" stop-color="#2460c8"/></linearGradient></defs>' +
+        '<ellipse cx="50" cy="87" rx="30" ry="5" fill="#000" opacity=".3"/>' +
+        '<path d="M27 44 L38 54 L40 85 L24 85 L19 60Z" fill="url(#ig3b)" stroke="#123f96" stroke-width="1.5"/>' +
+        '<path d="M72 40 L85 58 L80 85 L64 85 L62 56Z" fill="url(#ig3b)" stroke="#123f96" stroke-width="1.5"/>' +
+        '<path d="M50 9 L66 36 L60 85 L40 85 L34 36Z" fill="url(#ig3)" stroke="#123f96" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<path d="M50 9 L50 85 L40 85 L34 36Z" fill="#ffffff" opacity=".22"/>' +
+        '<path d="M50 9 L66 36 L50 45Z" fill="#eaffff" opacity=".6"/>' +
+        '<path d="M27 44 L33 56 L32 85 L24 85 L19 60Z" fill="#fff" opacity=".25"/>' +
+        '<path d="M72 40 L77 56 L75 85 L64 85 L62 56Z" fill="#fff" opacity=".2"/>' +
+        '<path d="M74 14 l2 5 5 .5-3.8 3.3 1.2 4.9-4.4-2.6-4.4 2.6 1.2-4.9-3.8-3.3 5-.5z" fill="#fffbe6"/>' +
+        '<circle cx="22" cy="30" r="2" fill="#d9fbff"/><circle cx="85" cy="34" r="1.6" fill="#d9fbff"/>' +
+        '</svg>',
+    },
+    {
+      tier: 4,
+      name: 'Star Lantern',
+      short: 'Lantern',
+      income: 3,
+      color: '#ffb547',
+      glow: '#ffb547',
+      svg:
+        '<svg class="item-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<defs><radialGradient id="ig4" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#fff6c4"/><stop offset=".6" stop-color="#ffd166"/><stop offset="1" stop-color="#e08a10"/></radialGradient>' +
+        '<linearGradient id="ig4b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2f86"/><stop offset="1" stop-color="#231b5c"/></linearGradient></defs>' +
+        '<circle cx="50" cy="57" r="34" fill="#ffd166" opacity=".14"/>' +
+        '<path d="M50 5 V15" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="21" r="5" fill="none" stroke="#ffd166" stroke-width="2.8"/>' +
+        '<path d="M38 30 h24 l5 8 H33z" fill="#ffb547" stroke="#9a6400" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M34 38 C26 47 26 66 33 77 H67 C74 66 74 47 66 38Z" fill="url(#ig4b)" stroke="#ffd166" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M40 43 C35 50 35 64 40 72 H60 C65 64 65 50 60 43Z" fill="url(#ig4)" stroke="#ffd166" stroke-width="1.2"/>' +
+        '<path d="M50 46 l2.7 6.6 7.1.6-5.4 4.7 1.6 7L50 61.2l-6 3.7 1.6-7-5.4-4.7 7.1-.6z" fill="#fffbe6" stroke="#e08a10" stroke-width=".8"/>' +
+        '<path d="M37 77 h26 l-3 6 h-20z" fill="#ffb547" stroke="#9a6400" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M50 83 V92" stroke="#ff8fc7" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="92" r="3" fill="#ff8fc7"/>' +
+        '<circle cx="22" cy="44" r="1.8" fill="#ffe9a6"/><circle cx="80" cy="52" r="1.5" fill="#ffe9a6"/>' +
+        '</svg>',
+    },
+    {
+      tier: 5,
+      name: 'Clockwork',
+      short: 'Clockwork',
+      income: 7,
+      color: '#e2a25a',
+      glow: '#e2a25a',
+      svg:
+        '<svg class="item-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<defs><linearGradient id="ig5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0a8"/><stop offset=".5" stop-color="#e2a25a"/><stop offset="1" stop-color="#a8641f"/></linearGradient>' +
+        '<radialGradient id="ig5b" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#f2c57c"/></radialGradient></defs>' +
+        '<ellipse cx="50" cy="88" rx="26" ry="4.5" fill="#000" opacity=".3"/>' +
+        '<g transform="translate(50 50)">' +
+        '<g fill="url(#ig5)" stroke="#8a5214" stroke-width="1.4">' +
+        '<rect x="-5.5" y="-45" width="11" height="17" rx="2.5"/>' +
+        '<rect x="-5.5" y="-45" width="11" height="17" rx="2.5" transform="rotate(45)"/>' +
+        '<rect x="-5.5" y="-45" width="11" height="17" rx="2.5" transform="rotate(90)"/>' +
+        '<rect x="-5.5" y="-45" width="11" height="17" rx="2.5" transform="rotate(135)"/>' +
+        '<rect x="-5.5" y="-45" width="11" height="17" rx="2.5" transform="rotate(180)"/>' +
+        '<rect x="-5.5" y="-45" width="11" height="17" rx="2.5" transform="rotate(225)"/>' +
+        '<rect x="-5.5" y="-45" width="11" height="17" rx="2.5" transform="rotate(270)"/>' +
+        '<rect x="-5.5" y="-45" width="11" height="17" rx="2.5" transform="rotate(315)"/>' +
+        '<circle r="34"/>' +
+        '</g>' +
+        '<circle r="25" fill="#241c4a" stroke="#ffd166" stroke-width="2.6"/>' +
+        '<circle r="20" fill="url(#ig5b)" stroke="#b87828" stroke-width="1.2"/>' +
+        '<g stroke="#5b3b16" stroke-width="1.8" stroke-linecap="round">' +
+        '<path d="M0 -17 V-14"/><path d="M17 0 H14"/><path d="M0 17 V14"/><path d="M-17 0 H-14"/>' +
+        '</g>' +
+        '<path d="M0 0 V-12" stroke="#3a2410" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<path d="M0 0 L9 6" stroke="#3a2410" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle r="3.6" fill="#3a2410"/><circle r="1.4" fill="#ffd166"/>' +
+        '</g>' +
+        '<circle cx="20" cy="24" r="2" fill="#ffe9a6"/><circle cx="82" cy="70" r="1.6" fill="#ffe9a6"/>' +
+        '</svg>',
+    },
+    {
+      tier: 6,
+      name: 'Sky Telescope',
+      short: 'Telescope',
+      income: 16,
+      color: '#8ab4ff',
+      glow: '#8ab4ff',
+      svg:
+        '<svg class="item-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<defs><linearGradient id="ig6" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f8dff"/><stop offset=".55" stop-color="#3d5be0"/><stop offset="1" stop-color="#22308f"/></linearGradient></defs>' +
+        '<ellipse cx="50" cy="89" rx="28" ry="4.5" fill="#000" opacity=".3"/>' +
+        '<path d="M49 52 L30 88 M51 52 L70 88 M50 54 L50 87" stroke="#7a5cff" stroke-width="4.6" stroke-linecap="round" fill="none"/>' +
+        '<circle cx="50" cy="52" r="6" fill="#ffd166" stroke="#9a6400" stroke-width="1.5"/>' +
+        '<g transform="rotate(-28 50 45)">' +
+        '<rect x="15" y="34" width="62" height="22" rx="11" fill="url(#ig6)" stroke="#1a2570" stroke-width="2"/>' +
+        '<rect x="10" y="32" width="15" height="26" rx="5.5" fill="#ffd166" stroke="#9a6400" stroke-width="1.6"/>' +
+        '<rect x="29" y="34" width="7" height="22" fill="#ffd166" opacity=".85"/>' +
+        '<rect x="62" y="35" width="16" height="20" rx="5" fill="#d9fbff" stroke="#1a2570" stroke-width="1.6"/>' +
+        '<circle cx="19" cy="45" r="4" fill="#fffbe6"/>' +
+        '<path d="M44 34 V56" stroke="#8ab4ff" stroke-width="1.2" opacity=".5"/>' +
+        '</g>' +
+        '<path d="M74 16 l2 5 5 .5-3.8 3.3 1.2 4.9-4.4-2.6-4.4 2.6 1.2-4.9-3.8-3.3 5-.5z" fill="#fffbe6"/>' +
+        '<circle cx="18" cy="20" r="2" fill="#d9fbff"/><circle cx="88" cy="44" r="1.5" fill="#d9fbff"/>' +
+        '</svg>',
+    },
+    {
+      tier: 7,
+      name: 'Observatory',
+      short: 'Observatory',
+      income: 36,
+      color: '#b28dff',
+      glow: '#b28dff',
+      svg:
+        '<svg class="item-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<defs><linearGradient id="ig7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6c4ff"/><stop offset="1" stop-color="#7c57e0"/></linearGradient>' +
+        '<linearGradient id="ig7b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b45c4"/><stop offset="1" stop-color="#33237e"/></linearGradient></defs>' +
+        '<ellipse cx="50" cy="88" rx="34" ry="5" fill="#000" opacity=".3"/>' +
+        '<rect x="16" y="62" width="68" height="21" rx="4" fill="url(#ig7b)" stroke="#22155e" stroke-width="2"/>' +
+        '<g transform="rotate(-32 50 50)"><rect x="42" y="41" width="38" height="9" rx="4.5" fill="#8ab4ff" stroke="#1a2570" stroke-width="1.6"/><rect x="76" y="40" width="9" height="11" rx="2.5" fill="#d9fbff"/></g>' +
+        '<path d="M21 62 A29 29 0 0 1 79 62 Z" fill="url(#ig7)" stroke="#22155e" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M46 34 h8 l5 28 H41z" fill="#141a3f"/>' +
+        '<circle cx="50" cy="50" r="4.5" fill="#ffd166" stroke="#9a6400" stroke-width="1.2"/>' +
+        '<circle cx="36" cy="52" r="2" fill="#fffbe6"/><circle cx="63" cy="49" r="1.6" fill="#fffbe6"/>' +
+        '<rect x="26" y="68" width="9" height="10" rx="2.5" fill="#ffd166"/><rect x="65" y="68" width="9" height="10" rx="2.5" fill="#ffd166"/>' +
+        '<path d="M45 83 V72 a5 5 0 0 1 10 0 V83z" fill="#ffd166" stroke="#9a6400" stroke-width="1.2"/>' +
+        '<path d="M80 14 l2 5 5 .5-3.8 3.3 1.2 4.9-4.4-2.6-4.4 2.6 1.2-4.9-3.8-3.3 5-.5z" fill="#fffbe6"/>' +
+        '<circle cx="17" cy="28" r="1.8" fill="#e6dcff"/>' +
+        '</svg>',
+    },
+    {
+      tier: 8,
+      name: 'Cloud Mill',
+      short: 'Cloud Mill',
+      income: 80,
+      color: '#7fe7e0',
+      glow: '#7fe7e0',
+      svg:
+        '<svg class="item-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<defs><linearGradient id="ig8" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6fff8"/><stop offset="1" stop-color="#2aa9b8"/></linearGradient>' +
+        '<linearGradient id="ig8b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6ffff"/><stop offset="1" stop-color="#8bdde6"/></linearGradient></defs>' +
+        '<ellipse cx="50" cy="90" rx="34" ry="4.5" fill="#000" opacity=".3"/>' +
+        '<path d="M43 84 L46 38 h8 l3 46z" fill="url(#ig8)" stroke="#156273" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<g fill="#e9fffd" stroke="#156273" stroke-width="1.4">' +
+        '<rect x="46.5" y="5" width="7" height="32" rx="3.5" transform="rotate(24 50 38)"/>' +
+        '<rect x="46.5" y="5" width="7" height="32" rx="3.5" transform="rotate(114 50 38)"/>' +
+        '<rect x="46.5" y="5" width="7" height="32" rx="3.5" transform="rotate(204 50 38)"/>' +
+        '<rect x="46.5" y="5" width="7" height="32" rx="3.5" transform="rotate(294 50 38)"/>' +
+        '</g>' +
+        '<circle cx="50" cy="38" r="6" fill="#ffd166" stroke="#9a6400" stroke-width="1.6"/>' +
+        '<rect x="46" y="60" width="8" height="9" rx="3" fill="#ffd166" stroke="#9a6400" stroke-width="1.1"/>' +
+        '<g fill="#eefcff" opacity=".97"><ellipse cx="27" cy="82" rx="18" ry="10"/><ellipse cx="50" cy="80" rx="21" ry="13"/><ellipse cx="73" cy="82" rx="17" ry="9"/><rect x="14" y="82" width="72" height="8" rx="4"/></g>' +
+        '<path d="M20 80 q6 -6 13 -3M61 82 q7 -5 13 -2" stroke="#b6e6f2" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+        '</svg>',
+    },
+    {
+      tier: 9,
+      name: 'Sky Castle',
+      short: 'Castle',
+      income: 180,
+      color: '#ff8fc7',
+      glow: '#ff8fc7',
+      svg:
+        '<svg class="item-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<defs><linearGradient id="ig9" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6ee"/><stop offset="1" stop-color="#ff7fbe"/></linearGradient>' +
+        '<linearGradient id="ig9b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c59bff"/><stop offset="1" stop-color="#7c4fd8"/></linearGradient></defs>' +
+        '<ellipse cx="50" cy="90" rx="35" ry="4.5" fill="#000" opacity=".3"/>' +
+        '<rect x="22" y="46" width="12" height="38" rx="1.5" fill="url(#ig9)" stroke="#7a2f7a" stroke-width="1.6"/>' +
+        '<rect x="66" y="46" width="12" height="38" rx="1.5" fill="url(#ig9)" stroke="#7a2f7a" stroke-width="1.6"/>' +
+        '<path d="M19 46 L28 29 L37 46Z" fill="#ff8fc7" stroke="#7a2f7a" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M63 46 L72 29 L81 46Z" fill="#ff8fc7" stroke="#7a2f7a" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<rect x="32" y="52" width="36" height="32" fill="url(#ig9b)" stroke="#3f2386" stroke-width="1.6"/>' +
+        '<path d="M32 52 v-6 h6 v3 h6 v-3 h8 v3 h6 v-3 h10 v6" fill="#c59bff" stroke="#3f2386" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<rect x="43" y="30" width="14" height="30" fill="url(#ig9)" stroke="#7a2f7a" stroke-width="1.6"/>' +
+        '<path d="M40 30 L50 13 L60 30Z" fill="#ff8fc7" stroke="#7a2f7a" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M50 13 V5" stroke="#ffd166" stroke-width="2.2" stroke-linecap="round"/><path d="M50 5 l10 3.5 -10 3.5z" fill="#ffd166"/>' +
+        '<rect x="47" y="36" width="6" height="9" rx="3" fill="#fff3b0" stroke="#9a6400" stroke-width=".8"/>' +
+        '<rect x="36" y="60" width="7" height="9" rx="3.5" fill="#fff3b0" stroke="#9a6400" stroke-width=".8"/>' +
+        '<rect x="57" y="60" width="7" height="9" rx="3.5" fill="#fff3b0" stroke="#9a6400" stroke-width=".8"/>' +
+        '<rect x="25" y="56" width="6" height="8" rx="3" fill="#fff3b0" stroke="#9a6400" stroke-width=".8"/>' +
+        '<rect x="69" y="56" width="6" height="8" rx="3" fill="#fff3b0" stroke="#9a6400" stroke-width=".8"/>' +
+        '<path d="M45 84 V73 a5 5 0 0 1 10 0 V84z" fill="#5a2f9e" stroke="#2b155e" stroke-width="1.2"/>' +
+        '<g fill="#eefcff" opacity=".97"><ellipse cx="24" cy="85" rx="15" ry="7"/><ellipse cx="50" cy="86" rx="22" ry="8"/><ellipse cx="76" cy="85" rx="15" ry="7"/></g>' +
+        '<circle cx="18" cy="20" r="1.8" fill="#ffe6f6"/><circle cx="85" cy="24" r="1.4" fill="#ffe6f6"/>' +
+        '</svg>',
+    },
+    {
+      tier: 10,
+      name: 'Aurora Spire',
+      short: 'Spire',
+      income: 400,
+      color: '#5cf2c4',
+      glow: '#5cf2c4',
+      svg:
+        '<svg class="item-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<defs><linearGradient id="ig10" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6fff4"/><stop offset=".5" stop-color="#5cf2c4"/><stop offset="1" stop-color="#178a86"/></linearGradient></defs>' +
+        '<ellipse cx="50" cy="89" rx="31" ry="5" fill="#000" opacity=".3"/>' +
+        '<path d="M8 44 C24 22 36 46 52 30 C66 16 80 30 94 14" stroke="#5cf2c4" stroke-width="7" fill="none" opacity=".4" stroke-linecap="round"/>' +
+        '<path d="M6 58 C24 38 40 58 56 42 C70 28 84 42 96 26" stroke="#b28dff" stroke-width="6" fill="none" opacity=".35" stroke-linecap="round"/>' +
+        '<path d="M50 17 L63 48 L58 88 H42 L37 48Z" fill="url(#ig10)" stroke="#0e6b66" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<path d="M50 17 L50 88 H42 L37 48Z" fill="#ffffff" opacity=".2"/>' +
+        '<ellipse cx="50" cy="56" rx="15" ry="4.2" fill="none" stroke="#ffd166" stroke-width="2.6"/>' +
+        '<ellipse cx="50" cy="74" rx="18" ry="4.6" fill="none" stroke="#ffd166" stroke-width="2.6"/>' +
+        '<path d="M50 36 l3 4-3 4-3-4z" fill="#fffbe6"/><path d="M50 46 l2.6 3.4-2.6 3.4-2.6-3.4z" fill="#fffbe6"/>' +
+        '<path d="M50 4 l2.3 5.4 5.7.6-4.3 3.8 1.3 5.6L50 16.6l-5 2.8 1.3-5.6-4.3-3.8 5.7-.6z" fill="#fffbe6" stroke="#ffd166" stroke-width=".8"/>' +
+        '<circle cx="18" cy="70" r="2" fill="#d6fff4"/><circle cx="84" cy="60" r="1.6" fill="#d6fff4"/>' +
+        '</svg>',
+    },
+    {
+      tier: 11,
+      name: 'Celestial Engine',
+      short: 'Engine',
+      income: 900,
+      color: '#ffb3f0',
+      glow: '#ffb3f0',
+      svg:
+        '<svg class="item-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<defs><radialGradient id="ig11" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#ffb3f0"/><stop offset="1" stop-color="#a142c9"/></radialGradient></defs>' +
+        '<ellipse cx="50" cy="90" rx="30" ry="4.5" fill="#000" opacity=".3"/>' +
+        '<circle cx="50" cy="46" r="30" fill="#ffb3f0" opacity=".12"/>' +
+        '<path d="M38 88 h24 l-4 -11 h-16z" fill="#6b3fa0" stroke="#3a1f6b" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<rect x="46" y="66" width="8" height="13" fill="#8b5bd6" stroke="#3a1f6b" stroke-width="1.2"/>' +
+        '<ellipse cx="50" cy="46" rx="35" ry="12" fill="none" stroke="#ffb3f0" stroke-width="2.6" transform="rotate(-18 50 46)"/>' +
+        '<ellipse cx="50" cy="46" rx="29" ry="22" fill="none" stroke="#8ab4ff" stroke-width="2.2" transform="rotate(26 50 46)"/>' +
+        '<ellipse cx="50" cy="46" rx="21" ry="9" fill="none" stroke="#ffd166" stroke-width="2.2" transform="rotate(64 50 46)"/>' +
+        '<circle cx="80" cy="34" r="5" fill="#ffd166" stroke="#9a6400" stroke-width="1.2"/>' +
+        '<circle cx="28" cy="61" r="4.2" fill="#6cc8ff" stroke="#1a2570" stroke-width="1.2"/>' +
+        '<circle cx="59" cy="22" r="3.8" fill="#ff8fc7" stroke="#7a2f7a" stroke-width="1.2"/>' +
+        '<circle cx="36" cy="32" r="3.2" fill="#b28dff" stroke="#3a1f6b" stroke-width="1.2"/>' +
+        '<circle cx="50" cy="46" r="12" fill="url(#ig11)" stroke="#fff0ff" stroke-width="1.6"/>' +
+        '<path d="M50 39 l2 5 5.3.4-4 3.5 1.2 5.1L50 50.3 45.5 53l1.2-5.1-4-3.5 5.3-.4z" fill="#fffbe6"/>' +
+        '<path d="M86 12 l1.8 4.6 4.6.5-3.5 3 1 4.5-3.9-2.3-3.9 2.3 1-4.5-3.5-3 4.6-.5z" fill="#fffbe6"/>' +
+        '</svg>',
+    },
+    {
+      tier: 12,
+      name: 'Nova Crown',
+      short: 'Crown',
+      income: 2000,
+      color: '#ffe066',
+      glow: '#ffe066',
+      svg:
+        '<svg class="item-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<defs><linearGradient id="ig12" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#e08a10"/></linearGradient>' +
+        '<radialGradient id="ig12b" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6b8" stop-opacity=".6"/><stop offset="1" stop-color="#fff6b8" stop-opacity="0"/></radialGradient></defs>' +
+        '<circle cx="50" cy="50" r="46" fill="url(#ig12b)"/>' +
+        '<g stroke="#ffe066" stroke-width="3.2" stroke-linecap="round" opacity=".8" transform="translate(50 50)">' +
+        '<path d="M0 -46 V-38"/><path d="M0 -46 V-38" transform="rotate(45)"/><path d="M0 -46 V-38" transform="rotate(90)"/><path d="M0 -46 V-38" transform="rotate(135)"/><path d="M0 -46 V-38" transform="rotate(180)"/><path d="M0 -46 V-38" transform="rotate(225)"/><path d="M0 -46 V-38" transform="rotate(270)"/><path d="M0 -46 V-38" transform="rotate(315)"/>' +
+        '</g>' +
+        '<ellipse cx="50" cy="90" rx="30" ry="4.5" fill="#000" opacity=".3"/>' +
+        '<path d="M22 66 L17 34 L34 48 L50 23 L66 48 L83 34 L78 66Z" fill="url(#ig12)" stroke="#8a5214" stroke-width="2" stroke-linejoin="round"/>' +
+        '<rect x="22" y="63" width="56" height="15" rx="5" fill="#ffb547" stroke="#8a5214" stroke-width="2"/>' +
+        '<circle cx="17" cy="33" r="4.5" fill="#fffbe6" stroke="#8a5214" stroke-width="1.2"/>' +
+        '<circle cx="50" cy="22" r="5" fill="#fffbe6" stroke="#8a5214" stroke-width="1.2"/>' +
+        '<circle cx="83" cy="33" r="4.5" fill="#fffbe6" stroke="#8a5214" stroke-width="1.2"/>' +
+        '<circle cx="35" cy="70.5" r="3.6" fill="#54c8ff" stroke="#123f96" stroke-width="1"/>' +
+        '<circle cx="50" cy="70.5" r="4.2" fill="#ff6b9a" stroke="#7a2f5a" stroke-width="1"/>' +
+        '<circle cx="65" cy="70.5" r="3.6" fill="#5cf2c4" stroke="#0e6b66" stroke-width="1"/>' +
+        '<path d="M50 31 l2.1 5.3 5.6.5-4.2 3.7 1.2 5.5-4.7-2.7-4.7 2.7 1.2-5.5-4.2-3.7 5.6-.5z" fill="#fffbe6" stroke="#ffb020" stroke-width=".7"/>' +
+        '</svg>',
+    },
+  ];
+
+  list.forEach((it) => {
+    it.incomeRate = it.income;
+    it.value = Math.round(6 * Math.pow(2.2, it.tier - 1));
+  });
+
+  const byTier = {};
+  list.forEach((it) => (byTier[it.tier] = it));
+
+  function fmt(n) {
+    n = Number(n) || 0;
+    const abs = Math.abs(n);
+    if (abs < 1000) return abs < 10 && n % 1 !== 0 ? n.toFixed(1).replace(/\.0$/, '') : String(Math.round(n));
+    const units = [
+      [1e15, 'Qa'],
+      [1e12, 'T'],
+      [1e9, 'B'],
+      [1e6, 'M'],
+      [1e3, 'K'],
+    ];
+    for (const [v, u] of units) {
+      if (abs >= v) {
+        const x = n / v;
+        return (x >= 100 ? Math.round(x).toString() : x >= 10 ? x.toFixed(1).replace(/\.0$/, '') : x.toFixed(2).replace(/\.?0+$/, '')) + u;
+      }
+    }
+    return String(Math.round(n));
+  }
+
+  function fmtRate(n) {
+    if (!n) return '';
+    if (n < 10) return (Math.round(n * 10) / 10).toString();
+    return fmt(n);
+  }
+
+  SM.Items = {
+    LIST: list,
+    byTier: (t) => byTier[t] || null,
+    count: list.length,
+    fmt,
+    fmtRate,
+  };
+
+  /* Shared number formatter */
+  SM.fmt = fmt;
+})();
+
+/* ===== audio.js ===== */
+/* =====================================================================
+   Starlight Merge — Web Audio synthesized sound effects (no audio files)
+   ===================================================================== */
+(function () {
+  'use strict';
+  const SM = (window.SM = window.SM || {});
+
+  let ctx = null;
+  let enabled = true;
+
+  function getCtx() {
+    if (!enabled) return null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) ctx = new AC();
+      if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+      return ctx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function tone(freq, opts) {
+    const c = getCtx();
+    if (!c) return;
+    try {
+      const o = opts || {};
+      const t0 = c.currentTime + (o.start || 0);
+      const dur = o.dur || 0.14;
+      const g = o.gain == null ? 0.07 : o.gain;
+      const osc = c.createOscillator();
+      const amp = c.createGain();
+      osc.type = o.type || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      if (o.slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.slideTo), t0 + dur);
+      amp.gain.setValueAtTime(0.0001, t0);
+      amp.gain.exponentialRampToValueAtTime(g, t0 + 0.012);
+      amp.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(amp);
+      amp.connect(c.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+
+  function arp(notes, spacing, opts) {
+    const o = opts || {};
+    notes.forEach(function (f, i) {
+      tone(f, { start: i * (spacing || 0.06), dur: o.dur || 0.16, gain: o.gain || 0.065, type: o.type || 'sine' });
+    });
+  }
+
+  function play(name, arg) {
+    if (!enabled) return;
+    switch (name) {
+      case 'click':
+        tone(620, { dur: 0.05, gain: 0.035, type: 'triangle', slideTo: 780 });
+        break;
+      case 'select':
+        tone(540, { dur: 0.07, gain: 0.045, type: 'triangle', slideTo: 700 });
+        break;
+      case 'spawn':
+        tone(360, { dur: 0.1, gain: 0.06, type: 'sine', slideTo: 620 });
+        tone(900, { start: 0.05, dur: 0.08, gain: 0.03, type: 'triangle' });
+        break;
+      case 'merge': {
+        const tier = Math.max(1, Math.min(12, arg || 1));
+        const base = 330 * Math.pow(1.07, tier);
+        tone(base, { dur: 0.1, gain: 0.06, type: 'triangle' });
+        tone(base * 1.25, { start: 0.055, dur: 0.12, gain: 0.06, type: 'sine' });
+        tone(base * 1.5, { start: 0.11, dur: 0.18, gain: 0.075, type: 'sine' });
+        if (tier >= 7) tone(base * 2, { start: 0.17, dur: 0.22, gain: 0.05, type: 'sine' });
+        break;
+      }
+      case 'coin':
+        tone(980, { dur: 0.045, gain: 0.025, type: 'sine', slideTo: 1240 });
+        break;
+      case 'order':
+        arp([523.25, 659.25, 783.99, 1046.5], 0.065, { dur: 0.2, gain: 0.06 });
+        break;
+      case 'levelup':
+        arp([523.25, 659.25, 783.99, 1046.5, 1318.5, 1568], 0.075, { dur: 0.24, gain: 0.065, type: 'triangle' });
+        break;
+      case 'fail':
+        tone(220, { dur: 0.13, gain: 0.05, type: 'sawtooth', slideTo: 150 });
+        break;
+      case 'reward':
+        arp([659.25, 783.99, 1046.5, 1318.5], 0.07, { dur: 0.22, gain: 0.065 });
+        break;
+      case 'purchase':
+        arp([591.99, 783.99, 987.77, 1318.5], 0.09, { dur: 0.3, gain: 0.06, type: 'triangle' });
+        break;
+      default:
+        break;
+    }
+  }
+
+  function unlock() {
+    /* Called on first user gesture so mobile browsers allow audio. */
+    getCtx();
+  }
+
+  SM.Audio = {
+    play: play,
+    unlock: unlock,
+    setEnabled: function (v) {
+      enabled = !!v;
+    },
+    isEnabled: function () {
+      return enabled;
+    },
+  };
+})();
+
+/* ===== game.js ===== */
+/* =====================================================================
+   Starlight Merge — game state, economy, orders, energy, persistence
+   ===================================================================== */
+(function () {
+  'use strict';
+  const SM = (window.SM = window.SM || {});
+  const CFG = window.GAME_CONFIG;
+  const Items = SM.Items;
+
+  const N = CFG.GRID_COLS * CFG.GRID_ROWS;
+  const listeners = [];
+  let state = null;
+  let player = { id: null, name: 'Guest', photo: '', isTg: false };
+  let orderSeq = 1;
+  let lastTickAt = Date.now();
+  let lastSaveAt = Date.now();
+  let lastAutoMergeAt = 0;
+  let coinFrac = 0;
+  let boostWasActive = false;
+
+  const CUSTOMERS = [
+    { name: 'Mira', bg1: '#6b4bff', bg2: '#c06bff', hair: '#ff8fc7' },
+    { name: 'Tomo', bg1: '#0f8f9e', bg2: '#4de0c8', hair: '#2b3a5c' },
+    { name: 'Luna', bg1: '#b23a8f', bg2: '#ff8fc7', hair: '#ffd166' },
+    { name: 'Kai', bg1: '#1f5fd0', bg2: '#6cc8ff', hair: '#1b2340' },
+    { name: 'Nova', bg1: '#7a3bd1', bg2: '#ffb3f0', hair: '#fff1a8' },
+    { name: 'Pip', bg1: '#c56a12', bg2: '#ffd166', hair: '#8a4a1c' },
+    { name: 'Sora', bg1: '#2a8a55', bg2: '#7ce38b', hair: '#20405c' },
+    { name: 'Juno', bg1: '#9e3a3a', bg2: '#ffb088', hair: '#4c2a24' },
+    { name: 'Yuki', bg1: '#3d5bd0', bg2: '#b6c8ff', hair: '#dfe8ff' },
+    { name: 'Bolt', bg1: '#7d6a12', bg2: '#ffe066', hair: '#3c2d16' },
+  ];
+
+  /* ---------- helpers ---------- */
+  function clamp(v, a, b) {
+    return Math.max(a, Math.min(b, v));
+  }
+
+  function isoWeekKey(date) {
+    /* UTC ISO week — must match backend/worker.js isoWeekKeyUTC */
+    const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
+    return d.getUTCFullYear() + '-W' + String(weekNo).padStart(2, '0');
+  }
+
+  function xpNeeded(level) {
+    return Math.round(40 * Math.pow(1.28, level - 1));
+  }
+
+  function itemValue(tier) {
+    return Items.byTier(tier).value;
+  }
+
+  /* ---------- orders ---------- */
+  function makeOrder(st, slot) {
+    const maxTier = Math.min(Items.count, Math.floor(st.level / 2) + 2);
+    let tier;
+    if (slot === 0) {
+      tier = 1 + Math.floor(Math.random() * Math.min(2, maxTier)); // slot 0 is always a low-tier order
+    } else {
+      tier = 1 + Math.floor(Math.random() * maxTier);
+    }
+    const count = tier <= 2 ? 1 + Math.floor(Math.random() * 3) : tier <= 4 ? 1 + Math.floor(Math.random() * 2) : 1;
+    const base = itemValue(tier) * count;
+    const rewardCoins = Math.max(10, Math.round((base * 1.5) / 5) * 5);
+    const rewardGems = 1 + (tier >= 4 ? 1 : 0) + (tier >= 8 ? 1 : 0) + (tier >= 12 ? 1 : 0) + (Math.random() < 0.25 ? 1 : 0);
+    const rewardXp = Math.round((8 + tier * 4) * count);
+    const c = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+    return {
+      id: 'o' + orderSeq++ + '_' + Math.random().toString(36).slice(2, 6),
+      tier: tier,
+      count: count,
+      rewardCoins: rewardCoins,
+      rewardGems: rewardGems,
+      rewardXp: rewardXp,
+      customer: { name: c.name, bg1: c.bg1, bg2: c.bg2, hair: c.hair },
+    };
+  }
+
+  function validOrder(o) {
+    return (
+      o &&
+      typeof o === 'object' &&
+      Number.isInteger(o.tier) &&
+      o.tier >= 1 &&
+      o.tier <= Items.count &&
+      Number.isInteger(o.count) &&
+      o.count >= 1 &&
+      o.count <= 5 &&
+      typeof o.rewardCoins === 'number' &&
+      typeof o.rewardGems === 'number' &&
+      typeof o.rewardXp === 'number' &&
+      o.customer &&
+      typeof o.customer.name === 'string' &&
+      typeof o.id === 'string'
+    );
+  }
+
+  /* ---------- state ---------- */
+  function defaultState(now) {
+    now = now || Date.now();
+    const st = {
+      v: 1,
+      uid: 'g' + Math.random().toString(36).slice(2, 9),
+      board: new Array(N).fill(0),
+      coins: 60,
+      gems: 4,
+      level: 1,
+      xp: 0,
+      energy: CFG.ENERGY_MAX,
+      lastEnergyAt: now,
+      weekKey: isoWeekKey(new Date(now)),
+      weeklyScore: 0,
+      boostUntil: 0,
+      orders: [],
+      stats: { spawns: 0, merges: 0, ordersDone: 0, maxTier: 1, adsWatched: 0, purchases: 0, referrals: 0, coinsEarned: 0 },
+      settings: { sound: true },
+      refClaimed: [],
+      createdAt: now,
+      updatedAt: now,
+      onboarded: false,
+    };
+    st.orders = [makeOrder(st, 0), makeOrder(st, 1), makeOrder(st, 2)];
+    return st;
+  }
+
+  function sanitize(raw) {
+    const st = defaultState();
+    if (!raw || typeof raw !== 'object') return st;
+    const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+    if (typeof raw.uid === 'string' && /^[a-z0-9_]{4,32}$/i.test(raw.uid)) st.uid = raw.uid;
+    if (Array.isArray(raw.board) && raw.board.length === N) {
+      const ok = raw.board.every((t) => Number.isInteger(t) && t >= 0 && t <= Items.count);
+      if (ok) st.board = raw.board.slice();
+    }
+    st.coins = Math.max(0, Math.floor(num(raw.coins, st.coins)));
+    st.gems = Math.max(0, Math.floor(num(raw.gems, st.gems)));
+    st.level = Math.max(1, Math.floor(num(raw.level, 1)));
+    st.xp = Math.max(0, Math.floor(num(raw.xp, 0)));
+    st.energy = clamp(Math.floor(num(raw.energy, CFG.ENERGY_MAX)), 0, CFG.ENERGY_BONUS_CAP);
+    st.lastEnergyAt = num(raw.lastEnergyAt, Date.now());
+    st.weekKey = typeof raw.weekKey === 'string' ? raw.weekKey : isoWeekKey(new Date());
+    st.weeklyScore = Math.max(0, num(raw.weeklyScore, 0));
+    st.boostUntil = Math.max(0, num(raw.boostUntil, 0));
+    if (Array.isArray(raw.orders) && raw.orders.length === 3 && raw.orders.every(validOrder)) {
+      st.orders = raw.orders.map((o) => ({
+        id: o.id,
+        tier: o.tier,
+        count: o.count,
+        rewardCoins: o.rewardCoins,
+        rewardGems: o.rewardGems,
+        rewardXp: o.rewardXp,
+        customer: o.customer,
+      }));
+    }
+    if (raw.stats && typeof raw.stats === 'object') {
+      Object.keys(st.stats).forEach((k) => {
+        st.stats[k] = Math.max(0, Math.floor(num(raw.stats[k], st.stats[k])));
+      });
+      st.stats.maxTier = clamp(st.stats.maxTier, 1, Items.count);
+    }
+    if (raw.settings && typeof raw.settings === 'object') {
+      st.settings.sound = raw.settings.sound !== false;
+    }
+    if (Array.isArray(raw.refClaimed)) st.refClaimed = raw.refClaimed.filter((x) => typeof x === 'string').slice(0, 50);
+    st.createdAt = num(raw.createdAt, st.createdAt);
+    st.updatedAt = num(raw.updatedAt, st.updatedAt);
+    st.onboarded = !!raw.onboarded;
+    // If the saved board is completely empty and stats say nothing happened, keep the fresh state.
+    return st;
+  }
+
+  function load() {
+    try {
+      const rawTxt = window.localStorage.getItem(CFG.SAVE_KEY);
+      if (!rawTxt) return false;
+      const raw = JSON.parse(rawTxt);
+      state = sanitize(raw);
+      return true;
+    } catch (e) {
+      state = defaultState();
+      return false;
+    }
+  }
+
+  function save() {
+    if (!state) return;
+    try {
+      state.updatedAt = Date.now();
+      window.localStorage.setItem(CFG.SAVE_KEY, JSON.stringify(state));
+      lastSaveAt = Date.now();
+    } catch (e) {}
+  }
+
+  function emit(type, detail) {
+    listeners.forEach(function (fn) {
+      try {
+        fn(type, detail || {});
+      } catch (e) {
+        if (window.console && console.error) console.error(e);
+      }
+    });
+  }
+
+  function on(fn) {
+    if (typeof fn === 'function') listeners.push(fn);
+  }
+
+  /* ---------- energy ---------- */
+  function regenEnergy(now) {
+    now = now || Date.now();
+    const interval = CFG.ENERGY_REGEN_SEC * 1000;
+    const max = CFG.ENERGY_MAX;
+    if (state.energy >= max) {
+      state.lastEnergyAt = now;
+      return 0;
+    }
+    const elapsed = Math.max(0, now - (state.lastEnergyAt || now));
+    const steps = Math.floor(elapsed / interval);
+    if (steps <= 0) return 0;
+    const before = state.energy;
+    state.energy = Math.min(max, state.energy + steps);
+    const gained = state.energy - before;
+    if (state.energy >= max) state.lastEnergyAt = now;
+    else state.lastEnergyAt = (state.lastEnergyAt || now) + steps * interval;
+    return gained;
+  }
+
+  function timeToNextEnergy(now) {
+    now = now || Date.now();
+    if (!state || state.energy >= CFG.ENERGY_MAX) return 0;
+    const interval = CFG.ENERGY_REGEN_SEC * 1000;
+    const elapsed = Math.max(0, now - state.lastEnergyAt);
+    return Math.max(0, Math.min(interval, interval - elapsed));
+  }
+
+  function addEnergy(n, cap) {
+    const c = cap == null ? CFG.ENERGY_BONUS_CAP : cap;
+    const before = state.energy;
+    state.energy = clamp(state.energy + Math.floor(n), 0, c);
+    if (state.energy >= CFG.ENERGY_MAX) state.lastEnergyAt = Date.now();
+    save();
+    return state.energy - before;
+  }
+
+  /* ---------- income / boost ---------- */
+  function isBoostActive(now) {
+    return !!state && state.boostUntil > (now || Date.now());
+  }
+
+  function boostRemaining(now) {
+    return Math.max(0, state.boostUntil - (now || Date.now()));
+  }
+
+  function rawBoardIncome() {
+    let sum = 0;
+    for (let i = 0; i < state.board.length; i++) {
+      const t = state.board[i];
+      if (t) sum += Items.byTier(t).income;
+    }
+    return sum;
+  }
+
+  function boardIncome() {
+    const base = rawBoardIncome();
+    return isBoostActive() ? base * 2 : base;
+  }
+
+  function countTier(tier) {
+    let c = 0;
+    for (let i = 0; i < state.board.length; i++) if (state.board[i] === tier) c++;
+    return c;
+  }
+
+  function findTiles(tier, count) {
+    const out = [];
+    for (let i = 0; i < state.board.length && out.length < count; i++) {
+      if (state.board[i] === tier) out.push(i);
+    }
+    return out;
+  }
+
+  /* ---------- XP / level ---------- */
+  function addXp(n, silent) {
+    let levels = 0;
+    state.xp += Math.max(0, Math.floor(n));
+    while (state.xp >= xpNeeded(state.level)) {
+      state.xp -= xpNeeded(state.level);
+      state.level++;
+      levels++;
+      state.gems += 2;
+      const bonus = 40 * state.level;
+      state.coins += bonus;
+      state.weeklyScore += bonus;
+      state.stats.coinsEarned += bonus;
+    }
+    if (levels > 0 && !silent) emit('level', { level: state.level, levels: levels });
+    return { levels: levels, level: state.level };
+  }
+
+  /* ---------- actions ---------- */
+  function spawn() {
+    regenEnergy();
+    if (state.energy < 1) return { ok: false, reason: 'energy' };
+    const empty = [];
+    for (let i = 0; i < state.board.length; i++) if (!state.board[i]) empty.push(i);
+    if (!empty.length) return { ok: false, reason: 'full' };
+    const idx = empty[Math.floor(Math.random() * empty.length)];
+    const wasAboveMax = state.energy >= CFG.ENERGY_MAX;
+    state.board[idx] = 1;
+    state.energy -= 1;
+    if (wasAboveMax && state.energy < CFG.ENERGY_MAX) state.lastEnergyAt = Date.now();
+    state.stats.spawns++;
+    save();
+    emit('board', { kind: 'spawn', idx: idx });
+    return { ok: true, idx: idx, energy: state.energy };
+  }
+
+  function merge(a, b, opts) {
+    if (a === b) return { ok: false, reason: 'same' };
+    const ta = state.board[a];
+    const tb = state.board[b];
+    if (!ta || !tb) return { ok: false, reason: 'empty' };
+    if (ta !== tb) return { ok: false, reason: 'mismatch' };
+    if (ta >= CFG.MAX_TIER) return { ok: false, reason: 'max' };
+    const newTier = ta + 1;
+    state.board[b] = newTier;
+    state.board[a] = 0;
+    state.stats.merges++;
+    const isNew = newTier > state.stats.maxTier;
+    if (isNew) state.stats.maxTier = newTier;
+    const xpRes = addXp(newTier, true);
+    save();
+    const auto = !!(opts && opts.auto);
+    emit('board', { kind: 'merge', from: a, to: b, newTier: newTier, isNew: isNew, levels: xpRes.levels, auto: auto });
+    if (xpRes.levels > 0) emit('level', { level: state.level, levels: xpRes.levels });
+    return { ok: true, from: a, to: b, newTier: newTier, isNew: isNew, levels: xpRes.levels };
+  }
+
+  function moveOrSwap(a, b) {
+    if (a === b) return { ok: false, reason: 'same' };
+    if (!state.board[a]) return { ok: false, reason: 'empty' };
+    const kind = state.board[b] ? 'swap' : 'move';
+    const tmp = state.board[b];
+    state.board[b] = state.board[a];
+    state.board[a] = tmp;
+    save();
+    emit('board', { kind: kind, from: a, to: b });
+    return { ok: true, kind: kind };
+  }
+
+  function orderStatus(order) {
+    return { have: countTier(order.tier), need: order.count, ready: countTier(order.tier) >= order.count };
+  }
+
+  function deliver(orderId) {
+    const oi = state.orders.findIndex((o) => o.id === orderId);
+    if (oi < 0) return { ok: false, reason: 'missing' };
+    const order = state.orders[oi];
+    const tiles = findTiles(order.tier, order.count);
+    if (tiles.length < order.count) return { ok: false, reason: 'not_ready' };
+    tiles.forEach((t) => (state.board[t] = 0));
+    state.coins += order.rewardCoins;
+    state.weeklyScore += order.rewardCoins;
+    state.stats.coinsEarned += order.rewardCoins;
+    state.gems += order.rewardGems;
+    state.stats.ordersDone++;
+    const xpRes = addXp(order.rewardXp, true);
+    state.orders[oi] = makeOrder(state, 0);
+    save();
+    emit('orders', {
+      orderId: orderId,
+      removed: tiles,
+      slot: oi,
+      levels: xpRes.levels,
+      rewardCoins: order.rewardCoins,
+      rewardGems: order.rewardGems,
+      rewardXp: order.rewardXp,
+      tier: order.tier,
+      level: state.level,
+    });
+    emit('hud');
+    if (xpRes.levels > 0) emit('level', { level: state.level, levels: xpRes.levels });
+    return {
+      ok: true,
+      rewardCoins: order.rewardCoins,
+      rewardGems: order.rewardGems,
+      rewardXp: order.rewardXp,
+      levels: xpRes.levels,
+      level: state.level,
+    };
+  }
+
+  function attemptAutoMerge() {
+    /* Auto-merge (boost): merge the lowest-tier matching pair on the board. */
+    for (let t = 1; t < CFG.MAX_TIER; t++) {
+      const tiles = findTiles(t, 2);
+      if (tiles.length === 2) return merge(tiles[0], tiles[1], { auto: true });
+    }
+    return { ok: false };
+  }
+
+  function grantTiles(tiers) {
+    /* Place granted items into empty cells; return leftover tiers that didn't fit. */
+    const placed = [];
+    const left = [];
+    tiers.forEach(function (t) {
+      let idx = -1;
+      for (let i = 0; i < state.board.length; i++) {
+        if (!state.board[i]) {
+          idx = i;
+          break;
+        }
+      }
+      if (idx >= 0) {
+        state.board[idx] = t;
+        placed.push({ idx: idx, tier: t });
+      } else left.push(t);
+    });
+    return { placed: placed, left: left };
+  }
+
+  const PURCHASES = {
+    energy60: { title: '+60 Energy Pack', stars: 15 },
+    boost1h: { title: '2x Income & Auto-Merge 1h', stars: 35 },
+    starter: { title: 'Starter Chest', stars: 50 },
+  };
+
+  function applyPurchase(itemId) {
+    if (!PURCHASES[itemId]) return { ok: false, reason: 'unknown_item' };
+    const now = Date.now();
+    let msg = '';
+    let boardChanged = false;
+    if (itemId === 'energy60') {
+      const gained = addEnergy(CFG.ENERGY_PACK, CFG.ENERGY_BONUS_CAP);
+      msg = '+' + gained + ' Energy';
+    } else if (itemId === 'boost1h') {
+      state.boostUntil = Math.max(now, state.boostUntil) + CFG.BOOST_MS;
+      msg = '2x Income & Auto-Merge active for 1h';
+    } else if (itemId === 'starter') {
+      const g = grantTiles([3, 3, 4]);
+      boardChanged = g.placed.length > 0;
+      let bonus = 0;
+      g.left.forEach((t) => (bonus += itemValue(t)));
+      state.coins += 300 + bonus;
+      state.weeklyScore += 300 + bonus;
+      state.stats.coinsEarned += 300 + bonus;
+      state.gems += 5;
+      msg = 'Starter Chest opened!';
+    }
+    state.stats.purchases++;
+    save();
+    emit('hud');
+    if (boardChanged) emit('board', { kind: 'grant' });
+    return { ok: true, itemId: itemId, msg: msg };
+  }
+
+  function gemsRefillEnergy() {
+    if (state.gems < CFG.GEM_REFILL_COST) return { ok: false, reason: 'gems' };
+    state.gems -= CFG.GEM_REFILL_COST;
+    const gained = addEnergy(CFG.GEM_REFILL_AMOUNT, CFG.ENERGY_BONUS_CAP);
+    return { ok: true, gained: gained };
+  }
+
+  /* ---------- identity & referrals ---------- */
+  function setPlayer(p) {
+    player = Object.assign({ id: null, name: 'Guest', photo: '', isTg: false }, p || {});
+  }
+
+  function getPlayer() {
+    return player;
+  }
+
+  function getRefUid() {
+    return player.id ? String(player.id) : state.uid;
+  }
+
+  function inviteUrl() {
+    const base = String(CFG.SHARE_URL || location.origin + location.pathname).replace(/\/?$/, '/');
+    return base + '?startapp=ref_' + encodeURIComponent(getRefUid());
+  }
+
+  function claimReferral(rawRef) {
+    if (!rawRef) return { ok: false, reason: 'none' };
+    const refUid = String(rawRef).replace(/^ref_/, '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+    if (!refUid) return { ok: false, reason: 'invalid' };
+    if (refUid === getRefUid()) return { ok: false, reason: 'self' };
+    if (state.refClaimed.indexOf(refUid) !== -1) return { ok: false, reason: 'already' };
+    state.refClaimed.push(refUid);
+    const gained = addEnergy(CFG.REFERRAL_REWARD, CFG.ENERGY_BONUS_CAP);
+    state.stats.referrals++;
+    save();
+    emit('hud');
+    return { ok: true, gained: gained, refUid: refUid, reward: CFG.REFERRAL_REWARD };
+  }
+
+  function leaderboardEntry() {
+    let maxBoard = 0;
+    state.board.forEach((t) => {
+      if (t > maxBoard) maxBoard = t;
+    });
+    return {
+      uid: getRefUid(),
+      name: player.name || 'Guest',
+      photo: player.photo || '',
+      score: Math.floor(state.weeklyScore),
+      tier: Math.max(1, maxBoard, state.stats.maxTier || 1),
+      me: true,
+    };
+  }
+
+  /* ---------- tick ---------- */
+  function tick(now) {
+    now = now || Date.now();
+    const dt = clamp(now - lastTickAt, 0, 3600 * 1000);
+    lastTickAt = now;
+    regenEnergy(now);
+    const w = ensureWeek(now);
+    if (w) emit('hud');
+    const rate = boardIncome();
+    if (rate > 0 && dt > 0) {
+      coinFrac += (rate * dt) / 1000;
+      if (coinFrac >= 1) {
+        const whole = Math.floor(coinFrac);
+        coinFrac -= whole;
+        state.coins += whole;
+        state.weeklyScore += whole;
+        state.stats.coinsEarned += whole;
+        emit('coins', { amount: whole });
+      }
+    }
+    if (isBoostActive(now) && now - lastAutoMergeAt >= 1600) {
+      lastAutoMergeAt = now;
+      attemptAutoMerge();
+    }
+    const active = isBoostActive(now);
+    if (active !== boostWasActive) {
+      boostWasActive = active;
+      emit('boost', { active: active });
+    }
+    if (now - lastSaveAt > 5000) save();
+  }
+
+  function ensureWeek(now) {
+    const key = isoWeekKey(new Date(now));
+    if (state.weekKey !== key) {
+      state.weekKey = key;
+      state.weeklyScore = 0;
+      return true;
+    }
+    return false;
+  }
+
+  /* ---------- init / offline ---------- */
+  function init() {
+    const loaded = load();
+    if (!state) state = defaultState();
+    orderSeq = Math.max(orderSeq, state.orders.length + 1);
+    const now = Date.now();
+    const prev = state.updatedAt || now;
+    const away = Math.max(0, now - prev);
+    const beforeEnergy = state.energy;
+    regenEnergy(now);
+    const energyGained = state.energy - beforeEnergy;
+    ensureWeek(now);
+    let offlineCoins = 0;
+    if (loaded && away > 60000) {
+      const capped = Math.min(away, CFG.OFFLINE_CAP_HOURS * 3600 * 1000);
+      const rate = rawBoardIncome();
+      offlineCoins = Math.floor((rate * capped) / 1000);
+      if (offlineCoins > 0) {
+        state.coins += offlineCoins;
+        state.weeklyScore += offlineCoins;
+        state.stats.coinsEarned += offlineCoins;
+      }
+    }
+    lastTickAt = now;
+    boostWasActive = isBoostActive(now);
+    save();
+    return { loaded: loaded, awayMs: away, energyGained: energyGained, offlineCoins: offlineCoins };
+  }
+
+  function resetProgress() {
+    state = defaultState();
+    save();
+    emit('reset', {});
+    emit('board', { kind: 'reset' });
+    emit('hud');
+  }
+
+  /* debug / test helpers (not referenced by gameplay) */
+  function debugSetBoard(tiers) {
+    const b = new Array(N).fill(0);
+    (tiers || []).slice(0, N).forEach((t, i) => {
+      if (Number.isInteger(t) && t >= 0 && t <= Items.count) b[i] = t;
+    });
+    state.board = b;
+    save();
+    emit('board', { kind: 'debug' });
+  }
+
+  function debugSet(patch) {
+    if (!patch || typeof patch !== 'object') return;
+    Object.keys(patch).forEach((k) => {
+      if (k in state) state[k] = patch[k];
+    });
+    save();
+    emit('hud');
+    emit('orders', {});
+    emit('board', { kind: 'debug' });
+  }
+
+  SM.Game = {
+    init: init,
+    save: save,
+    on: on,
+    get state() {
+      return state;
+    },
+    xpNeeded: xpNeeded,
+    itemValue: itemValue,
+    isoWeekKey: isoWeekKey,
+    regenEnergy: regenEnergy,
+    timeToNextEnergy: timeToNextEnergy,
+    addEnergy: addEnergy,
+    isBoostActive: isBoostActive,
+    boostRemaining: boostRemaining,
+    rawBoardIncome: rawBoardIncome,
+    boardIncome: boardIncome,
+    countTier: countTier,
+    spawn: spawn,
+    merge: merge,
+    moveOrSwap: moveOrSwap,
+    orderStatus: orderStatus,
+    deliver: deliver,
+    addXp: addXp,
+    attemptAutoMerge: attemptAutoMerge,
+    grantTiles: grantTiles,
+    applyPurchase: applyPurchase,
+    gemsRefillEnergy: gemsRefillEnergy,
+    setPlayer: setPlayer,
+    getPlayer: getPlayer,
+    getRefUid: getRefUid,
+    inviteUrl: inviteUrl,
+    claimReferral: claimReferral,
+    leaderboardEntry: leaderboardEntry,
+    tick: tick,
+    resetProgress: resetProgress,
+    debugSetBoard: debugSetBoard,
+    debugSet: debugSet,
+    PURCHASES: PURCHASES,
+    CUSTOMERS: CUSTOMERS,
+    listeners: listeners,
+  };
+})();
+
+/* ===== telegram.js ===== */
+/* =====================================================================
+   Starlight Merge — Telegram WebApp adapter, Monetag rewarded ads,
+   Telegram Stars checkout client, weekly leaderboard client.
+   Every external integration degrades gracefully in a normal browser.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const SM = (window.SM = window.SM || {});
+  const CFG = window.GAME_CONFIG;
+
+  /* ------------------------------------------------------------------
+     Telegram WebApp adapter (safe fallback when opened in a browser)
+     ------------------------------------------------------------------ */
+  SM.TG = (function () {
+    let t = null;
+    let inTg = false;
+
+    function webApp() {
+      return (window.Telegram && window.Telegram.WebApp) || null;
+    }
+
+    function hashParams() {
+      try {
+        return new URLSearchParams(String(window.location.hash || '').replace(/^#/, ''));
+      } catch (e) {
+        return new URLSearchParams('');
+      }
+    }
+
+    function urlParam(name) {
+      try {
+        return new URLSearchParams(window.location.search || '').get(name) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function detect(tg) {
+      if (!tg) return false;
+      try {
+        if (typeof tg.initData === 'string' && tg.initData.length > 0) return true;
+        if (/tgWebAppData=/.test(window.location.hash || '')) return true;
+        if (hashParams().get('tgWebAppStartParam')) return true;
+      } catch (e) {}
+      return false;
+    }
+
+    function init() {
+      t = webApp();
+      inTg = detect(t);
+      if (t && inTg) {
+        try { t.ready && t.ready(); } catch (e) {}
+        try { t.expand && t.expand(); } catch (e) {}
+        try { t.setHeaderColor && t.setHeaderColor('#0b1026'); } catch (e) {}
+        try { t.setBackgroundColor && t.setBackgroundColor('#0b1026'); } catch (e) {}
+        try { t.disableVerticalSwipes && t.disableVerticalSwipes(); } catch (e) {}
+      }
+      let user = null;
+      if (t && inTg) {
+        const u = (t.initDataUnsafe && t.initDataUnsafe.user) || null;
+        if (u && u.id) {
+          const full = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
+          user = {
+            id: u.id,
+            name: full || (u.username ? '@' + u.username : 'Player'),
+            username: u.username || '',
+            photo: u.photo_url || '',
+          };
+        }
+      }
+      let startParam = '';
+      if (t) {
+        try {
+          startParam =
+            (t.initDataUnsafe && t.initDataUnsafe.start_param) ||
+            (typeof t.startParam === 'string' ? t.startParam : '') ||
+            hashParams().get('tgWebAppStartParam') ||
+            '';
+        } catch (e) {}
+      }
+      if (!startParam) startParam = urlParam('startapp') || urlParam('ref') || '';
+      return { available: !!t, inTg: inTg, user: user, startParam: startParam || '' };
+    }
+
+    function initData() {
+      try {
+        return t && inTg && typeof t.initData === 'string' ? t.initData : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function openTelegramLink(url) {
+      if (t && inTg && typeof t.openTelegramLink === 'function') {
+        try {
+          t.openTelegramLink(url);
+          return 'telegram';
+        } catch (e) {}
+      }
+      try {
+        const w = window.open(url, '_blank', 'noopener,noreferrer');
+        return w ? 'window' : 'blocked';
+      } catch (e) {
+        return 'blocked';
+      }
+    }
+
+    function share(url, text) {
+      const shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
+      return { link: shareUrl, via: openTelegramLink(shareUrl) };
+    }
+
+    function openInvoice(invoiceUrl, cb) {
+      if (t && typeof t.openInvoice === 'function') {
+        try {
+          t.openInvoice(invoiceUrl, cb);
+          return true;
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    function haptic(kind) {
+      if (!t || !inTg || !t.HapticFeedback) return;
+      try {
+        if (kind === 'select' || kind === 'light' || kind === 'medium' || kind === 'heavy' || kind === 'rigid' || kind === 'soft') {
+          t.HapticFeedback.impactOccurred(kind === 'select' ? 'light' : kind);
+        } else if (kind === 'success' || kind === 'error' || kind === 'warning') {
+          t.HapticFeedback.notificationOccurred(kind);
+        }
+      } catch (e) {}
+    }
+
+    function setBackButton(visible, cb) {
+      if (!t || !inTg || !t.BackButton) return;
+      try {
+        if (visible) {
+          t.BackButton.show();
+          t.BackButton.onClick(cb);
+        } else {
+          t.BackButton.hide();
+          t.BackButton.offClick(cb);
+        }
+      } catch (e) {}
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(
+          () => true,
+          () => legacyCopy(text)
+        );
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+
+    function legacyCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    return {
+      init: init,
+      webApp: webApp,
+      isInTelegram: () => inTg,
+      initData: initData,
+      user: () => {
+        try {
+          return (inTg && t.initDataUnsafe && t.initDataUnsafe.user) || null;
+        } catch (e) {
+          return null;
+        }
+      },
+      openTelegramLink: openTelegramLink,
+      share: share,
+      openInvoice: openInvoice,
+      haptic: haptic,
+      setBackButton: setBackButton,
+      copyText: copyText,
+    };
+  })();
+
+  /* ------------------------------------------------------------------
+     MonetagRewarded adapter
+     ------------------------------------------------------------------
+     Configure `GAME_CONFIG.MONETAG_ZONE_ID` with a Monetag Rewarded
+     (Interstitial / Popup) zone id. The adapter loads Monetag's tag
+     script with `data-zone="<zone>"` and calls `window.show_<zone>()`,
+     which returns a Promise that resolves once the reward is earned.
+
+     If the zone id is not configured (or the SDK fails to load), the UI
+     runs an honest, clearly labelled simulated preview instead.
+     ------------------------------------------------------------------ */
+  SM.MonetagRewarded = (function () {
+    let loading = null;
+
+    function zone() {
+      return String(CFG.MONETAG_ZONE_ID || '').trim();
+    }
+
+    function isConfigured() {
+      return /^[A-Za-z0-9_-]{3,40}$/.test(zone());
+    }
+
+    function showFn() {
+      return typeof window['show_' + zone()] === 'function' ? window['show_' + zone()] : null;
+    }
+
+    function loadSdk() {
+      if (!isConfigured()) return Promise.resolve(false);
+      if (showFn()) return Promise.resolve(true);
+      if (loading) return loading;
+      loading = new Promise(function (resolve) {
+        let settled = false;
+        const finish = (ok) => {
+          if (settled) return;
+          settled = true;
+          resolve(ok);
+        };
+        try {
+          const s = document.createElement('script');
+          s.src = CFG.MONETAG_SDK_URL || 'https://al5sm.com/tag.min.js';
+          s.dataset.zone = zone();
+          s.async = true;
+          s.onload = () => finish(!!showFn());
+          s.onerror = () => finish(false);
+          (document.head || document.documentElement).appendChild(s);
+          setTimeout(() => finish(!!showFn()), 8000);
+        } catch (e) {
+          finish(false);
+        }
+      });
+      return loading;
+    }
+
+    /* Resolves { ok:true, mode:'monetag' } when the user finished the ad,
+       or { ok:false, reason } when no real ad could be shown. */
+    async function showRewarded() {
+      if (!isConfigured()) return { ok: false, reason: 'not_configured' };
+      const loaded = await loadSdk();
+      const fn = showFn();
+      if (!loaded || !fn) return { ok: false, reason: 'sdk_unavailable' };
+      try {
+        await Promise.resolve(fn());
+        return { ok: true, mode: 'monetag' };
+      } catch (e) {
+        return { ok: false, reason: 'ad_error' };
+      }
+    }
+
+    return { isConfigured: isConfigured, loadSdk: loadSdk, showRewarded: showRewarded, zone: zone };
+  })();
+
+  /* ------------------------------------------------------------------
+     Telegram Stars shop client (XTR invoices)
+     ------------------------------------------------------------------ */
+  SM.Stars = (function () {
+    const CATALOG = [
+      {
+        id: 'energy60',
+        title: '+60 Energy Pack',
+        desc: 'Instant top-up. Bonus energy can overfill past 30, up to 60.',
+        stars: 15,
+        icon: 'energy',
+        tag: 'Most popular',
+      },
+      {
+        id: 'boost1h',
+        title: '2× Income & Auto-Merge · 1h',
+        desc: 'Double all coin income and auto-merge matching tiles for 60 minutes.',
+        stars: 35,
+        icon: 'boost',
+        tag: '',
+      },
+      {
+        id: 'starter',
+        title: 'Starter Chest',
+        desc: '2× Dew Crystal, 1× Star Lantern, 300 coins + 5 gems.',
+        stars: 50,
+        icon: 'gift',
+        tag: 'Best value',
+      },
+    ];
+
+    function apiBase() {
+      return String(CFG.API_BASE || '').replace(/\/+$/, '');
+    }
+
+    function isLive() {
+      return !!apiBase();
+    }
+
+    async function buy(itemId) {
+      const item = CATALOG.find((i) => i.id === itemId);
+      if (!item) return { ok: false, reason: 'unknown' };
+      const base = apiBase();
+      if (!base) return { ok: false, reason: 'no_backend', item: item };
+      if (!SM.TG.webApp() || typeof SM.TG.webApp().openInvoice !== 'function') {
+        return { ok: false, reason: 'no_telegram', item: item };
+      }
+      let res, data;
+      try {
+        res = await fetch(base + '/api/invoice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ itemId: itemId, initData: SM.TG.initData() }),
+        });
+        data = await res.json().catch(() => ({}));
+      } catch (e) {
+        return { ok: false, reason: 'network', item: item };
+      }
+      if (!res.ok || !data || !data.invoiceLink) {
+        return { ok: false, reason: 'invoice_failed', item: item, detail: (data && data.error) || res.status };
+      }
+      return new Promise(function (resolve) {
+        let settled = false;
+        const done = (status) => {
+          if (settled) return;
+          settled = true;
+          resolve({ ok: status === 'paid', reason: status, item: item, invoiceLink: data.invoiceLink });
+        };
+        const opened = SM.TG.openInvoice(data.invoiceLink, done);
+        if (!opened) done('failed');
+      });
+    }
+
+    return { CATALOG: CATALOG, buy: buy, isLive: isLive, apiBase: apiBase };
+  })();
+
+  /* ------------------------------------------------------------------
+     Weekly leaderboard: seeded weekly rivals + optional API_BASE sync
+     ------------------------------------------------------------------ */
+  SM.Leaderboard = (function () {
+    const RIVAL_NAMES = [
+      'NovaLin', 'Mika', 'Sora', 'Orbital', 'Lena', 'Ayu', 'Kenji', 'Tomo', 'Yuki',
+      'Ivan', 'Nadia', 'Leo', 'Juno', 'Aria', 'Kofi', 'Mei', 'Dario', 'Rin', 'Zara', 'Pip',
+    ];
+
+    function hashStr(s) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(a) {
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function seededRivals(weekKey) {
+      const rnd = mulberry32(hashStr(weekKey + '::starlight-merge'));
+      const pool = RIVAL_NAMES.slice();
+      const out = [];
+      const n = 14;
+      for (let i = 0; i < n; i++) {
+        const ni = Math.floor(rnd() * pool.length);
+        const name = pool.splice(ni, 1)[0] || 'Star' + (i + 1);
+        const base = 420 * Math.pow(1.42, n - i) * (0.72 + rnd() * 0.55);
+        const score = Math.max(60, Math.round(base));
+        const tier = Math.max(2, Math.min(12, Math.round(Math.log2(score / 9))));
+        out.push({
+          uid: 'rival_' + i,
+          name: name,
+          score: score,
+          tier: tier,
+          photo: '',
+          me: false,
+          hue: Math.floor(rnd() * 360),
+        });
+      }
+      return out;
+    }
+
+    function clampTier(t) {
+      const n = Math.round(Number(t) || 1);
+      return Math.max(1, Math.min(12, n));
+    }
+
+    function build(weekKey, playerEntry, serverEntries) {
+      const list = seededRivals(weekKey);
+      if (Array.isArray(serverEntries)) {
+        serverEntries.forEach((e, i) => {
+          if (!e || typeof e.score !== 'number' || typeof e.name !== 'string') return;
+          if (String(e.uid) === String(playerEntry.uid)) return;
+          if (list.some((x) => x.uid === 'api_' + String(e.uid))) return;
+          list.push({
+            uid: 'api_' + String(e.uid || i),
+            name: e.name.slice(0, 24),
+            score: Math.max(0, Math.floor(e.score)),
+            tier: clampTier(e.tier),
+            photo: typeof e.photo === 'string' ? e.photo : '',
+            me: false,
+            hue: hashStr(String(e.name)) % 360,
+            api: true,
+          });
+        });
+      }
+      list.push({
+        uid: String(playerEntry.uid),
+        name: playerEntry.name || 'Guest',
+        score: Math.max(0, Math.floor(playerEntry.score || 0)),
+        tier: clampTier(playerEntry.tier),
+        photo: playerEntry.photo || '',
+        me: true,
+        hue: 46,
+      });
+      list.sort((a, b) => b.score - a.score || (a.me ? -1 : b.me ? 1 : a.name.localeCompare(b.name)));
+      return list.map((e, i) => Object.assign({}, e, { rank: i + 1 }));
+    }
+
+    function weekResetMs(now) {
+      /* Next Monday 00:00 UTC (matches the UTC ISO week used by the Worker). */
+      const d = new Date(now || Date.now());
+      const day = (d.getUTCDay() + 6) % 7; // Monday = 0
+      const next = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + (7 - day), 0, 0, 0, 0));
+      return Math.max(0, next - d);
+    }
+
+    function formatCountdown(ms) {
+      const totalMin = Math.floor(ms / 60000);
+      const days = Math.floor(totalMin / 1440);
+      const hours = Math.floor((totalMin % 1440) / 60);
+      const mins = totalMin % 60;
+      if (days > 0) return days + 'd ' + hours + 'h';
+      if (hours > 0) return hours + 'h ' + String(mins).padStart(2, '0') + 'm';
+      return mins + 'm';
+    }
+
+    function apiBase() {
+      return String(CFG.API_BASE || '').replace(/\/+$/, '');
+    }
+
+    async function fetchServer(weekKey) {
+      const base = apiBase();
+      if (!base) return { ok: false, reason: 'no_backend', entries: [] };
+      try {
+        const r = await fetch(base + '/api/leaderboard?week=' + encodeURIComponent(weekKey));
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok || !data || !Array.isArray(data.entries)) return { ok: false, reason: 'bad_response', entries: [] };
+        return { ok: true, entries: data.entries };
+      } catch (e) {
+        return { ok: false, reason: 'network', entries: [] };
+      }
+    }
+
+    async function postScore(entry, weekKey) {
+      const base = apiBase();
+      if (!base) return { ok: false, reason: 'no_backend' };
+      const initData = SM.TG.initData();
+      if (!initData) return { ok: false, reason: 'no_telegram' };
+      try {
+        const r = await fetch(base + '/api/score', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ initData: initData, score: entry.score, tier: entry.tier, week: weekKey }),
+        });
+        return { ok: r.ok };
+      } catch (e) {
+        return { ok: false, reason: 'network' };
+      }
+    }
+
+    return {
+      seededRivals: seededRivals,
+      build: build,
+      weekResetMs: weekResetMs,
+      formatCountdown: formatCountdown,
+      fetchServer: fetchServer,
+      postScore: postScore,
+      isLive: () => !!apiBase(),
+    };
+  })();
+})();
+
+/* ===== ui.js ===== */
+/* =====================================================================
+   Starlight Merge — DOM rendering, pointer/touch merge interaction,
+   particles, modals (Shop / Ranks / Invite / Settings / Help / Ads)
+   ===================================================================== */
+(function () {
+  'use strict';
+  const SM = (window.SM = window.SM || {});
+  const CFG = window.GAME_CONFIG;
+  const G = SM.Game;
+  const I = SM.Items;
+  const Icons = SM.Icons;
+  const MAX_TIER = CFG.MAX_TIER;
+
+  let els = {};
+  let selectedIdx = null;
+  let activeModal = null; // { name, opts }
+  let dragState = null;
+  let adTimer = null;
+  let adReturnModal = null;
+  let lastHintKey = '';
+  let lastScoreSynced = -1;
+  let lastSyncAt = 0;
+  let leaderboardState = { built: null, serverEntries: [], status: 'preview', loading: false };
+  let loopTimer = null;
+
+  const $id = (id) => document.getElementById(id);
+
+  /* ---------------- small helpers ---------------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+  function mmss(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    return Math.floor(total / 60) + ':' + pad2(total % 60);
+  }
+  function hashHue(str) {
+    let h = 0;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h % 360;
+  }
+  function initials(name) {
+    const parts = String(name || 'Guest').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'G';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  function gradientFor(name) {
+    const h = hashHue(name);
+    return 'linear-gradient(135deg, hsl(' + h + ' 72% 58%), hsl(' + ((h + 55) % 360) + ' 72% 44%))';
+  }
+
+  /* ---------------- init ---------------- */
+  function init(initResult) {
+    els = {
+      app: $id('app'),
+      hudAvatar: $id('hudAvatar'),
+      hudName: $id('hudName'),
+      hudLevel: $id('hudLevel'),
+      xpFill: $id('xpFill'),
+      btnSound: $id('btnSound'),
+      btnSettings: $id('btnSettings'),
+      pillCoins: $id('pillCoins'),
+      pillGems: $id('pillGems'),
+      pillEnergy: $id('pillEnergy'),
+      icCoin: $id('icCoin'),
+      icGem: $id('icGem'),
+      icEnergy: $id('icEnergy'),
+      hudCoins: $id('hudCoins'),
+      hudGems: $id('hudGems'),
+      hudEnergy: $id('hudEnergy'),
+      hudEnergyTimer: $id('hudEnergyTimer'),
+      boostChip: $id('boostChip'),
+      ordersRow: $id('ordersRow'),
+      hintBar: $id('hintBar'),
+      boardWrap: $id('boardWrap'),
+      board: $id('board'),
+      fxLayer: $id('fxLayer'),
+      btnSpawn: $id('btnSpawn'),
+      icSpawn: $id('icSpawn'),
+      spawnCost: $id('spawnCost'),
+      btnShop: $id('btnShop'),
+      icShop: $id('icShop'),
+      btnRanks: $id('btnRanks'),
+      icTrophy: $id('icTrophy'),
+      btnInvite: $id('btnInvite'),
+      icInvite: $id('icInvite'),
+      toasts: $id('toasts'),
+      modalRoot: $id('modalRoot'),
+    };
+    els.icCoin.innerHTML = Icons.coin;
+    els.icGem.innerHTML = Icons.gem;
+    els.icEnergy.innerHTML = Icons.energy;
+    els.icSpawn.innerHTML = Icons.sparkle;
+    els.icShop.innerHTML = Icons.shop;
+    els.icTrophy.innerHTML = Icons.trophy;
+    els.icInvite.innerHTML = Icons.invite;
+    els.btnSound.innerHTML = Icons.soundOn;
+    els.btnSettings.innerHTML = Icons.settings;
+
+    bindEvents();
+    G.on(onGameEvent);
+    renderProfile();
+    refreshAll();
+
+    if (initResult && initResult.awayMs > 60000 && (initResult.energyGained > 0 || initResult.offlineCoins > 0)) {
+      setTimeout(function () {
+        if (!activeModal) openModal('offline', initResult);
+      }, 400);
+    }
+    if (!loopTimer) loopTimer = setInterval(loop, 250);
+  }
+
+  function bindEvents() {
+    els.btnSpawn.addEventListener('click', onSpawn);
+    els.btnShop.addEventListener('click', function () {
+      SM.Audio.unlock();
+      SM.Audio.play('click');
+      openModal('shop');
+    });
+    els.btnRanks.addEventListener('click', function () {
+      SM.Audio.unlock();
+      SM.Audio.play('click');
+      openModal('ranks');
+    });
+    els.btnInvite.addEventListener('click', function () {
+      SM.Audio.unlock();
+      SM.Audio.play('click');
+      openModal('invite');
+    });
+    els.btnSettings.addEventListener('click', function () {
+      SM.Audio.play('click');
+      openModal('settings');
+    });
+    els.btnSound.addEventListener('click', toggleSound);
+    els.pillEnergy.addEventListener('click', function () {
+      SM.Audio.play('click');
+      openModal('shop');
+    });
+    els.ordersRow.addEventListener('click', onOrderClick);
+    els.board.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+    els.board.addEventListener('click', function (e) {
+      if (e.detail === 0) {
+        const t = e.target.closest('.tile');
+        if (t) handleTap(Number(t.dataset.idx));
+      }
+    });
+    els.board.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const t = e.target.closest('.tile');
+        if (t) {
+          e.preventDefault();
+          handleTap(Number(t.dataset.idx));
+        }
+      }
+    });
+    els.modalRoot.addEventListener('click', onModalClick);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && activeModal) handleBackdropClose();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) G.save();
+      else {
+        G.tick(Date.now());
+        refreshAll();
+      }
+    });
+    window.addEventListener('pagehide', function () { G.save(); });
+    window.addEventListener('beforeunload', function () { G.save(); });
+    window.addEventListener('pointerdown', function () { SM.Audio.unlock(); }, { once: true, passive: true });
+  }
+
+  function loop() {
+    const now = Date.now();
+    G.tick(now);
+    renderHud(now);
+    maybeSyncScore(now);
+  }
+
+  function refreshAll() {
+    renderProfile();
+    renderHud();
+    renderOrders();
+    renderBoard();
+  }
+
+  /* ---------------- profile & HUD ---------------- */
+  function renderProfile() {
+    const p = G.getPlayer();
+    const name = p.name || 'Guest';
+    els.hudName.textContent = name;
+    const av = els.hudAvatar;
+    av.textContent = initials(name);
+    av.style.background = gradientFor(name);
+    const old = av.querySelector('img');
+    if (old) old.remove();
+    if (p.photo) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      img.src = p.photo;
+      img.addEventListener('error', function () { img.remove(); });
+      av.appendChild(img);
+    }
+  }
+
+  function renderHud(now) {
+    now = now || Date.now();
+    const s = G.state;
+    if (!els.hudCoins) return;
+    els.hudCoins.textContent = I.fmt(s.coins);
+    els.hudGems.textContent = I.fmt(s.gems);
+    els.hudEnergy.textContent = s.energy + '/' + CFG.ENERGY_MAX;
+    els.hudEnergyTimer.textContent = s.energy >= CFG.ENERGY_MAX ? 'Full' : '+1 ' + mmss(G.timeToNextEnergy(now));
+    els.pillEnergy.classList.toggle('low', s.energy < 3);
+    els.pillEnergy.classList.toggle('bonus', s.energy > CFG.ENERGY_MAX);
+    els.hudLevel.textContent = 'Lv ' + s.level;
+    const need = G.xpNeeded(s.level);
+    els.xpFill.style.width = Math.max(0, Math.min(100, (s.xp / need) * 100)).toFixed(1) + '%';
+    els.btnSound.innerHTML = s.settings.sound ? Icons.soundOn : Icons.soundOff;
+    els.btnSound.setAttribute('aria-pressed', s.settings.sound ? 'true' : 'false');
+    els.btnSound.setAttribute('aria-label', s.settings.sound ? 'Mute sound' : 'Unmute sound');
+
+    const boost = G.isBoostActive(now);
+    els.boardWrap.classList.toggle('boosted', boost);
+    if (boost) {
+      els.boostChip.hidden = false;
+      els.boostChip.innerHTML = Icons.boost + '<span>2× ' + mmss(G.boostRemaining(now)) + '</span>';
+    } else if (!els.boostChip.hidden) {
+      els.boostChip.hidden = true;
+      els.boostChip.innerHTML = '';
+    }
+
+    els.btnSpawn.classList.toggle('low', s.energy < 1);
+    els.spawnCost.textContent = s.energy < 1 ? 'Need energy' : '−1 Energy';
+    updateHint();
+  }
+
+  function updateHint() {
+    const s = G.state;
+    let key, html, cls = '';
+    if (selectedIdx != null && s.board[selectedIdx]) {
+      const it = I.byTier(s.board[selectedIdx]);
+      key = 'sel:' + selectedIdx + ':' + s.board[selectedIdx];
+      cls = 'active';
+      html =
+        '<span class="hint-ic">' + it.svg + '</span><b>' + esc(it.name) + '</b>' +
+        '<span class="hint-txt">T' + it.tier + (it.income ? ' · +' + I.fmtRate(it.income) + ' coins/s' : ' · needs a twin') + ' · tap a match</span>';
+    } else if (s.energy < 1) {
+      key = 'energy';
+      cls = 'warn';
+      html = '<span class="hint-txt">Out of Energy — watch an ad or open the Shop</span>';
+    } else if (!s.board.some(function (t) { return t > 0; })) {
+      key = 'empty';
+      html = '<span class="hint-txt">Tap “Spawn Seed” to place your first Starlight Seed (−1 Energy)</span>';
+    } else {
+      key = 'default';
+      html = '<span class="hint-txt">Tap or drag two matching items to merge</span>';
+    }
+    if (key === lastHintKey) return;
+    lastHintKey = key;
+    els.hintBar.className = 'hint-bar' + (cls ? ' ' + cls : '');
+    els.hintBar.innerHTML = html;
+  }
+
+  /* ---------------- orders ---------------- */
+  function customerAvatar(c, key) {
+    return (
+      '<svg viewBox="0 0 40 40" aria-hidden="true">' +
+      '<defs><linearGradient id="cg' + key + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c.bg1 + '"/><stop offset="1" stop-color="' + c.bg2 + '"/></linearGradient></defs>' +
+      '<circle cx="20" cy="20" r="20" fill="url(#cg' + key + ')"/>' +
+      '<circle cx="20" cy="21.5" r="11" fill="#ffe6cc"/>' +
+      '<path d="M9 20c0-7 4.8-11.5 11-11.5S31 13 31 20c-2.8-3.6-6.2-5.2-11-5.2S11.8 16.4 9 20z" fill="' + c.hair + '"/>' +
+      '<circle cx="16" cy="21.5" r="1.6" fill="#2a2144"/><circle cx="24" cy="21.5" r="1.6" fill="#2a2144"/>' +
+      '<path d="M16.5 25.6q3.5 2.8 7 0" fill="none" stroke="#9a4a4a" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<circle cx="12.6" cy="24.4" r="1.5" fill="#ff9fb5" opacity=".55"/><circle cx="27.4" cy="24.4" r="1.5" fill="#ff9fb5" opacity=".55"/>' +
+      '</svg>'
+    );
+  }
+
+  function orderCardHtml(o, i) {
+    const st = G.orderStatus(o);
+    const item = I.byTier(o.tier);
+    return (
+      '<button class="order-card' + (st.ready ? ' ready' : '') + '" type="button" data-order="' + esc(o.id) + '" data-testid="order-card" aria-label="' +
+      esc((st.ready ? 'Deliver order from ' : 'Order from ') + o.customer.name + ': ' + o.count + ' ' + item.name + ', reward ' + o.rewardCoins + ' coins') + '">' +
+      '<div class="order-top">' +
+      '<span class="order-avatar">' + customerAvatar(o.customer, i) + '</span>' +
+      '<span class="order-name">' + esc(o.customer.name) + '</span>' +
+      '<span class="order-count' + (st.ready ? ' ok' : '') + '">' + (st.ready ? 'Ready' : st.have + '/' + o.count) + '</span>' +
+      '</div>' +
+      '<div class="order-want">' +
+      '<span class="order-item" style="--c:' + item.glow + '">' + item.svg + '</span>' +
+      '<span class="order-qty">×' + o.count + '</span>' +
+      '<span class="order-tiername">T' + o.tier + ' ' + esc(item.short || item.name) + '</span>' +
+      '</div>' +
+      '<div class="order-rewards">' +
+      '<span class="rw">' + Icons.coin + '<span>' + I.fmt(o.rewardCoins) + '</span></span>' +
+      '<span class="rw rw-gem">' + Icons.gem + '<span>' + o.rewardGems + '</span></span>' +
+      '<span class="rw rw-xp">+' + o.rewardXp + ' XP</span>' +
+      '</div>' +
+      '</button>'
+    );
+  }
+
+  function renderOrders() {
+    const s = G.state;
+    let html = '';
+    s.orders.forEach(function (o, i) { html += orderCardHtml(o, i); });
+    els.ordersRow.innerHTML = html;
+  }
+
+  function onOrderClick(e) {
+    const card = e.target.closest('.order-card');
+    if (!card) return;
+    const orderId = card.dataset.order;
+    const o = G.state.orders.find(function (x) { return x.id === orderId; });
+    if (!o) return;
+    const st = G.orderStatus(o);
+    if (!st.ready) {
+      SM.Audio.play('fail');
+      SM.TG.haptic('warning');
+      const item = I.byTier(o.tier);
+      toast('Need ' + (o.count - st.have) + ' more ' + item.name + ' (Tier ' + o.tier + ')', 'warn');
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+      return;
+    }
+    selectedIdx = null;
+    SM.Audio.unlock();
+    G.deliver(orderId);
+  }
+
+  /* ---------------- board rendering ---------------- */
+  function tileHtml(idx, tier) {
+    if (!tier) {
+      return '<div class="tile empty" data-idx="' + idx + '" role="gridcell" aria-label="Empty tile"></div>';
+    }
+    const it = I.byTier(tier);
+    const rate = it.income ? '<span class="tile-rate">+' + I.fmtRate(it.income) + '/s</span>' : '';
+    const sel = selectedIdx === idx ? ' selected' : '';
+    return (
+      '<div class="tile' + sel + '" data-idx="' + idx + '" data-tier="' + tier + '" role="gridcell" tabindex="0" style="--c:' + it.glow + '" ' +
+      'aria-label="Tier ' + tier + ' ' + esc(it.name) + (it.income ? ', plus ' + it.income + ' coins per second' : '') + '">' +
+      '<span class="tier-badge">' + tier + '</span>' +
+      it.svg +
+      rate +
+      '</div>'
+    );
+  }
+
+  function tileEl(idx) {
+    return els.board.querySelector('.tile[data-idx="' + idx + '"]');
+  }
+
+  function renderBoard(fx) {
+    fx = fx || {};
+    const b = G.state.board;
+    let html = '';
+    for (let i = 0; i < b.length; i++) html += tileHtml(i, b[i]);
+    els.board.innerHTML = html;
+    if (fx.popIdx != null) {
+      const t = tileEl(fx.popIdx);
+      if (t) t.classList.add('pop');
+    }
+    if (fx.spawnIdx != null) {
+      const t = tileEl(fx.spawnIdx);
+      if (t) t.classList.add('spawn');
+    }
+    if (fx.shakeIdx != null) {
+      const t = tileEl(fx.shakeIdx);
+      if (t) t.classList.add('shake');
+    }
+    lastHintKey = '';
+    updateHint();
+  }
+
+  /* ---------------- particles & floating text ---------------- */
+  function tileCenter(idx) {
+    const tile = tileEl(idx);
+    if (!tile) return null;
+    const lr = els.fxLayer.getBoundingClientRect();
+    const r = tile.getBoundingClientRect();
+    return { x: r.left - lr.left + r.width / 2, y: r.top - lr.top + r.height / 2 };
+  }
+
+  function fxBurst(idx, color, count) {
+    const c = tileCenter(idx);
+    if (!c) return;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('span');
+      p.className = 'particle';
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 16 + Math.random() * 44;
+      const size = 4 + Math.random() * 5;
+      p.style.left = c.x + 'px';
+      p.style.top = c.y + 'px';
+      p.style.width = size.toFixed(1) + 'px';
+      p.style.height = size.toFixed(1) + 'px';
+      p.style.background = color;
+      p.style.boxShadow = '0 0 8px ' + color;
+      p.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      p.style.setProperty('--dy', (Math.sin(ang) * dist - 10).toFixed(1) + 'px');
+      p.style.animationDelay = (Math.random() * 0.06).toFixed(2) + 's';
+      els.fxLayer.appendChild(p);
+      setTimeout(function () { p.remove(); }, 800);
+    }
+  }
+
+  function fxRing(idx, color) {
+    const c = tileCenter(idx);
+    if (!c) return;
+    const ring = document.createElement('span');
+    ring.className = 'fx-ring';
+    ring.style.left = c.x + 'px';
+    ring.style.top = c.y + 'px';
+    ring.style.setProperty('--c', color);
+    els.fxLayer.appendChild(ring);
+    setTimeout(function () { ring.remove(); }, 580);
+  }
+
+  function fxFloat(idx, text, color) {
+    const c = tileCenter(idx);
+    if (!c) return;
+    const el = document.createElement('span');
+    el.className = 'float-text';
+    el.style.left = c.x + 'px';
+    el.style.top = c.y + 'px';
+    el.style.setProperty('--c', color || '#fff');
+    el.textContent = text;
+    els.fxLayer.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1080);
+  }
+
+  function fxConfetti() {
+    const lr = els.fxLayer.getBoundingClientRect();
+    const colors = ['#ffd166', '#5eead4', '#ff8fc7', '#8ab4ff', '#b28dff', '#7ce38b'];
+    for (let i = 0; i < 26; i++) {
+      const p = document.createElement('span');
+      p.className = 'particle';
+      const x = lr.width * (0.18 + Math.random() * 0.64);
+      const y = lr.height * (0.32 + Math.random() * 0.22);
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+      const dist = 55 + Math.random() * 85;
+      const size = 5 + Math.random() * 6;
+      const col = colors[i % colors.length];
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';
+      p.style.width = size.toFixed(1) + 'px';
+      p.style.height = size.toFixed(1) + 'px';
+      p.style.background = col;
+      p.style.boxShadow = '0 0 8px ' + col;
+      p.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      p.style.setProperty('--dy', (Math.sin(ang) * dist + 95).toFixed(1) + 'px');
+      p.style.animationDuration = (0.7 + Math.random() * 0.4).toFixed(2) + 's';
+      els.fxLayer.appendChild(p);
+      setTimeout(function () { p.remove(); }, 1300);
+    }
+  }
+
+  /* ---------------- toasts ---------------- */
+  function toast(text, kind) {
+    const t = document.createElement('div');
+    t.className = 'toast' + (kind ? ' ' + kind : '');
+    t.textContent = text;
+    els.toasts.appendChild(t);
+    while (els.toasts.children.length > 3) els.toasts.firstChild.remove();
+    setTimeout(function () { t.remove(); }, 3100);
+  }
+
+  /* ---------------- game events ---------------- */
+  function onGameEvent(type, d) {
+    if (type === 'board') {
+      if (d.kind === 'merge') {
+        const it = I.byTier(d.newTier);
+        const prevIt = I.byTier(d.newTier - 1);
+        fxBurst(d.from, prevIt ? prevIt.glow : it.glow, 10);
+        fxBurst(d.to, it.glow, 16);
+        selectedIdx = null;
+        renderBoard({ popIdx: d.to });
+        fxRing(d.to, it.glow);
+        fxFloat(d.to, 'T' + d.newTier + ' ' + it.name, it.glow);
+        SM.Audio.play('merge', d.newTier);
+        SM.TG.haptic(d.auto ? 'soft' : 'light');
+        if (d.isNew) toast('New discovery: ' + it.name + ' (Tier ' + d.newTier + ')!', 'good');
+        renderOrders();
+      } else if (d.kind === 'spawn') {
+        selectedIdx = null;
+        renderBoard({ spawnIdx: d.idx });
+        SM.Audio.play('spawn');
+        SM.TG.haptic('select');
+        renderOrders();
+      } else if (d.kind === 'move' || d.kind === 'swap') {
+        renderBoard();
+        SM.Audio.play(d.kind === 'swap' ? 'select' : 'click');
+        SM.TG.haptic('select');
+      } else {
+        selectedIdx = null;
+        renderBoard();
+        renderOrders();
+      }
+      renderHud();
+    } else if (type === 'orders') {
+      if (d.removed && d.removed.length && d.tier) {
+        const glow = I.byTier(d.tier).glow;
+        d.removed.forEach(function (i) { fxBurst(i, glow, 8); });
+      }
+      selectedIdx = null;
+      renderBoard();
+      renderOrders();
+      renderHud();
+      if (d.rewardCoins != null) {
+        toast('Order done! +' + I.fmt(d.rewardCoins) + ' coins · +' + d.rewardGems + ' gems · +' + d.rewardXp + ' XP', 'good');
+        SM.Audio.play('order');
+        SM.TG.haptic('success');
+        fxFloat(14, '+' + I.fmt(d.rewardCoins) + ' coins', '#ffd166');
+      }
+    } else if (type === 'level') {
+      toast('Level up! Lv ' + d.level + ' · +2 gems', 'good');
+      SM.Audio.play('levelup');
+      SM.TG.haptic('success');
+      fxConfetti();
+    } else if (type === 'hud') {
+      renderHud();
+    } else if (type === 'boost') {
+      if (d.active) {
+        toast('2× Income & Auto-Merge active for 1 hour!', 'good');
+        SM.Audio.play('reward');
+      } else {
+        toast('Boost ended — hope you enjoyed the rush!');
+      }
+      renderHud();
+    } else if (type === 'reset') {
+      selectedIdx = null;
+      leaderboardState.built = null;
+      lastScoreSynced = -1;
+      refreshAll();
+    }
+  }
+
+  /* ---------------- spawn ---------------- */
+  function onSpawn() {
+    SM.Audio.unlock();
+    const res = G.spawn();
+    if (res.ok) return; // board event renders
+    if (res.reason === 'energy') {
+      SM.Audio.play('fail');
+      SM.TG.haptic('warning');
+      toast('Out of Energy — grab more in the Shop', 'warn');
+      openModal('shop');
+    } else if (res.reason === 'full') {
+      SM.Audio.play('fail');
+      SM.TG.haptic('warning');
+      toast('Board is full! Merge matching items first.', 'warn');
+    }
+  }
+
+  /* ---------------- tap & drag merge ---------------- */
+  function selectTile(idx) {
+    selectedIdx = idx;
+    SM.Audio.play('select');
+    SM.TG.haptic('select');
+    renderBoard();
+  }
+
+  function handleTap(idx) {
+    const b = G.state.board;
+    const tier = b[idx];
+    if (!tier) {
+      if (selectedIdx != null && b[selectedIdx]) {
+        const from = selectedIdx;
+        selectedIdx = null;
+        G.moveOrSwap(from, idx);
+      }
+      return;
+    }
+    if (selectedIdx == null) {
+      selectTile(idx);
+      return;
+    }
+    if (selectedIdx === idx) {
+      selectedIdx = null;
+      SM.Audio.play('click');
+      renderBoard();
+      return;
+    }
+    const sel = b[selectedIdx];
+    if (sel === tier) {
+      if (tier >= MAX_TIER) {
+        SM.Audio.play('fail');
+        toast('Nova Crown is already the top tier!', 'warn');
+        renderBoard({ shakeIdx: idx });
+        return;
+      }
+      const from = selectedIdx;
+      selectedIdx = null;
+      G.merge(from, idx);
+      return;
+    }
+    selectTile(idx);
+  }
+
+  function dropAction(from, to) {
+    const b = G.state.board;
+    const ta = b[from];
+    const tb = b[to];
+    if (!ta || from === to) return;
+    selectedIdx = null;
+    if (tb === 0) {
+      G.moveOrSwap(from, to);
+      return;
+    }
+    if (ta === tb) {
+      if (ta >= MAX_TIER) {
+        SM.Audio.play('fail');
+        toast('Nova Crown is already the top tier!', 'warn');
+        renderBoard({ shakeIdx: to });
+        return;
+      }
+      G.merge(from, to);
+      return;
+    }
+    G.moveOrSwap(from, to);
+  }
+
+  function positionGhost(x, y) {
+    if (dragState && dragState.ghost) {
+      dragState.ghost.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) scale(1.1)';
+    }
+  }
+
+  function cleanupDrag() {
+    if (!dragState) return;
+    if (dragState.ghost) dragState.ghost.remove();
+    if (dragState.hover) dragState.hover.classList.remove('drop-target', 'drop-valid');
+    if (dragState.tile) dragState.tile.classList.remove('dragging');
+    dragState = null;
+  }
+
+  function onPointerDown(e) {
+    if (activeModal) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const tile = e.target.closest ? e.target.closest('.tile') : null;
+    if (!tile || !els.board.contains(tile)) return;
+    const idx = Number(tile.dataset.idx);
+    if (!Number.isInteger(idx)) return;
+    if (dragState) cleanupDrag();
+    dragState = {
+      idx: idx,
+      tier: G.state.board[idx],
+      x: e.clientX,
+      y: e.clientY,
+      moved: false,
+      ghost: null,
+      hover: null,
+      pointerId: e.pointerId,
+      tile: tile,
+    };
+    if (e.cancelable) e.preventDefault();
+  }
+
+  function onPointerMove(e) {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    const dx = e.clientX - dragState.x;
+    const dy = e.clientY - dragState.y;
+    if (!dragState.moved && dragState.tier > 0 && Math.hypot(dx, dy) > 8) {
+      dragState.moved = true;
+      selectedIdx = null;
+      const ghost = document.createElement('div');
+      ghost.className = 'drag-ghost';
+      ghost.innerHTML = dragState.tile.innerHTML;
+      ghost.style.setProperty('--c', dragState.tile.style.getPropertyValue('--c'));
+      ghost.style.width = dragState.tile.offsetWidth + 'px';
+      ghost.style.height = dragState.tile.offsetHeight + 'px';
+      document.body.appendChild(ghost);
+      dragState.ghost = ghost;
+      dragState.tile.classList.add('dragging');
+      SM.TG.haptic('light');
+      lastHintKey = '';
+      updateHint();
+    }
+    if (dragState.moved) {
+      if (e.cancelable) e.preventDefault();
+      positionGhost(e.clientX, e.clientY);
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const target = el && el.closest ? el.closest('.tile') : null;
+      if (dragState.hover !== target) {
+        if (dragState.hover) dragState.hover.classList.remove('drop-target', 'drop-valid');
+        dragState.hover = target;
+        if (target && target !== dragState.tile) {
+          const tt = G.state.board[Number(target.dataset.idx)];
+          target.classList.add('drop-target');
+          if (tt === dragState.tier && tt < MAX_TIER) target.classList.add('drop-valid');
+        }
+      }
+    }
+  }
+
+  function onPointerUp(e) {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    const ds = dragState;
+    dragState = null;
+    if (ds.ghost) ds.ghost.remove();
+    if (ds.hover) ds.hover.classList.remove('drop-target', 'drop-valid');
+    if (ds.tile) ds.tile.classList.remove('dragging');
+    if (!ds.moved) {
+      handleTap(ds.idx);
+      return;
+    }
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const target = el && el.closest ? el.closest('.tile') : null;
+    if (target) {
+      const ti = Number(target.dataset.idx);
+      if (ti !== ds.idx) dropAction(ds.idx, ti);
+      else {
+        lastHintKey = '';
+        renderBoard();
+      }
+    } else {
+      lastHintKey = '';
+      renderBoard();
+    }
+  }
+
+  function onPointerCancel() {
+    cleanupDrag();
+  }
+
+  /* ---------------- sound toggle ---------------- */
+  function toggleSound() {
+    const s = G.state;
+    s.settings.sound = !s.settings.sound;
+    SM.Audio.setEnabled(s.settings.sound);
+    G.save();
+    if (s.settings.sound) SM.Audio.play('click');
+    toast(s.settings.sound ? 'Sound on' : 'Sound muted');
+    renderHud();
+    if (activeModal && activeModal.name === 'settings') openModal('settings');
+  }
+
+  /* ---------------- modals ---------------- */
+  function onBackButton() {
+    if (!activeModal) return;
+    if (activeModal.name === 'checkout') {
+      openModal('shop');
+      return;
+    }
+    if (activeModal.name === 'ad') {
+      cancelAdPreview();
+      return;
+    }
+    closeModal();
+  }
+
+  function openModal(name, opts) {
+    opts = opts || {};
+    if (adTimer) {
+      clearInterval(adTimer);
+      adTimer = null;
+    }
+    activeModal = { name: name, opts: opts };
+    els.modalRoot.innerHTML = modalHtml(name, opts);
+    const focusEl = els.modalRoot.querySelector('.sheet, .ad-card');
+    if (focusEl) {
+      try { focusEl.focus({ preventScroll: true }); } catch (e) {}
+    }
+    SM.TG.setBackButton(true, onBackButton);
+    afterModalOpen(name, opts);
+  }
+
+  function closeModal() {
+    if (adTimer) {
+      clearInterval(adTimer);
+      adTimer = null;
+    }
+    activeModal = null;
+    els.modalRoot.innerHTML = '';
+    SM.TG.setBackButton(false, onBackButton);
+  }
+
+  function sheetWrap(name, label, title, sub, bodyHtml, extraClass) {
+    return (
+      '<div class="modal-backdrop" data-modal="' + name + '">' +
+      '<div class="sheet' + (extraClass ? ' ' + extraClass : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(label) + '" tabindex="-1">' +
+      '<div class="sheet-grip"></div>' +
+      '<div class="sheet-head"><div><h2>' + title + '</h2>' + (sub ? '<p class="sheet-sub">' + sub + '</p>' : '') + '</div>' +
+      '<button class="icon-btn" type="button" data-action="close" aria-label="Close">' + Icons.close + '</button></div>' +
+      '<div class="sheet-body">' + bodyHtml + '</div>' +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  function modalHtml(name, opts) {
+    switch (name) {
+      case 'shop':
+        return sheetWrap('shop', 'Starlight Shop', 'Starlight Shop', 'Energy, boosts &amp; chests', shopBody());
+      case 'ranks':
+        return sheetWrap('ranks', 'Weekly leaderboard', 'Weekly Leaderboard', leaderboardSub(), ranksBody());
+      case 'invite':
+        return sheetWrap('invite', 'Invite friends', 'Invite &amp; Group Challenge', 'Share your score with friends and groups', inviteBody());
+      case 'settings':
+        return sheetWrap('settings', 'Settings', 'Settings', 'Sound, integration status &amp; save', settingsBody());
+      case 'help':
+        return sheetWrap('help', 'How to play', 'How to Play', 'Cozy merge + light idle tycoon', helpBody());
+      case 'checkout':
+        return sheetWrap('checkout', 'Stars checkout', 'Stars Checkout Ready', 'Demo mode · no charge', checkoutBody(opts.itemId), 'sheet-sm');
+      case 'offline':
+        return sheetWrap('offline', 'Welcome back', 'Welcome back!', 'Your workshop kept glowing while you were away', offlineBody(opts), 'sheet-sm');
+      case 'ad':
+        return adPreviewHtml();
+      default:
+        return '';
+    }
+  }
+
+  function afterModalOpen(name, opts) {
+    if (name === 'ranks') {
+      ensureLeaderboard();
+      updateRanksBody();
+      if (SM.Leaderboard.isLive()) refreshLeaderboard(false);
+    }
+    if (name === 'ad') startAdCountdown();
+  }
+
+  function onModalClick(e) {
+    const backdrop = e.target.closest('.modal-backdrop');
+    if (!backdrop) return;
+    if (e.target === backdrop) {
+      handleBackdropClose();
+      return;
+    }
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const act = btn.dataset.action;
+    SM.Audio.unlock();
+    switch (act) {
+      case 'close':
+        closeModal();
+        break;
+      case 'open-shop':
+        SM.Audio.play('click');
+        openModal('shop');
+        break;
+      case 'open-invite':
+        SM.Audio.play('click');
+        openModal('invite');
+        break;
+      case 'open-help':
+        SM.Audio.play('click');
+        openModal('help');
+        break;
+      case 'watch-ad':
+        SM.Audio.play('click');
+        handleWatchAd();
+        break;
+      case 'ad-cancel':
+        cancelAdPreview();
+        break;
+      case 'buy-stars':
+        SM.Audio.play('click');
+        handleBuyStars(btn.dataset.item);
+        break;
+      case 'demo-grant':
+        handleDemoGrant(btn.dataset.item);
+        break;
+      case 'gems-refill':
+        handleGemRefill();
+        break;
+      case 'share-telegram':
+        handleShare();
+        break;
+      case 'copy-link':
+        handleCopyLink();
+        break;
+      case 'toggle-sound':
+        toggleSound();
+        break;
+      case 'ranks-refresh':
+        SM.Audio.play('click');
+        refreshLeaderboard(true);
+        break;
+      case 'reset-save':
+        handleResetClick(btn);
+        break;
+      default:
+        break;
+    }
+  }
+
+  function handleBackdropClose() {
+    if (activeModal && activeModal.name === 'ad') {
+      cancelAdPreview();
+      return;
+    }
+    closeModal();
+  }
+
+  /* ---------------- shop ---------------- */
+  function shopBody() {
+    const s = G.state;
+    const adsLive = SM.MonetagRewarded.isConfigured();
+    const starsLive = SM.Stars.isLive();
+    const canGem = s.gems >= CFG.GEM_REFILL_COST;
+    let html = '';
+    html +=
+      '<div class="shop-balance">' +
+      '<span class="rw">' + Icons.coin + '<span>' + I.fmt(s.coins) + '</span></span>' +
+      '<span class="rw rw-gem">' + Icons.gem + '<span>' + I.fmt(s.gems) + '</span></span>' +
+      '<span class="rw">' + Icons.energy + '<span>' + s.energy + '/' + CFG.ENERGY_MAX + '</span></span>' +
+      '</div>';
+
+    html +=
+      '<section class="shop-section">' +
+      '<div class="shop-sec-head"><h3>Free Energy</h3><span class="mode-chip' + (adsLive ? ' live' : '') + '">' + (adsLive ? 'Monetag Rewarded' : 'Preview · simulated') + '</span></div>' +
+      '<div class="shop-card">' +
+      '<span class="shop-ic ad-ic">' + Icons.play + '</span>' +
+      '<div class="shop-info"><b>Watch Ad</b><small>+' + CFG.ENERGY_AD_REWARD + ' Energy · instantly</small></div>' +
+      '<button class="btn btn-primary btn-sm" type="button" data-action="watch-ad" data-testid="watch-ad">Watch +' + CFG.ENERGY_AD_REWARD + '</button>' +
+      '</div>' +
+      '<p class="shop-note">' +
+      (adsLive
+        ? 'Rewarded ad served through Monetag (zone ' + esc(SM.MonetagRewarded.zone()) + ').'
+        : 'Monetag Zone ID is not configured yet, so Watch Ad opens a clearly labelled 3-second simulated preview. Set <code>GAME_CONFIG.MONETAG_ZONE_ID</code> to go live.') +
+      '</p>' +
+      '</section>';
+
+    html +=
+      '<section class="shop-section">' +
+      '<div class="shop-sec-head"><h3>Telegram Stars</h3><span class="mode-chip' + (starsLive ? ' live' : '') + '">' + (starsLive ? 'XTR · live checkout' : 'Demo · checkout ready') + '</span></div>';
+    SM.Stars.CATALOG.forEach(function (item) {
+      html +=
+        '<div class="shop-card">' +
+        '<span class="shop-ic">' + (Icons[item.icon] || Icons.star) + '</span>' +
+        '<div class="shop-info"><b>' + esc(item.title) + (item.tag ? '<em class="tag">' + esc(item.tag) + '</em>' : '') + '</b><small>' + esc(item.desc) + '</small></div>' +
+        '<button class="btn btn-star btn-sm" type="button" data-action="buy-stars" data-item="' + item.id + '" data-testid="buy-' + item.id + '">' + item.stars +
+        '<span class="star-ic">' + Icons.star + '</span></button>' +
+        '</div>';
+    });
+    if (!starsLive) {
+      html +=
+        '<div class="demo-banner">' + Icons.info +
+        '<span><b>Stars Checkout Ready</b> — connect <code>GAME_CONFIG.API_BASE</code> to the Cloudflare Worker (<code>backend/</code>) to accept real Telegram Stars (XTR) invoices.</span></div>';
+    }
+    html += '</section>';
+
+    html +=
+      '<section class="shop-section">' +
+      '<div class="shop-sec-head"><h3>Gems</h3></div>' +
+      '<div class="shop-card">' +
+      '<span class="shop-ic">' + Icons.gem + '</span>' +
+      '<div class="shop-info"><b>Energy Refill</b><small>+' + CFG.GEM_REFILL_AMOUNT + ' Energy for ' + CFG.GEM_REFILL_COST + ' gems</small></div>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-action="gems-refill" data-testid="gems-refill"' + (canGem ? '' : ' disabled') + '>Use ' + CFG.GEM_REFILL_COST +
+      '<span class="gem-ic">' + Icons.gem + '</span></button>' +
+      '</div>' +
+      '<p class="shop-note">Fulfil customer orders and level up to earn gems.</p>' +
+      '</section>';
+    return html;
+  }
+
+  /* ---------------- simulated ad preview ---------------- */
+  function adPreviewHtml() {
+    return (
+      '<div class="modal-backdrop ad-backdrop" data-modal="ad">' +
+      '<div class="ad-card" role="dialog" aria-modal="true" aria-label="Simulated rewarded ad preview" tabindex="-1">' +
+      '<span class="ad-badge">PREVIEW · SIMULATED AD</span>' +
+      '<div class="ad-visual"><span class="ad-ring"></span>' + Icons.play + '</div>' +
+      '<h3>Rewarded Ad Preview</h3>' +
+      '<p>Monetag Zone ID is not configured, so this is a 3-second simulated preview. Live mode calls <code>window.show_&lt;zone&gt;()</code> through the Monetag SDK.</p>' +
+      '<div class="ad-progress"><span id="adBar"></span></div>' +
+      '<div class="ad-count" id="adCount">Reward in 3s…</div>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-action="ad-cancel" data-testid="ad-cancel">Cancel</button>' +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  function startAdCountdown() {
+    let remaining = 3;
+    const bar = $id('adBar');
+    const cnt = $id('adCount');
+    if (bar) bar.style.width = '33%';
+    adTimer = setInterval(function () {
+      remaining -= 1;
+      if (bar) bar.style.width = (((3 - remaining) / 3) * 100).toFixed(0) + '%';
+      if (remaining > 0) {
+        if (cnt) cnt.textContent = 'Reward in ' + remaining + 's…';
+        return;
+      }
+      clearInterval(adTimer);
+      adTimer = null;
+      finishAdPreview();
+    }, 1000);
+  }
+
+  function finishAdPreview() {
+    const back = adReturnModal;
+    adReturnModal = null;
+    const gained = G.addEnergy(CFG.ENERGY_AD_REWARD, CFG.ENERGY_BONUS_CAP);
+    G.state.stats.adsWatched = (G.state.stats.adsWatched || 0) + 1;
+    G.save();
+    closeModal();
+    if (gained > 0) {
+      toast('+' + gained + ' Energy from ad!', 'good');
+      SM.Audio.play('reward');
+      SM.TG.haptic('success');
+    } else {
+      toast('Energy is already at the bonus cap (' + CFG.ENERGY_BONUS_CAP + ')', 'warn');
+    }
+    renderHud();
+    if (back) openModal(back);
+  }
+
+  function startAdPreview(returnTo) {
+    adReturnModal = returnTo || null;
+    openModal('ad');
+  }
+
+  function cancelAdPreview() {
+    if (adTimer) {
+      clearInterval(adTimer);
+      adTimer = null;
+    }
+    const back = adReturnModal;
+    adReturnModal = null;
+    closeModal();
+    if (back) openModal(back);
+    toast('Ad cancelled — no reward');
+  }
+
+  async function handleWatchAd() {
+    if (!SM.MonetagRewarded.isConfigured()) {
+      startAdPreview('shop');
+      return;
+    }
+    toast('Loading rewarded ad…');
+    const res = await SM.MonetagRewarded.showRewarded();
+    if (res.ok) {
+      const gained = G.addEnergy(CFG.ENERGY_AD_REWARD, CFG.ENERGY_BONUS_CAP);
+      G.state.stats.adsWatched = (G.state.stats.adsWatched || 0) + 1;
+      G.save();
+      toast(gained > 0 ? '+' + gained + ' Energy!' : 'Energy is at the bonus cap (' + CFG.ENERGY_BONUS_CAP + ')', gained > 0 ? 'good' : 'warn');
+      SM.Audio.play('reward');
+      SM.TG.haptic('success');
+      renderHud();
+      if (activeModal && activeModal.name === 'shop') openModal('shop');
+    } else if (res.reason === 'not_configured') {
+      startAdPreview('shop');
+    } else {
+      toast('Ad unavailable right now — try again shortly', 'warn');
+      SM.Audio.play('fail');
+    }
+  }
+
+  /* ---------------- Stars checkout ---------------- */
+  async function handleBuyStars(itemId) {
+    if (!SM.Stars.isLive()) {
+      openModal('checkout', { itemId: itemId });
+      return;
+    }
+    toast('Opening Telegram Stars checkout…');
+    const res = await SM.Stars.buy(itemId);
+    if (res.ok) {
+      const r = G.applyPurchase(itemId);
+      SM.Audio.play('purchase');
+      SM.TG.haptic('success');
+      toast((r.msg || 'Purchase complete') + ' · Paid with Stars', 'good');
+      renderHud();
+      if (activeModal && activeModal.name === 'shop') openModal('shop');
+    } else if (res.reason === 'cancelled') {
+      toast('Checkout cancelled');
+    } else if (res.reason === 'no_telegram') {
+      toast('Open this Mini App in Telegram to pay with Stars', 'warn');
+    } else if (res.reason === 'network') {
+      toast('Network error — Stars checkout unavailable', 'warn');
+    } else {
+      toast('Checkout failed' + (res.detail ? ' (' + res.detail + ')' : ''), 'warn');
+    }
+  }
+
+  function handleDemoGrant(itemId) {
+    const r = G.applyPurchase(itemId);
+    if (!r.ok) return;
+    SM.Audio.play('purchase');
+    SM.TG.haptic('success');
+    toast(r.msg + ' · demo apply (no Stars charged)', 'good');
+    renderHud();
+    if (activeModal && (activeModal.name === 'checkout' || activeModal.name === 'shop')) openModal('shop');
+  }
+
+  function checkoutBody(itemId) {
+    const item = SM.Stars.CATALOG.find(function (i) { return i.id === itemId; }) || SM.Stars.CATALOG[0];
+    return (
+      '<div class="checkout-item">' +
+      '<span class="shop-ic">' + (Icons[item.icon] || Icons.star) + '</span>' +
+      '<div class="shop-info"><b>' + esc(item.title) + '</b><small>' + esc(item.desc) + '</small></div>' +
+      '<span class="checkout-price">' + item.stars + Icons.star + '</span>' +
+      '</div>' +
+      '<div class="checkout-steps">' +
+      '<div class="step done"><span class="n">1</span><span class="step-txt">Game UI + invoice request ready (currency "XTR")</span></div>' +
+      '<div class="step"><span class="n">2</span><span class="step-txt">Deploy the Cloudflare Worker in <code>backend/</code> (wrangler deploy)</span></div>' +
+      '<div class="step"><span class="n">3</span><span class="step-txt">Set <code>GAME_CONFIG.API_BASE</code> and rebuild — <code>Telegram.WebApp.openInvoice()</code> opens live checkout</span></div>' +
+      '</div>' +
+      '<div class="demo-banner">' + Icons.info + '<span><b>Stars Checkout Ready (connect backend)</b> — no real Stars will be charged in this demo state.</span></div>' +
+      '<div class="sheet-actions">' +
+      '<button class="btn btn-ghost" type="button" data-action="open-shop">Back to Shop</button>' +
+      '<button class="btn btn-primary" type="button" data-action="demo-grant" data-item="' + item.id + '" data-testid="demo-grant">Preview Apply (demo)</button>' +
+      '</div>' +
+      '<p class="shop-note">The demo preview button only appears while <code>API_BASE</code> is empty. It grants the item locally and never contacts Telegram.</p>'
+    );
+  }
+
+  function handleGemRefill() {
+    const r = G.gemsRefillEnergy();
+    if (!r.ok) {
+      toast('Not enough gems (need ' + CFG.GEM_REFILL_COST + ')', 'warn');
+      SM.Audio.play('fail');
+      return;
+    }
+    SM.Audio.play('reward');
+    SM.TG.haptic('success');
+    toast('+' + r.gained + ' Energy for ' + CFG.GEM_REFILL_COST + ' gems', 'good');
+    renderHud();
+    if (activeModal && activeModal.name === 'shop') openModal('shop');
+  }
+
+  /* ---------------- leaderboard ---------------- */
+  function leaderboardSub() {
+    return esc(G.state.weekKey) + ' · resets in ' + SM.Leaderboard.formatCountdown(SM.Leaderboard.weekResetMs());
+  }
+
+  function ensureLeaderboard() {
+    const week = G.state.weekKey;
+    leaderboardState.built = SM.Leaderboard.build(week, G.leaderboardEntry(), leaderboardState.serverEntries);
+  }
+
+  function ranksBody() {
+    const s = G.state;
+    const lb = SM.Leaderboard;
+    if (!leaderboardState.built) ensureLeaderboard();
+    const list = leaderboardState.built;
+    const live = lb.isLive();
+    let statusChip;
+    if (!live) statusChip = 'Local preview board';
+    else if (leaderboardState.loading) statusChip = 'Syncing…';
+    else if (leaderboardState.status === 'synced') statusChip = 'Global · synced';
+    else if (leaderboardState.status === 'offline') statusChip = 'Offline · local board';
+    else statusChip = 'Global';
+    let html = '';
+    html +=
+      '<div class="ranks-top"><span class="mode-chip' + (live ? ' live' : '') + '">' + statusChip + '</span>' +
+      (live ? '<button class="btn btn-ghost btn-sm" type="button" data-action="ranks-refresh">' + Icons.refresh + ' Refresh</button>' : '') +
+      '</div>';
+    if (!live) {
+      html +=
+        '<div class="rank-banner">' + Icons.info +
+        '<span>Seeded weekly rivals. Connect <code>GAME_CONFIG.API_BASE</code> to sync real players through Telegram initData.</span></div>';
+    }
+    const me = list.find(function (e) { return e.me; });
+    const top = list.slice(0, 12);
+    html += '<div class="rank-list" data-testid="rank-list">';
+    top.forEach(function (e) { html += rankRowHtml(e); });
+    if (me && me.rank > 12) {
+      html += '<div class="rank-gap">• • •</div>';
+      html += rankRowHtml(me);
+    }
+    html += '</div>';
+    html += '<div class="invite-stats">Your weekly score: <b>' + I.fmt(s.weeklyScore) + '</b> · Best tier: <b>T' + Math.max(1, s.stats.maxTier) + '</b></div>';
+    html += '<button class="btn btn-primary btn-block" type="button" data-action="open-invite">' + Icons.invite + ' Invite friends &amp; challenge your group</button>';
+    html += '<p class="shop-note">Weekly scores reset every Monday 00:00 UTC. Score = coins earned this week.</p>';
+    return html;
+  }
+
+  function rankRowHtml(e) {
+    const hue = e.hue != null ? e.hue : hashHue(e.name);
+    const av = e.photo ? '<img src="' + esc(e.photo) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
+    return (
+      '<div class="rank-row' + (e.me ? ' me' : '') + '" data-testid="rank-row">' +
+      '<span class="rank-num' + (e.rank <= 3 ? ' top top' + e.rank : '') + '">' + e.rank + '</span>' +
+      '<span class="rank-avatar" style="--h:' + hue + '">' + initials(e.name) + av + '</span>' +
+      '<span class="rank-name">' + esc(e.name) + (e.me ? '<em>You</em>' : '') + '</span>' +
+      '<span class="rank-tier">T' + e.tier + '</span>' +
+      '<b class="rank-score">' + I.fmt(e.score) + '</b>' +
+      '</div>'
+    );
+  }
+
+  function updateRanksBody() {
+    if (!activeModal || activeModal.name !== 'ranks') return;
+    const body = els.modalRoot.querySelector('.sheet-body');
+    if (!body) return;
+    body.innerHTML = ranksBody();
+    const sub = els.modalRoot.querySelector('.sheet-sub');
+    if (sub) sub.textContent = G.state.weekKey + ' · resets in ' + SM.Leaderboard.formatCountdown(SM.Leaderboard.weekResetMs());
+  }
+
+  async function refreshLeaderboard(manual) {
+    const week = G.state.weekKey;
+    if (!SM.Leaderboard.isLive()) {
+      leaderboardState.serverEntries = [];
+      leaderboardState.status = 'preview';
+      ensureLeaderboard();
+      updateRanksBody();
+      if (manual) toast('Local preview board — no API_BASE configured');
+      return;
+    }
+    leaderboardState.loading = true;
+    updateRanksBody();
+    const entry = G.leaderboardEntry();
+    await SM.Leaderboard.postScore(entry, week);
+    const res = await SM.Leaderboard.fetchServer(week);
+    leaderboardState.serverEntries = res.ok ? res.entries : [];
+    leaderboardState.status = res.ok ? 'synced' : 'offline';
+    leaderboardState.loading = false;
+    lastScoreSynced = entry.score;
+    lastSyncAt = Date.now();
+    ensureLeaderboard();
+    updateRanksBody();
+    if (manual) toast(res.ok ? 'Leaderboard synced' : 'Leaderboard offline — showing local board', res.ok ? 'good' : 'warn');
+  }
+
+  function maybeSyncScore(now) {
+    if (!SM.Leaderboard.isLive()) return;
+    if (!SM.TG.initData()) return;
+    const s = G.state;
+    if (Math.floor(s.weeklyScore) === lastScoreSynced) return;
+    if (now - lastSyncAt < 30000) return;
+    lastSyncAt = now;
+    const entry = G.leaderboardEntry();
+    lastScoreSynced = Math.floor(entry.score);
+    SM.Leaderboard.postScore(entry, s.weekKey).then(function (res) {
+      if (res.ok && activeModal && activeModal.name === 'ranks') refreshLeaderboard(false);
+    });
+  }
+
+  /* ---------------- invite & share ---------------- */
+  function shareText() {
+    const s = G.state;
+    const tier = Math.max(1, s.stats.maxTier || 1);
+    const item = I.byTier(tier);
+    return (
+      "✨ I'm Level " + s.level + ' in Starlight Merge — my best is ' + item.name + ' (Tier ' + tier + ') with ' +
+      I.fmt(s.weeklyScore) + " Starlight Score! Merge stars with me and climb this week's leaderboard 👉"
+    );
+  }
+
+  function inviteBody() {
+    const url = G.inviteUrl();
+    const text = shareText();
+    const s = G.state;
+    return (
+      '<div class="invite-hero">' + Icons.gift +
+      '<div>+' + CFG.REFERRAL_REWARD + ' Energy<small> — welcome gift for every friend who joins through your link</small></div></div>' +
+      '<div class="share-text-preview" data-testid="share-text">' + esc(text) + '</div>' +
+      '<div class="link-box"><code data-testid="invite-link">' + esc(url) + '</code>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-action="copy-link">' + Icons.copy + ' Copy</button></div>' +
+      '<button class="btn btn-primary btn-block" type="button" data-action="share-telegram" data-testid="share-telegram">' + Icons.share + ' Share to Telegram</button>' +
+      '<p class="shop-note">Calls <code>Telegram.WebApp.openTelegramLink(\'https://t.me/share/url?...\')</code> inside Telegram, and opens the same share link in a new tab in a regular browser. The link carries <code>?startapp=ref_' +
+      esc(G.getRefUid()) + '</code>.</p>' +
+      '<div class="invite-stats">Referrals claimed on this device: <b>' + (s.stats.referrals || 0) + '</b> · Weekly group challenge: beat <b>' + I.fmt(s.weeklyScore) + '</b> points</div>'
+    );
+  }
+
+  function handleShare() {
+    const url = G.inviteUrl();
+    const text = shareText();
+    const res = SM.TG.share(url, text);
+    SM.Audio.play('click');
+    if (res.via === 'blocked') {
+      SM.TG.copyText(url);
+      toast('Share tab blocked — invite link copied instead', 'warn');
+    } else {
+      toast('Opening Telegram share…', 'good');
+    }
+  }
+
+  function handleCopyLink() {
+    SM.Audio.play('click');
+    SM.TG.copyText(G.inviteUrl()).then(function (ok) {
+      toast(ok ? 'Invite link copied!' : 'Copy failed — long-press the link', ok ? 'good' : 'warn');
+    });
+  }
+
+  /* ---------------- settings & help ---------------- */
+  function statusRow(label, value, live) {
+    return '<div class="status-row"><span>' + label + '</span><b><span class="dot' + (live ? ' live' : '') + '"></span>' + value + '</b></div>';
+  }
+
+  function settingsBody() {
+    const s = G.state;
+    const p = G.getPlayer();
+    const tgStatus = SM.TG.isInTelegram() ? 'Connected · ' + esc(p.name) : 'Browser guest mode';
+    const apiStatus = SM.Stars.isLive() ? 'Live · ' + esc(SM.Stars.apiBase()) : 'Demo (API_BASE empty)';
+    const adStatus = SM.MonetagRewarded.isConfigured() ? 'Live · zone ' + esc(SM.MonetagRewarded.zone()) : 'Preview (simulated)';
+    return (
+      '<div class="setting-row"><div>Sound effects<small>Web Audio synthesized SFX</small></div>' +
+      '<button class="switch" type="button" role="switch" aria-checked="' + (s.settings.sound ? 'true' : 'false') + '" aria-label="Sound effects" data-action="toggle-sound"></button></div>' +
+      '<div class="status-grid">' +
+      statusRow('Telegram Mini App', tgStatus, SM.TG.isInTelegram()) +
+      statusRow('Stars backend', apiStatus, SM.Stars.isLive()) +
+      statusRow('Rewarded ads', adStatus, SM.MonetagRewarded.isConfigured()) +
+      statusRow('Leaderboard', SM.Leaderboard.isLive() ? 'Synced weekly' : 'Seeded local preview', SM.Leaderboard.isLive()) +
+      '</div>' +
+      '<button class="btn btn-ghost btn-block" type="button" data-action="open-help">' + Icons.info + ' How to play</button>' +
+      '<button class="btn btn-ghost btn-block" type="button" data-action="reset-save" data-confirm="0" data-testid="reset-save">' + Icons.refresh + ' Reset progress</button>' +
+      '<p class="shop-note">Starlight Merge v' + esc(CFG.VERSION) + ' · Progress is saved locally on this device. Bot tokens never live in the game — only as Cloudflare Worker secrets.</p>'
+    );
+  }
+
+  function handleResetClick(btn) {
+    if (btn.dataset.confirm === '1') {
+      G.resetProgress();
+      closeModal();
+      toast('Progress reset — fresh start!', 'good');
+      return;
+    }
+    btn.dataset.confirm = '1';
+    btn.innerHTML = Icons.refresh + ' Tap again to confirm reset';
+    btn.style.borderColor = 'rgba(255,107,129,.7)';
+    btn.style.color = '#ffc2cb';
+    setTimeout(function () {
+      if (document.body.contains(btn)) {
+        btn.dataset.confirm = '0';
+        btn.innerHTML = Icons.refresh + ' Reset progress';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }
+    }, 3000);
+  }
+
+  function helpBody() {
+    let strip = '';
+    I.LIST.forEach(function (it, i) {
+      strip += '<span class="ts-item" title="T' + it.tier + ' ' + esc(it.name) + '">' + it.svg + '</span>';
+      if (i < I.LIST.length - 1) strip += '<span class="ts-arrow">›</span>';
+    });
+    return (
+      '<ul class="how-list">' +
+      '<li><span class="num">1</span><span><b>Spawn</b> a Starlight Seed for 1 Energy (max ' + CFG.ENERGY_MAX + ', +1 every ' + (CFG.ENERGY_REGEN_SEC / 60) + ' min, even offline).</span></li>' +
+      '<li><span class="num">2</span><span><b>Merge</b> two identical items — tap one then tap its twin, or drag one onto the other. Drag onto an empty tile to move, or onto another item to swap.</span></li>' +
+      '<li><span class="num">3</span><span><b>Earn</b> passive coins from every tier-2+ item on the board. Higher tiers pay far more per second.</span></li>' +
+      '<li><span class="num">4</span><span><b>Deliver</b> the 3 rotating customer orders for coins, gems and XP. Level up for +2 gems.</span></li>' +
+      '<li><span class="num">5</span><span><b>Recharge</b> with Watch Ad (+' + CFG.ENERGY_AD_REWARD + ' Energy), Telegram Stars packs, gems, or invite friends (+' + CFG.REFERRAL_REWARD + ' Energy for them).</span></li>' +
+      '</ul>' +
+      '<div class="tier-strip" aria-label="Merge chain">' + strip + '</div>' +
+      '<p class="shop-note">12 tiers: Starlight Seed → Snow Sprout → Dew Crystal → Star Lantern → Clockwork → Sky Telescope → Observatory → Cloud Mill → Sky Castle → Aurora Spire → Celestial Engine → Nova Crown.</p>'
+    );
+  }
+
+  /* ---------------- offline ---------------- */
+  function offlineBody(o) {
+    const mins = Math.max(1, Math.round((o.awayMs || 0) / 60000));
+    const away = mins >= 60 ? Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : mins + ' min';
+    return (
+      '<p class="shop-note">You were away for <b style="color:var(--text)">' + away + '</b>. Your workshop kept glowing:</p>' +
+      '<div class="gain-grid">' +
+      '<div class="gain">' + Icons.energy + '<b>+' + (o.energyGained || 0) + '</b><small>Energy</small></div>' +
+      '<div class="gain">' + Icons.coin + '<b>+' + I.fmt(o.offlineCoins || 0) + '</b><small>Coins</small></div>' +
+      '</div>' +
+      '<button class="btn btn-primary btn-block" type="button" data-action="close">Collect</button>'
+    );
+  }
+
+  SM.UI = {
+    init: init,
+    refreshAll: refreshAll,
+    renderBoard: renderBoard,
+    renderOrders: renderOrders,
+    renderHud: renderHud,
+    renderProfile: renderProfile,
+    openModal: openModal,
+    closeModal: closeModal,
+    toast: toast,
+    get activeModal() {
+      return activeModal;
+    },
+  };
+})();
+
+/* ===== main.js ===== */
+/* =====================================================================
+   Starlight Merge — bootstrap
+   ===================================================================== */
+(function () {
+  'use strict';
+  const SM = window.SM;
+
+  function boot() {
+    /* 1. Telegram WebApp adapter (safe in regular browsers) */
+    const tgInfo = SM.TG.init();
+
+    /* 2. Load save + offline energy / coins */
+    const initRes = SM.Game.init();
+    SM.Audio.setEnabled(SM.Game.state.settings.sound !== false);
+
+    /* 3. Player identity: Telegram user, or Guest in a normal browser */
+    let player;
+    if (tgInfo.inTg && tgInfo.user) {
+      player = {
+        id: tgInfo.user.id,
+        name: tgInfo.user.name,
+        photo: tgInfo.user.photo || '',
+        isTg: true,
+      };
+    } else {
+      player = { id: null, name: 'Guest', photo: '', isTg: false };
+    }
+    SM.Game.setPlayer(player);
+
+    /* 4. Referral hook: ?startapp=ref_<uid> grants the newcomer +25 Energy */
+    let refReward = null;
+    if (tgInfo.startParam && /^ref_/i.test(String(tgInfo.startParam))) {
+      refReward = SM.Game.claimReferral(tgInfo.startParam);
+    }
+
+    /* 5. Boot UI */
+    SM.UI.init(initRes);
+
+    if (refReward && refReward.ok) {
+      setTimeout(function () {
+        SM.UI.toast("Welcome gift: +" + refReward.gained + ' Energy from a friend\u2019s invite!', 'good');
+      }, 700);
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  /* Handy debug handle (used by automated verification) */
+  window.__starlight = {
+    G: SM.Game,
+    UI: SM.UI,
+    TG: SM.TG,
+    Ads: SM.MonetagRewarded,
+    Stars: SM.Stars,
+    Leaderboard: SM.Leaderboard,
+    Items: SM.Items,
+    Audio: SM.Audio,
+    CFG: window.GAME_CONFIG,
+  };
+})();
+
+</script>
+</body>
+</html>
