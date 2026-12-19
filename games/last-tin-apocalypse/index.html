@@ -798,7 +798,7 @@ body::after{
   window.LTM_CONFIG = {
     MONETAG_ZONE_ID: "",   /* Monetag rewarded ad zone id */
     API_BASE: "",          /* backend for Telegram Stars invoice links, e.g. https://api.example.com */
-    BOT_USERNAME: "elonneo_bot"
+    BOT_USERNAME: "lasttin_game_bot"
   };
 
   /* Telegram Mini App SDK is the only optional remote script.
@@ -820,7 +820,7 @@ body::after{
 (function () {
   'use strict';
 
-  var CONFIG = window.LTM_CONFIG || { MONETAG_ZONE_ID: '', API_BASE: '', BOT_USERNAME: 'elonneo_bot' };
+  var CONFIG = window.LTM_CONFIG || { MONETAG_ZONE_ID: '', API_BASE: '', BOT_USERNAME: 'lasttin_game_bot' };
   var N = 7;
   var GAP = 5;
   var SAVE_KEY = 'lastTinSave_v1';
@@ -2219,7 +2219,7 @@ body::after{
     return 'https://andystark752.github.io/games/last-tin-apocalypse/';
   }
   function shareLink() { return baseShareURL() + '?startapp=ref_' + state.refCode; }
-  function tgBotLink() { return 'https://t.me/' + (CONFIG.BOT_USERNAME || 'elonneo_bot') + '?startapp=ref_' + state.refCode; }
+  function tgBotLink() { return 'https://t.me/' + (CONFIG.BOT_USERNAME || 'lasttin_game_bot') + '?startapp=ref_' + state.refCode; }
   function inviteText() { return 'The last tin of formula is all that stands between this family and the horde 🧟 Can you survive all 5 chapters of The Last Tin: Apocalypse Match-3? Play free:'; }
   function cliffText(ch) {
     var lines = {
@@ -2259,7 +2259,7 @@ body::after{
       '<div class="share-actions">' +
       '<button id="btnCopyLink" class="btn btn-primary btn-block">🔗 Copy Invite Link</button>' +
       (tg ? '<button id="btnTgShare" class="btn btn-ghost btn-block">✈️ Send on Telegram</button>' : '') +
-      '<button id="btnTgBot" class="btn btn-ghost btn-block">🤖 Open in Telegram bot (@' + escapeHtml(CONFIG.BOT_USERNAME || 'elonneo_bot') + ')</button>' +
+      '<button id="btnTgBot" class="btn btn-ghost btn-block">🤖 Open in Telegram bot (@' + escapeHtml(CONFIG.BOT_USERNAME || 'lasttin_game_bot') + ')</button>' +
       '<button id="btnCloseShare" class="btn btn-ghost btn-block">Close</button>' +
       '</div>';
     openModal(html, 'share');
