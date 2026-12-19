@@ -1,0 +1,3125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NOËL À PARIS — 3D Mechanical Christmas Music Box & Waltz</title>
+  <meta name="description" content="A Paris Christmas night as a mechanical music box: turn the dial from 0° to 360° and watch a golden Eiffel Tower, twinkling trees and a ballroom unfold, with a dancing couple and a synthesized waltz. Free 3D show — send it as a Christmas card." />
+  <link rel="canonical" href="https://andystark752.github.io/christmas/noel-paris/" />
+  <meta name="theme-color" content="#050814" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="NOËL À PARIS — a 3D mechanical Christmas music box" />
+  <meta property="og:description" content="Drag the dial to unfold a Paris Christmas night: Eiffel Tower, street lamps, snow, a ballroom and a dancing couple. Add ?to=Name&msg=... to send it as a gift card." />
+  <meta property="og:url" content="https://andystark752.github.io/christmas/noel-paris/" />
+  <meta property="og:image" content="https://andystark752.github.io/christmas/noel-paris/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NOËL À PARIS — a 3D mechanical Christmas music box" />
+  <meta name="twitter:description" content="Turn the dial from 0° to 360° and watch Paris at Christmas unfold — then send it as a gift card." />
+  <meta name="twitter:image" content="https://andystark752.github.io/christmas/noel-paris/og.jpg" />
+  <meta name="twitter:site" content="@Harbormark7" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #050814;
+      --panel: rgba(11, 16, 30, 0.74);
+      --border: rgba(232, 206, 158, 0.24);
+      --text: #f5efe4;
+      --muted: rgba(245, 239, 228, 0.68);
+      --champagne: #e6c382;
+      --champagne-soft: rgba(230, 195, 130, 0.20);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #canvas-wrap:active {
+      cursor: grabbing;
+    }
+
+    /* Luxury Boutique Top-Left Title Badge */
+    .top-badge {
+      position: fixed;
+      top: 16px;
+      left: 18px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      pointer-events: none;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--champagne);
+      box-shadow: 0 0 12px var(--champagne);
+    }
+
+    .badge-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text);
+    }
+
+    .badge-sub {
+      font-size: 11px;
+      color: var(--muted);
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    /* Top-Right Act Indicator Pill */
+    .act-badge {
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 11.5px;
+      color: #f6e2b7;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+
+    .act-deg {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(230, 195, 130, 0.18);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .top-tools {
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .snow-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .snow-ctrl input[type="range"] {
+      width: 68px;
+    }
+
+    .snow-ctrl strong {
+      color: #fae4b8;
+      font-variant-numeric: tabular-nums;
+      min-width: 30px;
+      text-align: right;
+    }
+
+    .glb-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(230, 195, 130, 0.12);
+      color: #fae4b8;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .glb-btn:hover {
+      border-color: var(--champagne);
+      background: rgba(230, 195, 130, 0.26);
+    }
+
+    .toast-tip {
+      position: fixed;
+      top: 64px;
+      right: 18px;
+      z-index: 20;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(14, 20, 38, 0.9);
+      border: 1px solid var(--champagne);
+      color: #fae4b8;
+      font-size: 11.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast-tip.show {
+      opacity: 1;
+    }
+
+    /* Bottom Floating Glass Control Bar */
+    .hud-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: min(95vw, 760px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.58);
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--champagne);
+      background: var(--champagne-soft);
+      color: #fff2d4;
+    }
+
+    .icon-btn.active {
+      border-color: var(--champagne);
+      background: var(--champagne);
+      color: #0e1220;
+    }
+
+    .scrubber-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 130px;
+    }
+
+    .scrubber-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .scrubber-meta strong {
+      color: #f8e4bc;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f4d292;
+      border: 2px solid #13192b;
+      box-shadow: 0 0 10px rgba(244, 210, 146, 0.75);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    .divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .toggle-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-pill:hover {
+      color: var(--text);
+      border-color: rgba(232, 206, 158, 0.45);
+    }
+
+    .toggle-pill.active {
+      border-color: var(--champagne);
+      background: var(--champagne-soft);
+      color: #fae4b8;
+    }
+
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+
+    .music-bars span {
+      width: 2px;
+      height: 3px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+
+    .toggle-pill.active .music-bars span:nth-child(1) { animation: eq 0.9s ease-in-out infinite; }
+    .toggle-pill.active .music-bars span:nth-child(2) { animation: eq 0.65s ease-in-out infinite 0.18s; }
+    .toggle-pill.active .music-bars span:nth-child(3) { animation: eq 1.05s ease-in-out infinite 0.32s; }
+
+    @keyframes eq {
+      0%, 100% { height: 3px; }
+      50% { height: 11px; }
+    }
+
+    .vol-wrap {
+      display: flex;
+      align-items: center;
+      width: 60px;
+      flex-shrink: 0;
+    }
+
+    /* Greeting banner (?to=&msg=) + Send as Gift */
+    .greet-bar {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: min(46vw, 460px);
+      padding: 7px 8px 7px 16px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+      font-size: 12px;
+      color: #f6e2b7;
+      letter-spacing: 0.03em;
+    }
+    .greet-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .greet-text b { color: #fff3d6; font-weight: 600; }
+    .greet-btn {
+      appearance: none;
+      flex-shrink: 0;
+      border: 1px solid var(--champagne);
+      background: rgba(230, 195, 130, 0.16);
+      color: #fae4b8;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease;
+    }
+    .greet-btn:hover { background: rgba(230, 195, 130, 0.32); }
+
+    #gift-panel {
+      position: fixed;
+      top: 112px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      z-index: 30;
+      width: min(340px, calc(100vw - 28px));
+      padding: 16px 16px 14px;
+      border-radius: 16px;
+      background: rgba(11, 16, 30, 0.94);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+    }
+    #gift-panel.open { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+    .gift-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .gift-title { font-size: 13px; font-weight: 600; color: #fae4b8; letter-spacing: 0.05em; }
+    .gift-close { background: none; border: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 6px; }
+    .gift-field { margin-bottom: 9px; }
+    .gift-field label { display: block; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .gift-field input {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(232, 206, 158, 0.26);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+    }
+    .gift-field input:focus { border-color: var(--champagne); background: rgba(255, 255, 255, 0.1); }
+    .gift-actions { display: flex; gap: 8px; margin-top: 11px; }
+    .gift-actions button {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--champagne);
+      background: rgba(230, 195, 130, 0.18);
+      color: #fae4b8;
+    }
+    .gift-actions button.secondary { border-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: var(--text); }
+    .gift-note { margin-top: 8px; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+
+    /* Subtle bottom CTA (below the HUD on desktop, tucked above the HUD on phones) */
+    .cta-strip {
+      position: fixed;
+      right: 18px;
+      bottom: 108px;
+      z-index: 9;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(11, 16, 30, 0.5);
+      border: 1px solid rgba(232, 206, 158, 0.16);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: rgba(245, 239, 228, 0.55);
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .cta-strip a { color: rgba(250, 228, 184, 0.82); text-decoration: none; border-bottom: 1px solid rgba(232, 206, 158, 0.28); }
+    .cta-strip a:hover { color: #fff3d6; }
+
+    @media (max-width: 720px) {
+      .top-badge { top: max(12px, env(safe-area-inset-top)); left: 12px; padding: 6px 12px; }
+      .greet-bar {
+        top: calc(max(12px, env(safe-area-inset-top)) + 104px);
+        max-width: calc(100vw - 24px);
+        padding: 5px 6px 5px 12px;
+        font-size: 11px;
+      }
+      .greet-btn { padding: 4px 9px; font-size: 10px; }
+      #gift-panel { top: calc(max(12px, env(safe-area-inset-top)) + 146px); }
+      .cta-strip { right: 10px; bottom: auto; top: calc(max(12px, env(safe-area-inset-top)) + 142px); font-size: 9px; padding: 3px 8px; }
+      .badge-sub { display: none; }
+      .vol-wrap { display: none; }
+      .top-tools {
+        top: calc(max(12px, env(safe-area-inset-top)) + 42px);
+        left: 12px; right: 12px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        padding: 6px 10px; gap: 6px;
+        border-radius: 16px;
+      }
+      .snow-ctrl input[type="range"] { width: 48px; }
+      .hud-bar {
+        bottom: max(12px, env(safe-area-inset-bottom));
+        width: calc(100vw - 20px);
+        padding: 8px 10px; gap: 7px;
+        border-radius: 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .scrubber-wrap { min-width: 140px; flex: 1 1 160px; }
+      .divider { display: none; }
+      .toggle-pill { padding: 5px 9px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div class="greet-bar" id="greet-bar">
+    <span class="greet-text" id="greet-text">To someone special · <b>Merry Christmas</b></span>
+    <button class="greet-btn" id="btn-gift" type="button">Send as Gift ✎</button>
+  </div>
+
+  <div id="gift-panel" role="dialog" aria-label="Send as a gift card">
+    <div class="gift-head">
+      <span class="gift-title">Send as a Gift</span>
+      <button class="gift-close" id="gift-close" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="gift-field">
+      <label for="gift-to">To</label>
+      <input id="gift-to" type="text" maxlength="24" placeholder="e.g. Emma" />
+    </div>
+    <div class="gift-field">
+      <label for="gift-msg">Message</label>
+      <input id="gift-msg" type="text" maxlength="60" placeholder="Merry Christmas" />
+    </div>
+    <div class="gift-actions">
+      <button id="gift-copy" type="button">Copy Link</button>
+      <button id="gift-reset" class="secondary" type="button">Reset</button>
+    </div>
+    <div class="gift-note">Copy the link and send it — whoever opens it sees your greeting at the top of the music box.</div>
+  </div>
+
+  <div class="top-badge">
+    <span class="badge-dot"></span>
+    <span class="badge-title">NOËL À PARIS</span>
+    <span class="badge-sub">A Paris Christmas Night · Mechanical Waltz</span>
+  </div>
+
+  <div class="top-tools">
+    <span id="act-title" style="color:#f6e2b7">Act I</span>
+    <span class="act-deg" id="act-deg">0°</span>
+    <div class="divider" style="height:16px"></div>
+    <label class="snow-ctrl">
+      <span>Snow</span>
+      <input type="range" id="snow-slider" min="0" max="2400" step="50" value="1100" aria-label="Snow density" />
+      <strong id="snow-count">1100</strong>
+    </label>
+    <div class="divider" style="height:16px"></div>
+    <button class="glb-btn" id="btn-cam-view" title="Switch between overview and dance-floor close-up">Dance Floor</button>
+    <button class="glb-btn" id="btn-import-glb" title="Import an external animated GLB/GLTF dancer model">Import GLB</button>
+    <input type="file" id="glb-file-input" accept=".glb,.gltf" style="display:none" />
+  </div>
+  <div class="toast-tip" id="toast-tip"></div>
+
+  <div class="hud-bar">
+    <button class="icon-btn active" id="btn-play" title="Play / Pause" aria-label="Play or pause">
+      <svg id="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-replay" title="Replay the three-act reveal from the stylus drop" aria-label="Replay the three-act reveal">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+    </button>
+
+    <div class="scrubber-wrap">
+      <div class="scrubber-meta">
+        <span id="stage-label">0°–120° · Stylus drops, the Eiffel Tower rises</span>
+        <strong id="reveal-pct">0°</strong>
+      </div>
+      <input type="range" id="reveal-slider" min="0" max="1000" value="0" aria-label="Mechanical reveal progress" />
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="toggle-pill active" id="btn-spin">Turntable Spin</button>
+
+    <button class="toggle-pill" id="btn-audio" title="Play the Paris Christmas mechanical waltz">
+      <span class="music-bars"><span></span><span></span><span></span></span>
+      <span id="audio-label">Christmas Waltz</span>
+    </button>
+
+    <div class="vol-wrap" title="Music volume">
+      <input type="range" id="vol-slider" min="0" max="100" value="72" aria-label="Music volume" />
+    </div>
+  </div>
+
+  <div class="cta-strip">
+    <a href="https://andystark752.github.io/games/" target="_blank" rel="noopener">Free Games →</a>
+    <span>·</span>
+    <a href="https://www.fiverr.com/andystrat" target="_blank" rel="noopener">3D Assets &amp; Commissions</a>
+    <span>by</span>
+    <a href="https://x.com/Harbormark7" target="_blank" rel="noopener">@Harbormark7</a>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from './vendor/GLTFLoader.js';
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. RENDERER, MIDNIGHT PARISIAN SCENE, DAMPED ORBIT CAMERA & LIGHTING
+      // =========================================================================
+      const container = document.getElementById('canvas-wrap');
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
+      container.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x010205);
+      scene.fog = new THREE.FogExp2(0x010205, 0.030);
+
+      const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+
+      const camState = {
+        theta: 0.64,
+        phi: 1.00,
+        radius: 14.2,
+        targetY: 1.05,
+        goalTheta: 0.64,
+        goalPhi: 1.00,
+        goalRadius: 14.2,
+        goalTargetY: 1.05,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0
+      };
+
+      let updateCamera = function(dt) {
+        const k = 1 - Math.exp(-dt * 6.5);
+        camState.theta += (camState.goalTheta - camState.theta) * k;
+        camState.phi += (camState.goalPhi - camState.phi) * k;
+        camState.radius += (camState.goalRadius - camState.radius) * k;
+        camState.targetY += (camState.goalTargetY - camState.targetY) * k;
+
+        const sinPhi = Math.sin(camState.phi);
+        camera.position.set(
+          camState.radius * sinPhi * Math.sin(camState.theta),
+          camState.targetY + camState.radius * Math.cos(camState.phi),
+          camState.radius * sinPhi * Math.cos(camState.theta)
+        );
+        camera.lookAt(0, camState.targetY, 0);
+      }
+
+      const domEl = renderer.domElement;
+      const activePointers = new Map();
+
+      domEl.addEventListener('pointerdown', (e) => {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 1) {
+          camState.dragging = true;
+          camState.lastX = e.clientX;
+          camState.lastY = e.clientY;
+        } else if (activePointers.size === 2) {
+          camState.dragging = false;
+          const pts = Array.from(activePointers.values());
+          camState.pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+        domEl.setPointerCapture(e.pointerId);
+      });
+
+      domEl.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (camState.pinchDist > 0) {
+            const delta = camState.pinchDist - dist;
+            camState.goalRadius = Math.max(5.2, Math.min(21.5, camState.goalRadius + delta * 0.025));
+          }
+          camState.pinchDist = dist;
+          return;
+        }
+        if (!camState.dragging) return;
+        const dx = e.clientX - camState.lastX;
+        const dy = e.clientY - camState.lastY;
+        camState.lastX = e.clientX;
+        camState.lastY = e.clientY;
+        camState.goalTheta -= dx * 0.0062;
+        camState.goalPhi = Math.max(0.20, Math.min(1.42, camState.goalPhi - dy * 0.0052));
+      });
+
+      function releasePointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) camState.pinchDist = 0;
+        if (activePointers.size === 0) camState.dragging = false;
+        try { domEl.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      domEl.addEventListener('pointerup', releasePointer);
+      domEl.addEventListener('pointercancel', releasePointer);
+
+      domEl.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camState.goalRadius = Math.max(5.2, Math.min(21.5, camState.goalRadius + e.deltaY * 0.0085));
+      }, { passive: false });
+
+      // Luxury Boutique Midnight Studio PMREM Environment Map (Midnight Blue + Champagne Gold)
+      function createBoutiqueNightEnvMap() {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x0b1224);
+
+        const moonWin = new THREE.Mesh(
+          new THREE.PlaneGeometry(16, 12),
+          new THREE.MeshBasicMaterial({ color: 0x7da4e0, side: THREE.DoubleSide })
+        );
+        moonWin.position.set(-9, 7, -10);
+        moonWin.lookAt(0, 0, 0);
+        envScene.add(moonWin);
+
+        const champagneWarm = new THREE.Mesh(
+          new THREE.PlaneGeometry(14, 10),
+          new THREE.MeshBasicMaterial({ color: 0xf0c984, side: THREE.DoubleSide })
+        );
+        champagneWarm.position.set(10, 6, 8);
+        champagneWarm.lookAt(0, 0, 0);
+        envScene.add(champagneWarm);
+
+        const walnutBounce = new THREE.Mesh(
+          new THREE.PlaneGeometry(24, 24),
+          new THREE.MeshBasicMaterial({ color: 0x2c1b12, side: THREE.DoubleSide })
+        );
+        walnutBounce.rotation.x = -Math.PI / 2;
+        walnutBounce.position.y = -5;
+        envScene.add(walnutBounce);
+
+        const rt = pmrem.fromScene(envScene, 0.04);
+        pmrem.dispose();
+        return rt.texture;
+      }
+      // Subtle Boutique Midnight PMREM environment for crisp brass, satin, marble & porcelain sheen
+      const nightEnvTex = createBoutiqueNightEnvMap();
+      scene.environment = nightEnvTex;
+      if ('environmentIntensity' in scene) scene.environmentIntensity = 0.34;
+
+      // Deep Parisian Midnight Lighting calibrated for Three.js modern physical units
+      const hemiLight = new THREE.HemisphereLight(0x3a568f, 0x100b08, 0.48);
+      scene.add(hemiLight);
+
+      const moonKeyLight = new THREE.DirectionalLight(0x88aae0, 0.85);
+      moonKeyLight.position.set(-6.8, 11.5, -5.0);
+      moonKeyLight.castShadow = true;
+      moonKeyLight.shadow.mapSize.width = 2048;
+      moonKeyLight.shadow.mapSize.height = 2048;
+      moonKeyLight.shadow.camera.near = 2;
+      moonKeyLight.shadow.camera.far = 28;
+      const sd = 7.4;
+      moonKeyLight.shadow.camera.left = -sd;
+      moonKeyLight.shadow.camera.right = sd;
+      moonKeyLight.shadow.camera.top = sd;
+      moonKeyLight.shadow.camera.bottom = -sd;
+      moonKeyLight.shadow.bias = -0.00045;
+      moonKeyLight.shadow.normalBias = 0.014;
+      scene.add(moonKeyLight);
+
+      const champagneRim = new THREE.DirectionalLight(0xf0bc68, 0.72);
+      champagneRim.position.set(7.5, 5.2, 6.4);
+      scene.add(champagneRim);
+
+      // =========================================================================
+      // 2. PROCEDURAL PBR MICRO-TEXTURES (WALNUT, VINYL, SNOW, MARBLE, BOKEH)
+      // =========================================================================
+      function makeWalnutTextures() {
+        const size = 512;
+        const cCol = document.createElement('canvas');
+        const cBump = document.createElement('canvas');
+        cCol.width = cBump.width = size;
+        cCol.height = cBump.height = size;
+        const ctx = cCol.getContext('2d');
+        const bctx = cBump.getContext('2d');
+
+        for (let y = 0; y < size; y++) {
+          const wave = Math.sin(y * 0.042) * 16 + Math.sin(y * 0.14) * 5;
+          const v = Math.sin((y + wave) * 0.19) * 0.5 + 0.5;
+          ctx.fillStyle = `rgb(${Math.floor(58 + v * 38)},${Math.floor(33 + v * 22)},${Math.floor(19 + v * 12)})`;
+          ctx.fillRect(0, y, size, 1);
+          const bv = Math.floor(108 + v * 48);
+          bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
+          bctx.fillRect(0, y, size, 1);
+        }
+        for (let i = 0; i < 2200; i++) {
+          const x = Math.random() * size, y = Math.random() * size, w = 12 + Math.random() * 44;
+          ctx.fillStyle = 'rgba(18, 9, 4, 0.19)';
+          ctx.fillRect(x, y, w, 1.2);
+          bctx.fillStyle = 'rgba(38, 38, 38, 0.25)';
+          bctx.fillRect(x, y, w, 1.2);
+        }
+        const colorTex = new THREE.CanvasTexture(cCol);
+        colorTex.colorSpace = THREE.SRGBColorSpace;
+        colorTex.wrapS = colorTex.wrapT = THREE.RepeatWrapping;
+        const bumpTex = new THREE.CanvasTexture(cBump);
+        bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
+        return { colorTex, bumpTex };
+      }
+
+      function makeVinylTextures() {
+        const size = 1024;
+        const cCol = document.createElement('canvas');
+        const cRough = document.createElement('canvas');
+        const cBump = document.createElement('canvas');
+        cCol.width = cRough.width = cBump.width = size;
+        cCol.height = cRough.height = cBump.height = size;
+        const ctx = cCol.getContext('2d');
+        const rctx = cRough.getContext('2d');
+        const bctx = cBump.getContext('2d');
+        const cx = size / 2, cy = size / 2;
+
+        ctx.fillStyle = '#0e1017';
+        ctx.fillRect(0, 0, size, size);
+        rctx.fillStyle = '#424242';
+        rctx.fillRect(0, 0, size, size);
+        bctx.fillStyle = '#808080';
+        bctx.fillRect(0, 0, size, size);
+
+        for (let a = 0; a < Math.PI * 2; a += 0.018) {
+          const sheen = Math.pow(Math.abs(Math.sin(a * 2 + 0.6)), 6) * 0.16;
+          ctx.strokeStyle = `rgba(180, 200, 232, ${sheen})`;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a) * size * 0.5, cy + Math.sin(a) * size * 0.5);
+          ctx.stroke();
+        }
+
+        for (let rad = 148; rad < 496; rad += 2.0) {
+          const isGap = (Math.abs(rad - 252) < 4 || Math.abs(rad - 368) < 4);
+          ctx.strokeStyle = isGap ? 'rgba(5,5,7,0.88)' : `rgba(255,255,255,${(rad % 6 === 0 ? 0.08 : 0.04)})`;
+          ctx.lineWidth = isGap ? 2.6 : 0.95;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          bctx.strokeStyle = isGap ? '#282828' : (rad % 4 < 2 ? '#c0c0c0' : '#525252');
+          bctx.lineWidth = 1.05;
+          bctx.beginPath();
+          bctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          bctx.stroke();
+
+          rctx.strokeStyle = isGap ? '#202020' : '#5b5b5b';
+          rctx.lineWidth = 1.1;
+          rctx.beginPath();
+          rctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          rctx.stroke();
+        }
+
+        // Midnight-blue & champagne-gold Parisian record label
+        const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 138);
+        grad.addColorStop(0, '#182544');
+        grad.addColorStop(0.82, '#0d152a');
+        grad.addColorStop(1, '#c89e55');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 138, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#e5c17d';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 122, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f2d69b';
+        ctx.font = 'bold 26px serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('NOËL À PARIS', cx, cy - 46);
+        ctx.font = '16px sans-serif';
+        ctx.fillText('MECHANICAL WALTZ · 33⅓ RPM', cx, cy + 68);
+
+        const colorTex = new THREE.CanvasTexture(cCol);
+        colorTex.colorSpace = THREE.SRGBColorSpace;
+        const roughTex = new THREE.CanvasTexture(cRough);
+        const bumpTex = new THREE.CanvasTexture(cBump);
+        return { colorTex, roughTex, bumpTex };
+      }
+
+      function makeParisNightBokehBackdrop() {
+        const w = 1024, h = 512;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#040815');
+        bg.addColorStop(0.55, '#0b142c');
+        bg.addColorStop(1, '#080c18');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Soft moonlit Parisian mist behind the horizon
+        const glow = ctx.createRadialGradient(512, 230, 30, 512, 230, 460);
+        glow.addColorStop(0, 'rgba(130, 168, 225, 0.24)');
+        glow.addColorStop(0.5, 'rgba(235, 198, 132, 0.10)');
+        glow.addColorStop(1, 'rgba(6, 10, 24, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+
+        // Luxury boutique champagne-gold & pearl bokeh lights
+        for (let i = 0; i < 110; i++) {
+          const bx = Math.random() * w;
+          const by = 40 + Math.random() * 380;
+          const br = 6 + Math.random() * 28;
+          const g = ctx.createRadialGradient(bx, by, 1, bx, by, br);
+          const gold = Math.random() > 0.36;
+          g.addColorStop(0, gold ? 'rgba(255, 226, 168, 0.34)' : 'rgba(192, 218, 255, 0.24)');
+          g.addColorStop(1, 'rgba(255, 226, 168, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle starry specks in upper midnight sky
+        ctx.fillStyle = 'rgba(236, 244, 255, 0.55)';
+        for (let i = 0; i < 90; i++) {
+          const sx = Math.random() * w;
+          const sy = Math.random() * 220;
+          const sr = 0.6 + Math.random() * 1.1;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      function makeSnowGroundTexture() {
+        const size = 1024;
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const ctx = c.getContext('2d');
+        const cx = size / 2, cy = size / 2;
+
+        // Crisp Parisian winter snow base with cool silver-blue shadow depth
+        const baseGrad = ctx.createRadialGradient(cx, cy, 40, cx, cy, 500);
+        baseGrad.addColorStop(0, '#dde6f2');
+        baseGrad.addColorStop(0.7, '#cdd8e8');
+        baseGrad.addColorStop(1, '#aebcd0');
+        ctx.fillStyle = baseGrad;
+        ctx.fillRect(0, 0, size, size);
+
+        // Fine snow grain & soft drifts
+        for (let i = 0; i < 4200; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const r = Math.sqrt(Math.random()) * 490;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          const rad = 3 + Math.random() * 15;
+          ctx.fillStyle = Math.random() > 0.45 ? 'rgba(255, 255, 255, 0.28)' : 'rgba(138, 158, 188, 0.16)';
+          ctx.beginPath();
+          ctx.arc(x, y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle Parisian granite promenade paving under the Eiffel Tower esplanade
+        ctx.save();
+        ctx.translate(cx - 175, cy - 88);
+        ctx.fillStyle = 'rgba(72, 82, 102, 0.34)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 178, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(235, 206, 152, 0.45)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+
+        // Outer champagne-brass curb trim
+        ctx.strokeStyle = '#9e8455';
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 488, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      function makeBallroomMarbleTexture() {
+        const size = 1024;
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const ctx = c.getContext('2d');
+        const cx = size / 2, cy = size / 2;
+
+        // Polished midnight-navy & pearl Parisian marble floor
+        const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, 500);
+        grad.addColorStop(0, '#1a243d');
+        grad.addColorStop(0.55, '#11192e');
+        grad.addColorStop(1, '#0b1121');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        // Delicate white-silver marble veins
+        ctx.strokeStyle = 'rgba(215, 228, 248, 0.10)';
+        ctx.lineWidth = 2;
+        for (let v = 0; v < 28; v++) {
+          ctx.beginPath();
+          let x = Math.random() * size, y = Math.random() * size;
+          ctx.moveTo(x, y);
+          for (let s = 0; s < 6; s++) {
+            x += (Math.random() - 0.5) * 160;
+            y += (Math.random() - 0.5) * 160;
+            ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+
+        // Champagne-gold Art Deco / Haussmann radial waltz inlay medallion
+        ctx.strokeStyle = 'rgba(232, 198, 132, 0.72)';
+        [105, 118, 260, 420, 462].forEach((r, idx) => {
+          ctx.lineWidth = idx === 1 || idx === 4 ? 5 : 2.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // 16 radial gold compass spokes
+        ctx.strokeStyle = 'rgba(232, 198, 132, 0.36)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * 118, cy + Math.sin(a) * 118);
+          ctx.lineTo(cx + Math.cos(a) * 420, cy + Math.sin(a) * 420);
+          ctx.stroke();
+        }
+
+        // Center 8-point Parisian star medallion (marks reserved dancingCoupleGroup stage)
+        ctx.fillStyle = 'rgba(238, 204, 140, 0.55)';
+        ctx.beginPath();
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          const r = i % 2 === 0 ? 86 : 30;
+          const px = cx + Math.cos(a) * r;
+          const py = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      // =========================================================================
+      // 3. BACKDROP & PRESERVED PRECISION WALNUT TURNTABLE HARDWARE
+      // =========================================================================
+      const walnutTex = makeWalnutTextures();
+      const vinylTex = makeVinylTextures();
+
+      const backdropMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(38, 19),
+        new THREE.MeshBasicMaterial({ map: makeParisNightBokehBackdrop(), color: 0x161c2e, fog: false })
+      );
+      backdropMesh.position.set(0, 5.6, -14.2);
+      backdropMesh.rotation.y = 0.08;
+      scene.add(backdropMesh);
+
+      const tableMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(46, 46),
+        new THREE.MeshStandardMaterial({ color: 0x050508, roughness: 0.82, metalness: 0.04 })
+      );
+      tableMesh.rotation.x = -Math.PI / 2;
+      tableMesh.position.y = -0.94;
+      tableMesh.receiveShadow = true;
+      scene.add(tableMesh);
+
+      const turntableGroup = new THREE.Group();
+      scene.add(turntableGroup);
+
+      const plinthMat = new THREE.MeshStandardMaterial({
+        map: walnutTex.colorTex,
+        bumpMap: walnutTex.bumpTex,
+        bumpScale: 0.028,
+        roughness: 0.38,
+        metalness: 0.08
+      });
+      const brassMat = new THREE.MeshStandardMaterial({
+        color: 0xd9b066,
+        roughness: 0.22,
+        metalness: 0.90
+      });
+      const darkMetalMat = new THREE.MeshStandardMaterial({
+        color: 0x1a1d24,
+        roughness: 0.34,
+        metalness: 0.84
+      });
+      const brushedAlumMat = new THREE.MeshStandardMaterial({
+        color: 0xbac0ca,
+        roughness: 0.30,
+        metalness: 0.86
+      });
+
+      // Multi-tier dark walnut plinth with recessed brass inlay band
+      const plinthLower = new THREE.Mesh(new THREE.BoxGeometry(10.75, 0.56, 8.95), plinthMat);
+      plinthLower.position.y = -0.58;
+      plinthLower.castShadow = true;
+      plinthLower.receiveShadow = true;
+      turntableGroup.add(plinthLower);
+
+      const plinthInlay = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.055, 9.0), brassMat);
+      plinthInlay.position.y = -0.28;
+      turntableGroup.add(plinthInlay);
+
+      const plinthUpper = new THREE.Mesh(new THREE.BoxGeometry(10.65, 0.24, 8.85), plinthMat);
+      plinthUpper.position.y = -0.14;
+      plinthUpper.castShadow = true;
+      plinthUpper.receiveShadow = true;
+      turntableGroup.add(plinthUpper);
+
+      const footMat = new THREE.MeshStandardMaterial({ color: 0x131317, roughness: 0.85, metalness: 0.1 });
+      [[-4.55, -3.75], [4.55, -3.75], [-4.55, 3.75], [4.55, 3.75]].forEach(([fx, fz]) => {
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.35, 0.14, 24), footMat);
+        foot.position.set(fx, -0.89, fz);
+        turntableGroup.add(foot);
+        const footTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.03, 24), brassMat);
+        footTrim.position.set(fx, -0.85, fz);
+        turntableGroup.add(footTrim);
+      });
+
+      // Control deck plate
+      const deckPlate = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.04, 2.35), darkMetalMat);
+      deckPlate.position.set(4.35, 0.0, 2.75);
+      turntableGroup.add(deckPlate);
+
+      const pilotLamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.055, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffd07a })
+      );
+      pilotLamp.position.set(4.15, 0.04, 3.45);
+      turntableGroup.add(pilotLamp);
+
+      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.18, 28), brassMat);
+      knob.position.set(4.42, 0.11, 2.35);
+      knob.castShadow = true;
+      turntableGroup.add(knob);
+
+      const toggleStem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.18, 10), brushedAlumMat);
+      toggleStem.position.set(4.58, 0.1, 3.38);
+      toggleStem.rotation.z = 0.28;
+      turntableGroup.add(toggleStem);
+
+      const platterSubBase = new THREE.Mesh(new THREE.CylinderGeometry(3.97, 4.06, 0.20, 80), darkMetalMat);
+      platterSubBase.position.set(-0.45, 0.04, 0);
+      platterSubBase.castShadow = true;
+      platterSubBase.receiveShadow = true;
+      turntableGroup.add(platterSubBase);
+
+      const brassRing = new THREE.Mesh(new THREE.TorusGeometry(4.0, 0.036, 16, 88), brassMat);
+      brassRing.rotation.x = Math.PI / 2;
+      brassRing.position.set(-0.45, 0.12, 0);
+      turntableGroup.add(brassRing);
+
+      // Precision Brass S-Shaped Tonearm Assembly
+      const tonearmPivot = new THREE.Group();
+      tonearmPivot.position.set(4.15, 0.12, -2.55);
+      turntableGroup.add(tonearmPivot);
+
+      const gimbalBase = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.65, 0.34, 36), darkMetalMat);
+      gimbalBase.position.y = 0.06;
+      gimbalBase.castShadow = true;
+      tonearmPivot.add(gimbalBase);
+
+      const gimbalRing = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.58, 30), brassMat);
+      gimbalRing.position.y = 0.36;
+      gimbalRing.castShadow = true;
+      tonearmPivot.add(gimbalRing);
+
+      const antiSkate = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.12, 20), brushedAlumMat);
+      antiSkate.position.set(0.45, 0.22, -0.15);
+      tonearmPivot.add(antiSkate);
+
+      const armSwingGroup = new THREE.Group();
+      armSwingGroup.position.set(0, 0.54, 0);
+      tonearmPivot.add(armSwingGroup);
+
+      const counterweight = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.44, 28), brassMat);
+      counterweight.rotation.x = Math.PI / 2;
+      counterweight.position.set(0.05, 0.04, -0.80);
+      counterweight.castShadow = true;
+      armSwingGroup.add(counterweight);
+
+      const scaleRing = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.08, 28), darkMetalMat);
+      scaleRing.rotation.x = Math.PI / 2;
+      scaleRing.position.set(0.05, 0.04, -0.60);
+      armSwingGroup.add(scaleRing);
+
+      const armCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.03, 0.04, -0.68),
+        new THREE.Vector3(0.0, 0.04, 0.5),
+        new THREE.Vector3(0.25, 0.02, 2.35),
+        new THREE.Vector3(-0.08, -0.04, 3.75),
+        new THREE.Vector3(-0.56, -0.14, 4.78)
+      ]);
+      const armTube = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 48, 0.055, 16, false), brassMat);
+      armTube.castShadow = true;
+      armSwingGroup.add(armTube);
+
+      const headshell = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.54), darkMetalMat);
+      headshell.position.set(-0.68, -0.18, 4.98);
+      headshell.rotation.y = 0.48;
+      headshell.castShadow = true;
+      armSwingGroup.add(headshell);
+
+      const fingerLift = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.025, 0.04), brassMat);
+      fingerLift.position.set(-0.52, -0.13, 4.98);
+      fingerLift.rotation.z = 0.25;
+      armSwingGroup.add(fingerLift);
+
+      const stylusTip = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.15, 8), brassMat);
+      stylusTip.position.set(-0.74, -0.28, 5.12);
+      stylusTip.rotation.x = Math.PI;
+      armSwingGroup.add(stylusTip);
+
+      // =========================================================================
+      // 4. CORE SPINNING PLATTER & POLAR UNFOLDING ENGINE (PRESERVED ARCHITECTURE)
+      // =========================================================================
+      const platterGroup = new THREE.Group();
+      platterGroup.position.set(-0.45, 0.16, 0);
+      turntableGroup.add(platterGroup);
+
+      const vinylDisc = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.84, 3.84, 0.075, 112),
+        new THREE.MeshStandardMaterial({
+          map: vinylTex.colorTex,
+          roughnessMap: vinylTex.roughTex,
+          bumpMap: vinylTex.bumpTex,
+          bumpScale: 0.016,
+          roughness: 0.26,
+          metalness: 0.24
+        })
+      );
+      vinylDisc.receiveShadow = true;
+      platterGroup.add(vinylDisc);
+
+      const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.28, 16), brassMat);
+      spindle.position.y = 0.13;
+      platterGroup.add(spindle);
+
+      // Polar sweep origin aligned so Act I (0-120 deg) opens Eiffel Tower half,
+      // Act II (120-240 deg) opens Promenade/Steps/Trees/Lamps, Act III (240-360 deg) opens Waltz Ballroom!
+      const SWEEP_START = Math.PI * 0.78;
+      function getPolarPhase(x, z) {
+        let a = Math.atan2(z, x) - SWEEP_START;
+        a = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        return a / (Math.PI * 2);
+      }
+
+      const polarItems = [];
+      function registerPolarItem(mesh, x, z, opts = {}) {
+        const phase = opts.phase !== undefined ? opts.phase : getPolarPhase(x, z);
+        const span = opts.span || 0.09;
+        polarItems.push({
+          mesh,
+          phase,
+          span,
+          baseY: mesh.position.y,
+          baseRotX: mesh.rotation.x,
+          baseRotY: mesh.rotation.y,
+          baseRotZ: mesh.rotation.z,
+          baseScale: mesh.scale.clone(),
+          dropY: opts.dropY !== undefined ? opts.dropY : 0.28,
+          foldX: opts.foldX || 0,
+          foldZ: opts.foldZ || 0,
+          scaleYOnly: !!opts.scaleYOnly
+        });
+      }
+
+      // 3D Micro-Relief Polar Snow Terrain (gentle Parisian winter snowdrifts + leveled tower/stage pads)
+      function buildSnowTerrainGeo() {
+        const rings = 22, segs = 96, maxR = 3.52;
+        const positions = [], normals = [], uvs = [], indices = [];
+
+        function heightAt(x, z) {
+          const r = Math.hypot(x, z);
+          const edgeTaper = Math.max(0, 1 - Math.pow(r / maxR, 6));
+          let h = 0.048 + Math.max(0, (r - 1.95) * 0.048) * (0.65 + 0.35 * Math.sin(x * 2.2 + z * 1.9));
+          h += (Math.sin(x * 3.1) * Math.cos(z * 2.8) * 0.022) * edgeTaper;
+          // Flatten under Eiffel Tower esplanade (-1.22, -0.58)
+          if (Math.hypot(x + 1.22, z + 0.58) < 1.25) h = 0.055;
+          // Flatten under Waltz Ballroom stage (+1.12, +0.62)
+          if (Math.hypot(x - 1.12, z - 0.62) < 1.62) h = 0.052;
+          return h * edgeTaper;
+        }
+
+        positions.push(0, heightAt(0, 0), 0);
+        normals.push(0, 1, 0);
+        uvs.push(0.5, 0.5);
+
+        for (let ri = 1; ri <= rings; ri++) {
+          const rad = (ri / rings) * maxR;
+          for (let si = 0; si < segs; si++) {
+            const a = (si / segs) * Math.PI * 2;
+            const x = Math.cos(a) * rad;
+            const z = Math.sin(a) * rad;
+            positions.push(x, heightAt(x, z), z);
+            normals.push(0, 1, 0);
+            uvs.push(x / (maxR * 2) + 0.5, z / (maxR * 2) + 0.5);
+          }
+        }
+        for (let si = 0; si < segs; si++) {
+          const next = (si + 1) % segs;
+          indices.push(0, 1 + next, 1 + si);
+        }
+        for (let ri = 1; ri < rings; ri++) {
+          const row0 = 1 + (ri - 1) * segs;
+          const row1 = 1 + ri * segs;
+          for (let si = 0; si < segs; si++) {
+            const next = (si + 1) % segs;
+            indices.push(row0 + si, row0 + next, row1 + next);
+            indices.push(row0 + si, row1 + next, row1 + si);
+          }
+        }
+        const out = new THREE.BufferGeometry();
+        out.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        out.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+        out.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        out.setIndex(indices);
+        out.computeVertexNormals();
+        return out;
+      }
+
+      const snowGroundUniforms = {
+        uMap: { value: makeSnowGroundTexture() },
+        uReveal: { value: 0.0 },
+        uSweepStart: { value: SWEEP_START },
+        uMoonDir: { value: new THREE.Vector3(-6.8, 11.5, -5.0).normalize() }
+      };
+
+      const snowGround = new THREE.Mesh(
+        buildSnowTerrainGeo(),
+        new THREE.ShaderMaterial({
+          uniforms: snowGroundUniforms,
+          transparent: true,
+          side: THREE.DoubleSide,
+          vertexShader: `
+            varying vec2 vUv;
+            varying vec3 vLocalPos;
+            varying vec3 vWorldNormal;
+            void main() {
+              vUv = uv;
+              vLocalPos = position;
+              vWorldNormal = normalize(mat3(modelMatrix) * normal);
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform sampler2D uMap;
+            uniform float uReveal;
+            uniform float uSweepStart;
+            uniform vec3 uMoonDir;
+            varying vec2 vUv;
+            varying vec3 vLocalPos;
+            varying vec3 vWorldNormal;
+
+            float hash(vec2 p) {
+              return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+            }
+
+            void main() {
+              float angle = atan(vLocalPos.z, vLocalPos.x) - uSweepStart;
+              angle = mod(angle + 6.2831853, 6.2831853) / 6.2831853;
+              float edgeNoise = (hash(floor(vLocalPos.xz * 18.0)) - 0.5) * 0.018;
+              float sweep = uReveal * 1.05;
+              float mask = 1.0 - smoothstep(sweep - 0.042, sweep, angle + edgeNoise);
+              if (mask < 0.02 || uReveal <= 0.002) discard;
+
+              vec3 texCol = texture2D(uMap, vUv).rgb;
+              float rim = smoothstep(sweep - 0.042, sweep - 0.008, angle + edgeNoise) * mask;
+              float ndl = max(dot(vWorldNormal, uMoonDir), 0.0);
+
+              // Cool moonlit silver snow + subtle warm champagne bounce near stage & tower
+              vec3 moonLit = texCol * (vec3(0.035, 0.055, 0.11) + vec3(0.11, 0.15, 0.24) * ndl);
+              float stageGlow = exp(-length(vLocalPos.xz - vec2(1.12, 0.62)) * 0.62) * smoothstep(0.62, 0.92, uReveal);
+              float towerGlow = exp(-length(vLocalPos.xz - vec2(-1.22, -0.58)) * 0.68) * smoothstep(0.05, 0.35, uReveal);
+              vec3 warmSpill = vec3(1.0, 0.76, 0.32) * (stageGlow * 0.62 + towerGlow * 0.56);
+
+              // Crisp champagne-silver polar frontier shimmer
+              vec3 lit = moonLit + warmSpill + vec3(0.95, 0.86, 0.64) * rim * 0.68;
+              gl_FragColor = vec4(lit, mask);
+            }
+          `
+        })
+      );
+      snowGround.position.y = 0.06;
+      platterGroup.add(snowGround);
+
+      // =========================================================================
+      // 5. ACT I (0°—120°): MUSEUM-GRADE EIFFEL TOWER WITH REAL LATTICE TRUSSES
+      // =========================================================================
+      const eiffelGroup = new THREE.Group();
+      eiffelGroup.position.set(-1.22, 0.11, -0.58);
+      eiffelGroup.rotation.y = 0.48;
+      platterGroup.add(eiffelGroup);
+
+      const towerIronMat = new THREE.MeshStandardMaterial({
+        color: 0x5c4328, // Parisian bronze-iron bathed in warm night floodlights
+        emissive: new THREE.Color(0xd98624),
+        emissiveIntensity: 0.0,
+        roughness: 0.34,
+        metalness: 0.80
+      });
+      const towerChampagneMat = new THREE.MeshStandardMaterial({
+        color: 0xf0c26e,
+        emissive: new THREE.Color(0xe69c32),
+        emissiveIntensity: 0.0,
+        roughness: 0.24,
+        metalness: 0.88
+      });
+      const limestoneMat = new THREE.MeshStandardMaterial({
+        color: 0xc8c0b4,
+        roughness: 0.78,
+        metalness: 0.06
+      });
+      const snowCapMat = new THREE.MeshStandardMaterial({
+        color: 0xeef4fc,
+        roughness: 0.62,
+        metalness: 0.05
+      });
+
+      // Helper: true Eiffel Tower exponential curve half-width at height y in [0..4.55]
+      const TOWER_H = 4.55;
+      function towerHalfSpan(y) {
+        const t = Math.max(0, Math.min(1, y / TOWER_H));
+        // Authentic flared lower legs tapering smoothly into slender upper shaft
+        return 0.045 + 0.84 * Math.pow(1 - t, 2.38) + 0.08 * Math.pow(1 - t, 0.85);
+      }
+
+      // Utility to place a steel strut cylinder between two 3D points inside a parent group
+      const strutUnitGeo = new THREE.CylinderGeometry(1, 1, 1, 6, 1);
+      const _up = new THREE.Vector3(0, 1, 0);
+      function addStrut(parent, p1, p2, radius, mat) {
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        if (len < 0.001) return;
+        const m = new THREE.Mesh(strutUnitGeo, mat);
+        m.position.copy(p1).add(p2).multiplyScalar(0.5);
+        m.scale.set(radius, len, radius);
+        m.quaternion.setFromUnitVectors(_up, dir.normalize());
+        m.castShadow = true;
+        parent.add(m);
+      }
+
+      // Collect 3D lattice node positions for the 440 silver-white Eiffel Tower sparkle lights
+      const sparkleNodes = [];
+
+      // --- TIER 1 (0°—26° / reveal 0.00—0.075): 4 Masonry Pedestals + Lower Curved Lattice Legs + 4 Iconic Arches ---
+      const tier1Group = new THREE.Group();
+      const legSigns = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+      const baseSpan = towerHalfSpan(0);
+
+      // 4 Chamfered Limestone Piers + Snow Caps
+      legSigns.forEach(([sx, sz]) => {
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.32), limestoneMat);
+        pier.position.set(sx * baseSpan, 0.07, sz * baseSpan);
+        pier.castShadow = true;
+        pier.receiveShadow = true;
+        tier1Group.add(pier);
+
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.03, 0.35), snowCapMat);
+        cap.position.set(sx * baseSpan, 0.15, sz * baseSpan);
+        tier1Group.add(cap);
+      });
+
+      // Build 4 distinct curving steel truss legs from y = 0.14 to y = 1.05 (1st Deck)
+      function buildFourLegLattice(parent, yStart, yEnd, steps, legThickness, chordR, braceR, tierIdx) {
+        for (let s = 0; s < steps; s++) {
+          const y0 = yStart + (s / steps) * (yEnd - yStart);
+          const y1 = yStart + ((s + 1) / steps) * (yEnd - yStart);
+          const w0 = towerHalfSpan(y0);
+          const w1 = towerHalfSpan(y1);
+          const d0 = legThickness * (1 - (y0 / TOWER_H) * 0.55);
+          const d1 = legThickness * (1 - (y1 / TOWER_H) * 0.55);
+
+          legSigns.forEach(([sx, sz]) => {
+            // Outer & inner corner chords of each leg
+            const o0 = new THREE.Vector3(sx * w0, y0, sz * w0);
+            const o1 = new THREE.Vector3(sx * w1, y1, sz * w1);
+            const i0 = new THREE.Vector3(sx * (w0 - d0), y0, sz * (w0 - d0));
+            const i1 = new THREE.Vector3(sx * (w1 - d1), y1, sz * (w1 - d1));
+            const a0 = new THREE.Vector3(sx * w0, y0, sz * (w0 - d0));
+            const a1 = new THREE.Vector3(sx * w1, y1, sz * (w1 - d1));
+            const b0 = new THREE.Vector3(sx * (w0 - d0), y0, sz * w0);
+            const b1 = new THREE.Vector3(sx * (w1 - d1), y1, sz * w1);
+
+            addStrut(parent, o0, o1, chordR, towerIronMat);
+            addStrut(parent, i0, i1, chordR * 0.85, towerIronMat);
+            addStrut(parent, a0, a1, chordR * 0.85, towerIronMat);
+            addStrut(parent, b0, b1, chordR * 0.85, towerIronMat);
+
+            // Cross-bracing X trusses on outer faces of each leg
+            addStrut(parent, o0, a1, braceR, towerIronMat);
+            addStrut(parent, a0, o1, braceR, towerIronMat);
+            addStrut(parent, o0, b1, braceR, towerIronMat);
+            addStrut(parent, b0, o1, braceR, towerIronMat);
+            addStrut(parent, a0, b0, braceR * 0.9, towerIronMat);
+
+            sparkleNodes.push({ x: o0.x, y: o0.y, z: o0.z, tier: tierIdx });
+            sparkleNodes.push({ x: a1.x, y: a1.y, z: a1.z, tier: tierIdx });
+            sparkleNodes.push({ x: b1.x, y: b1.y, z: b1.z, tier: tierIdx });
+          });
+        }
+      }
+
+      buildFourLegLattice(tier1Group, 0.14, 1.04, 5, 0.24, 0.019, 0.011, 0);
+
+      // Iconic 4 Semicircular Decorative Wrought-Iron Arches between the 4 legs
+      const archSpan = towerHalfSpan(0.45) * 0.72;
+      [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach((rotY) => {
+        const archHolder = new THREE.Group();
+        archHolder.rotation.y = rotY;
+        const archCurvePts = [];
+        for (let k = 0; k <= 14; k++) {
+          const a = (k / 14) * Math.PI;
+          archCurvePts.push(new THREE.Vector3(
+            Math.cos(a) * archSpan,
+            0.38 + Math.sin(a) * 0.42,
+            towerHalfSpan(0.42) * 0.86
+          ));
+        }
+        const archTube = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(archCurvePts), 22, 0.022, 8, false),
+          towerIronMat
+        );
+        archTube.castShadow = true;
+        archHolder.add(archTube);
+
+        // Delicate filigree spokes above arch
+        for (let k = 2; k <= 12; k += 2) {
+          const pt = archCurvePts[k];
+          addStrut(archHolder, pt, new THREE.Vector3(pt.x, 1.02, pt.z * 0.88), 0.008, towerChampagneMat);
+          sparkleNodes.push({
+            x: pt.x * Math.cos(rotY) + pt.z * Math.sin(rotY),
+            y: pt.y,
+            z: -pt.x * Math.sin(rotY) + pt.z * Math.cos(rotY),
+            tier: 0
+          });
+        }
+        tier1Group.add(archHolder);
+      });
+
+      eiffelGroup.add(tier1Group);
+      registerPolarItem(tier1Group, -1.22, -0.58, { phase: 0.015, span: 0.085, dropY: 0.32, scaleYOnly: true });
+
+      // --- TIER 2 (26°—52° / reveal 0.075—0.155): First Observation Deck + Champagne Gallery ---
+      const tier2Group = new THREE.Group();
+      const d1W = towerHalfSpan(1.04) * 2.12;
+      const deck1Floor = new THREE.Mesh(new THREE.BoxGeometry(d1W, 0.09, d1W), towerIronMat);
+      deck1Floor.position.y = 1.06;
+      deck1Floor.castShadow = true;
+      tier2Group.add(deck1Floor);
+
+      const deck1Cornice = new THREE.Mesh(new THREE.BoxGeometry(d1W + 0.09, 0.045, d1W + 0.09), towerChampagneMat);
+      deck1Cornice.position.y = 1.13;
+      tier2Group.add(deck1Cornice);
+
+      const deck1Snow = new THREE.Mesh(new THREE.BoxGeometry(d1W + 0.06, 0.02, d1W + 0.06), snowCapMat);
+      deck1Snow.position.y = 1.16;
+      tier2Group.add(deck1Snow);
+
+      // Recessed warm illuminated gallery band on 1st Deck
+      const deck1GlowBand = new THREE.Mesh(
+        new THREE.BoxGeometry(d1W - 0.06, 0.08, d1W - 0.06),
+        new THREE.MeshBasicMaterial({ color: 0xffe0a3 })
+      );
+      deck1GlowBand.position.y = 1.19;
+      tier2Group.add(deck1GlowBand);
+
+      const deck1TopRail = new THREE.Mesh(new THREE.BoxGeometry(d1W + 0.02, 0.035, d1W + 0.02), towerIronMat);
+      deck1TopRail.position.y = 1.24;
+      tier2Group.add(deck1TopRail);
+
+      for (let side = 0; side < 4; side++) {
+        const a = (side / 4) * Math.PI * 2;
+        for (let k = -3; k <= 3; k++) {
+          const sx = (k / 3.2) * (d1W * 0.5);
+          const sz = d1W * 0.52;
+          sparkleNodes.push({
+            x: sx * Math.cos(a) - sz * Math.sin(a),
+            y: 1.14,
+            z: sx * Math.sin(a) + sz * Math.cos(a),
+            tier: 1
+          });
+        }
+      }
+
+      eiffelGroup.add(tier2Group);
+      registerPolarItem(tier2Group, -1.22, -0.58, { phase: 0.085, span: 0.075, dropY: 0.24 });
+
+      // --- TIER 3 (52°—78° / reveal 0.155—0.23): Middle Tapered Legs + Second Observation Deck ---
+      const tier3Group = new THREE.Group();
+      buildFourLegLattice(tier3Group, 1.24, 2.15, 5, 0.16, 0.015, 0.009, 2);
+
+      const d2W = towerHalfSpan(2.15) * 2.18;
+      const deck2Floor = new THREE.Mesh(new THREE.BoxGeometry(d2W, 0.075, d2W), towerIronMat);
+      deck2Floor.position.y = 2.17;
+      deck2Floor.castShadow = true;
+      tier3Group.add(deck2Floor);
+
+      const deck2Cornice = new THREE.Mesh(new THREE.BoxGeometry(d2W + 0.07, 0.038, d2W + 0.07), towerChampagneMat);
+      deck2Cornice.position.y = 2.23;
+      tier3Group.add(deck2Cornice);
+
+      const deck2Glow = new THREE.Mesh(
+        new THREE.BoxGeometry(d2W - 0.05, 0.06, d2W - 0.05),
+        new THREE.MeshBasicMaterial({ color: 0xffe4ad })
+      );
+      deck2Glow.position.y = 2.27;
+      tier3Group.add(deck2Glow);
+
+      for (let side = 0; side < 4; side++) {
+        const a = (side / 4) * Math.PI * 2;
+        for (let k = -2; k <= 2; k++) {
+          const sx = (k / 2.2) * (d2W * 0.5);
+          const sz = d2W * 0.52;
+          sparkleNodes.push({
+            x: sx * Math.cos(a) - sz * Math.sin(a),
+            y: 2.23,
+            z: sx * Math.sin(a) + sz * Math.cos(a),
+            tier: 2
+          });
+        }
+      }
+
+      eiffelGroup.add(tier3Group);
+      registerPolarItem(tier3Group, -1.22, -0.58, { phase: 0.155, span: 0.08, dropY: 0.30, scaleYOnly: true });
+
+      // --- TIER 4 (78°—102° / reveal 0.23—0.295): Upper Tapered X-Braced Lattice Shaft ---
+      const tier4Group = new THREE.Group();
+      const shaftSegs = 10;
+      const yShaft0 = 2.30, yShaft1 = 3.92;
+      for (let s = 0; s < shaftSegs; s++) {
+        const y0 = yShaft0 + (s / shaftSegs) * (yShaft1 - yShaft0);
+        const y1 = yShaft0 + ((s + 1) / shaftSegs) * (yShaft1 - yShaft0);
+        const w0 = towerHalfSpan(y0);
+        const w1 = towerHalfSpan(y1);
+        const c0 = legSigns.map(([sx, sz]) => new THREE.Vector3(sx * w0, y0, sz * w0));
+        const c1 = legSigns.map(([sx, sz]) => new THREE.Vector3(sx * w1, y1, sz * w1));
+
+        for (let k = 0; k < 4; k++) {
+          const nk = (k + 1) % 4;
+          addStrut(tier4Group, c0[k], c1[k], 0.013, towerIronMat);
+          addStrut(tier4Group, c0[k], c0[nk], 0.008, towerIronMat);
+          // Crisp X-truss diagonal braces on all 4 sides
+          addStrut(tier4Group, c0[k], c1[nk], 0.0075, towerIronMat);
+          addStrut(tier4Group, c0[nk], c1[k], 0.0075, towerIronMat);
+          sparkleNodes.push({ x: c0[k].x, y: c0[k].y, z: c0[k].z, tier: 3 });
+          sparkleNodes.push({ x: (c0[k].x + c1[nk].x) * 0.5, y: (y0 + y1) * 0.5, z: (c0[k].z + c1[nk].z) * 0.5, tier: 3 });
+        }
+      }
+
+      eiffelGroup.add(tier4Group);
+      registerPolarItem(tier4Group, -1.22, -0.58, { phase: 0.225, span: 0.075, dropY: 0.36, scaleYOnly: true });
+
+      // --- TIER 5 (102°—120° / reveal 0.295—0.345): Summit Platform, Cupola, Spire & Rotating Twin Beacon ---
+      const tier5Group = new THREE.Group();
+      const topDeck = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.24), towerIronMat);
+      topDeck.position.y = 3.96;
+      tier5Group.add(topDeck);
+
+      const topTrim = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.03, 0.27), towerChampagneMat);
+      topTrim.position.y = 4.01;
+      tier5Group.add(topTrim);
+
+      const cupola = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.095, 0.18, 12), towerIronMat);
+      cupola.position.y = 4.11;
+      tier5Group.add(cupola);
+
+      const lanternCore = new THREE.Mesh(
+        new THREE.SphereGeometry(0.055, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      lanternCore.position.y = 4.22;
+      tier5Group.add(lanternCore);
+
+      const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.024, 0.42, 8), towerChampagneMat);
+      spire.position.y = 4.44;
+      tier5Group.add(spire);
+
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2;
+        sparkleNodes.push({ x: Math.cos(a) * 0.11, y: 3.98 + (k % 3) * 0.12, z: Math.sin(a) * 0.11, tier: 4 });
+      }
+
+      // Twin Parisian Summit Lighthouse Searchlight Beams (soft additive cones)
+      const beaconGroup = new THREE.Group();
+      beaconGroup.position.set(0, 4.22, 0);
+      const beaconMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        uniforms: { uIntensity: { value: 0.0 } },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+        `,
+        fragmentShader: `
+          uniform float uIntensity;
+          varying vec2 vUv;
+          void main() {
+            float fadeLen = pow(1.0 - vUv.y, 1.7);
+            float softEdge = sin(vUv.x * 3.14159);
+            gl_FragColor = vec4(1.0, 0.90, 0.64, fadeLen * softEdge * 0.28 * uIntensity);
+          }
+        `
+      });
+      const beamGeo = new THREE.ConeGeometry(0.45, 3.8, 16, 1, true);
+      beamGeo.translate(0, -1.9, 0);
+      beamGeo.rotateX(Math.PI / 2);
+      const beamA = new THREE.Mesh(beamGeo, beaconMat);
+      const beamB = new THREE.Mesh(beamGeo, beaconMat);
+      beamB.rotation.y = Math.PI;
+      beaconGroup.add(beamA, beamB);
+      tier5Group.add(beaconGroup);
+
+      eiffelGroup.add(tier5Group);
+      registerPolarItem(tier5Group, -1.22, -0.58, { phase: 0.285, span: 0.065, dropY: 0.26 });
+
+      // Dual Warm Parisian Golden Floodlights illuminating the Eiffel Tower trusses
+      const towerWarmLight = new THREE.PointLight(0xffb84d, 0.0, 6.4, 1.0);
+      towerWarmLight.position.set(0, 1.25, 0);
+      eiffelGroup.add(towerWarmLight);
+
+      const towerUpperLight = new THREE.PointLight(0xffcc6b, 0.0, 5.2, 1.0);
+      towerUpperLight.position.set(0, 2.75, 0);
+      eiffelGroup.add(towerUpperLight);
+
+      // --- ORIGINAL SILVER-WHITE DIAMOND SPARKLE SHOW ON EIFFEL TOWER ---
+      const spCount = sparkleNodes.length;
+      const spPos = new Float32Array(spCount * 3);
+      const spMeta = new Float32Array(spCount * 3); // (tierPhase, sparkleSeed, heightNorm)
+      for (let i = 0; i < spCount; i++) {
+        const n = sparkleNodes[i];
+        spPos[i * 3] = n.x;
+        spPos[i * 3 + 1] = n.y;
+        spPos[i * 3 + 2] = n.z;
+        spMeta[i * 3] = 0.04 + n.tier * 0.068; // ignites tier-by-tier from 0 to 120 deg!
+        spMeta[i * 3 + 1] = Math.random() * Math.PI * 2;
+        spMeta[i * 3 + 2] = n.y / TOWER_H;
+      }
+
+      const spGeo = new THREE.BufferGeometry();
+      spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
+      spGeo.setAttribute('aMeta', new THREE.BufferAttribute(spMeta, 3));
+
+      const towerSparkleUniforms = {
+        uTime: { value: 0 },
+        uReveal: { value: 0 },
+        uShowActive: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio, 1.5) }
+      };
+
+      const towerSparklePoints = new THREE.Points(
+        spGeo,
+        new THREE.ShaderMaterial({
+          uniforms: towerSparkleUniforms,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          vertexShader: `
+            attribute vec3 aMeta;
+            uniform float uTime;
+            uniform float uReveal;
+            uniform float uShowActive;
+            uniform float uPixelRatio;
+            varying float vBright;
+            varying float vSpark;
+            void main() {
+              float tierVis = smoothstep(aMeta.x, aMeta.x + 0.055, uReveal);
+              // Authentic Parisian Night Golden Illumination + Rapid Golden-Diamond Twinkle Show!
+              float baseGlow = 0.48 * tierVis;
+              float strobeA = pow(0.5 + 0.5 * sin(uTime * 9.5 + aMeta.y * 17.0 + aMeta.z * 21.0), 7.0);
+              float strobeB = pow(0.5 + 0.5 * sin(uTime * 6.2 - aMeta.y * 11.0 + aMeta.z * 9.0), 5.0);
+              float goldenWave = pow(0.5 + 0.5 * sin(uTime * 2.1 - aMeta.z * 6.5), 2.6);
+              float sparkleMix = 0.35 + 0.65 * uShowActive;
+              vSpark = max(strobeA, strobeB * 0.72) * sparkleMix;
+              vBright = (baseGlow + (vSpark * 1.35 + goldenWave * 0.42 * sparkleMix)) * tierVis;
+
+              vec4 mv = modelViewMatrix * vec4(position, 1.0);
+              gl_PointSize = (0.16 + 0.34 * vSpark) * uPixelRatio * (300.0 / max(1.0, -mv.z)) * tierVis;
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            varying float vBright;
+            varying float vSpark;
+            void main() {
+              if (vBright < 0.01) discard;
+              vec2 uv = gl_PointCoord - vec2(0.5);
+              float d = length(uv);
+              if (d > 0.5) discard;
+              // 4-point diamond star glint + luminous silver-white core
+              float core = smoothstep(0.18, 0.0, d);
+              float crossRay = max(
+                exp(-abs(uv.x) * 26.0) * smoothstep(0.5, 0.0, abs(uv.y)),
+                exp(-abs(uv.y) * 26.0) * smoothstep(0.5, 0.0, abs(uv.x))
+              ) * vSpark;
+              float halo = pow(smoothstep(0.5, 0.0, d), 2.2);
+              // Rich Parisian warm golden-amber glow flashing to incandescent champagne-gold diamond cores
+              vec3 cAmber = vec3(1.0, 0.72, 0.24);
+              vec3 cChampagne = vec3(1.0, 0.95, 0.78);
+              vec3 col = mix(cAmber, cChampagne, clamp(core * 0.75 + vSpark * 0.55, 0.0, 1.0));
+              float alpha = min(1.0, (core * 1.0 + halo * 0.55 + crossRay * 0.95) * vBright);
+              gl_FragColor = vec4(col, alpha);
+            }
+          `
+        })
+      );
+      towerSparklePoints.frustumCulled = false;
+      eiffelGroup.add(towerSparklePoints);
+
+      // =========================================================================
+      // 6. ACT II (120°—240°): SNOWY PARISIAN STEPS, HAUSSMANN LAMPS, TREES & RAILINGS
+      // =========================================================================
+      const promenadeGroup = new THREE.Group();
+      platterGroup.add(promenadeGroup);
+
+      // 6A. Snow-Covered Parisian Steps bridging Eiffel Esplanade & Waltz Ballroom
+      const stepsGroup = new THREE.Group();
+      stepsGroup.position.set(-0.08, 0.08, 0.02);
+      stepsGroup.rotation.y = -0.52;
+      promenadeGroup.add(stepsGroup);
+
+      for (let s = 0; s < 4; s++) {
+        const stepUnit = new THREE.Group();
+        const tread = new THREE.Mesh(new THREE.BoxGeometry(1.18 - s * 0.08, 0.055, 0.24), limestoneMat);
+        tread.position.set(0, s * 0.048, -0.32 + s * 0.21);
+        tread.castShadow = true;
+        tread.receiveShadow = true;
+        const snowDust = new THREE.Mesh(new THREE.BoxGeometry(1.12 - s * 0.08, 0.016, 0.16), snowCapMat);
+        snowDust.position.set(0, s * 0.048 + 0.034, -0.32 + s * 0.21);
+        stepUnit.add(tread, snowDust);
+        stepsGroup.add(stepUnit);
+        registerPolarItem(stepUnit, -0.08, 0.02, { phase: 0.35 + s * 0.025, span: 0.08, dropY: 0.16 });
+      }
+
+      // 6B. Luxury Boutique Frosted Christmas Trees (Deep Velvet Pine + Silver Snow + Champagne Gold Ornaments)
+      const pineDarkMat = new THREE.MeshStandardMaterial({ color: 0x13271e, roughness: 0.78, metalness: 0.04 });
+      const pineMidMat = new THREE.MeshStandardMaterial({ color: 0x1b3629, roughness: 0.75, metalness: 0.04 });
+      const pearlMat = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.24, metalness: 0.35 });
+      const champagneOrbMat = new THREE.MeshStandardMaterial({ color: 0xe6c17a, roughness: 0.18, metalness: 0.92 });
+      const treeTrunkMat = new THREE.MeshStandardMaterial({ color: 0x3a2618, roughness: 0.85 });
+
+      const sequentialTreeLights = [];
+      const sequentialLampLights = [];
+
+      function createBoutiqueChristmasTree(x, z, scale, phaseOverride) {
+        const tree = new THREE.Group();
+        tree.position.set(x, 0.10, z);
+        tree.scale.setScalar(scale);
+
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 0.22, 8), treeTrunkMat);
+        trunk.position.y = 0.11;
+        tree.add(trunk);
+
+        // 5 Sculpted fluted pine tiers with silver-white snow frosting & champagne-gold micro-ornaments
+        const tiers = 5;
+        for (let t = 0; t < tiers; t++) {
+          const frac = t / (tiers - 1);
+          const rad = 0.42 * (1 - frac * 0.68);
+          const h = 0.36 * (1 - frac * 0.35);
+          const y = 0.26 + t * 0.23;
+
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 10), t % 2 === 0 ? pineDarkMat : pineMidMat);
+          cone.position.y = y;
+          cone.rotation.y = t * 0.55;
+          cone.castShadow = true;
+          cone.receiveShadow = true;
+          tree.add(cone);
+
+          // Delicate frosted snow mantle resting on tier edge
+          const frost = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.94, h * 0.48, 10), snowCapMat);
+          frost.position.y = y + h * 0.24;
+          frost.rotation.y = t * 0.55;
+          tree.add(frost);
+
+          // Champagne gold & pearl ornaments around tier rim
+          const orbCount = Math.max(3, 7 - t);
+          for (let o = 0; o < orbCount; o++) {
+            const a = (o / orbCount) * Math.PI * 2 + t * 0.7;
+            const orb = new THREE.Mesh(
+              new THREE.SphereGeometry(0.024, 8, 8),
+              (o + t) % 2 === 0 ? champagneOrbMat : pearlMat
+            );
+            orb.position.set(Math.cos(a) * rad * 0.84, y - h * 0.34, Math.sin(a) * rad * 0.84);
+            tree.add(orb);
+          }
+        }
+
+        // Glowing Golden Star Finial + Star Halo (ignites sequentially when tree finishes rising!)
+        const starMat = new THREE.MeshBasicMaterial({ color: 0xffe8a6, transparent: true, opacity: 0.15 });
+        const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.072, 0), starMat);
+        star.position.y = 1.44;
+        tree.add(star);
+
+        const starHaloMat = new THREE.MeshBasicMaterial({
+          color: 0xffd275,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const starHalo = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), starHaloMat);
+        starHalo.position.y = 1.44;
+        tree.add(starHalo);
+
+        // Spiral warm golden fairy-light bulbs wrapping the 5 pine tiers
+        const bulbCount = 38;
+        const bPos = new Float32Array(bulbCount * 3);
+        const bSeed = new Float32Array(bulbCount);
+        for (let b = 0; b < bulbCount; b++) {
+          const f = b / (bulbCount - 1);
+          const ang = f * Math.PI * 10.0;
+          const r = (0.43 * (1 - f * 0.78)) + 0.015;
+          const y = 0.22 + f * 1.12;
+          bPos[b * 3] = Math.cos(ang) * r;
+          bPos[b * 3 + 1] = y;
+          bPos[b * 3 + 2] = Math.sin(ang) * r;
+          bSeed[b] = Math.random() * Math.PI * 2;
+        }
+        const bGeo = new THREE.BufferGeometry();
+        bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
+        bGeo.setAttribute('aSeed', new THREE.BufferAttribute(bSeed, 1));
+        const fairyUniforms = {
+          uTime: { value: 0 },
+          uLit: { value: 0 },
+          uPixelRatio: { value: Math.min(window.devicePixelRatio, 1.5) }
+        };
+        const fairyPoints = new THREE.Points(
+          bGeo,
+          new THREE.ShaderMaterial({
+            uniforms: fairyUniforms,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            vertexShader: `
+              attribute float aSeed;
+              uniform float uTime;
+              uniform float uLit;
+              uniform float uPixelRatio;
+              varying float vTwinkle;
+              void main() {
+                vTwinkle = (0.62 + 0.38 * sin(uTime * 4.5 + aSeed)) * uLit;
+                vec4 mv = modelViewMatrix * vec4(position, 1.0);
+                gl_PointSize = 0.24 * uPixelRatio * (310.0 / max(1.0, -mv.z)) * uLit;
+                gl_Position = projectionMatrix * mv;
+              }
+            `,
+            fragmentShader: `
+              varying float vTwinkle;
+              void main() {
+                if (vTwinkle < 0.01) discard;
+                float d = length(gl_PointCoord - vec2(0.5));
+                if (d > 0.5) discard;
+                float core = smoothstep(0.22, 0.0, d);
+                float glow = pow(smoothstep(0.5, 0.0, d), 1.9);
+                vec3 col = mix(vec3(1.0, 0.76, 0.28), vec3(1.0, 0.98, 0.85), core);
+                gl_FragColor = vec4(col, min(1.0, (core * 0.95 + glow * 0.55) * vTwinkle));
+              }
+            `
+          })
+        );
+        tree.add(fairyPoints);
+
+        sequentialTreeLights.push({
+          phase: phaseOverride,
+          fairyUniforms,
+          starMat,
+          starHaloMat
+        });
+
+        promenadeGroup.add(tree);
+        registerPolarItem(tree, x, z, { phase: phaseOverride, span: 0.095, dropY: 0.30, foldX: -0.22 });
+        return tree;
+      }
+
+      createBoutiqueChristmasTree(-0.22, -2.38, 1.05, 0.38);
+      createBoutiqueChristmasTree(0.75, -2.12, 0.88, 0.44);
+      createBoutiqueChristmasTree(-2.55, 0.85, 0.95, 0.50);
+      createBoutiqueChristmasTree(-1.82, 1.98, 1.12, 0.56);
+      createBoutiqueChristmasTree(2.42, -1.25, 0.92, 0.60);
+
+      // 6C. Classic Parisian Haussmann Streetlamps with Glowing Champagne Lanterns
+      const lampHalos = [];
+      function createParisianStreetlamp(x, z, rotY, phaseOverride) {
+        const lamp = new THREE.Group();
+        lamp.position.set(x, 0.10, z);
+        lamp.rotation.y = rotY;
+
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.072, 0.24, 10), towerIronMat);
+        base.position.y = 0.12;
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.036, 0.92, 10), towerIronMat);
+        post.position.y = 0.68;
+        post.castShadow = true;
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.011, 6, 12), brassMat);
+        collar.rotation.x = Math.PI / 2;
+        collar.position.y = 1.08;
+
+        // Hexagonal glass lantern head (switches on sequentially as turntable reveals each lamp!)
+        const glassBulbMat = new THREE.MeshBasicMaterial({ color: 0xffe4ad, transparent: true, opacity: 0.0 });
+        const lanternGlass = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.078, 0.052, 0.18, 6),
+          glassBulbMat
+        );
+        lanternGlass.position.y = 1.21;
+
+        const lanternCap = new THREE.Mesh(new THREE.ConeGeometry(0.098, 0.09, 6), towerIronMat);
+        lanternCap.position.y = 1.34;
+        const snowTip = new THREE.Mesh(new THREE.ConeGeometry(0.082, 0.04, 6), snowCapMat);
+        snowTip.position.y = 1.38;
+
+        // Soft warm glow halo sphere around lantern
+        const haloMat = new THREE.MeshBasicMaterial({
+          color: 0xffc663,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const halo = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), haloMat);
+        halo.position.y = 1.21;
+        lampHalos.push(halo);
+
+        sequentialLampLights.push({
+          phase: phaseOverride,
+          glassBulbMat,
+          haloMat
+        });
+
+        lamp.add(base, post, collar, lanternGlass, lanternCap, snowTip, halo);
+        promenadeGroup.add(lamp);
+        registerPolarItem(lamp, x, z, { phase: phaseOverride, span: 0.085, dropY: 0.24, foldX: -0.35 });
+        return lamp;
+      }
+
+      createParisianStreetlamp(-0.68, -1.68, 0.2, 0.40);
+      createParisianStreetlamp(0.42, -1.42, -0.4, 0.46);
+      createParisianStreetlamp(-1.95, 0.58, 1.1, 0.52);
+      createParisianStreetlamp(-0.85, 1.55, 0.8, 0.58);
+      createParisianStreetlamp(2.22, -0.58, -0.9, 0.62);
+      createParisianStreetlamp(0.65, 2.38, 0.3, 0.65);
+
+      // 6D. Golden Wrought-Iron Perimeter Railings curving along the Parisian promenade
+      function addCurvedGoldRailing(startAng, endAng, radius, segments, basePhase) {
+        const railGroup = new THREE.Group();
+        const yRail = 0.28;
+        const pts = [];
+        for (let i = 0; i <= segments; i++) {
+          const a = startAng + (i / segments) * (endAng - startAng);
+          const px = Math.cos(a) * radius;
+          const pz = Math.sin(a) * radius;
+          pts.push(new THREE.Vector3(px, yRail, pz));
+
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.015, 0.24, 6), brassMat);
+          post.position.set(px, 0.18, pz);
+          railGroup.add(post);
+
+          const finial = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), brassMat);
+          finial.position.set(px, 0.31, pz);
+          railGroup.add(finial);
+        }
+        const topBar = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), segments * 3, 0.011, 6, false),
+          brassMat
+        );
+        railGroup.add(topBar);
+        promenadeGroup.add(railGroup);
+        registerPolarItem(railGroup, Math.cos((startAng + endAng) * 0.5) * radius, Math.sin((startAng + endAng) * 0.5) * radius, {
+          phase: basePhase,
+          span: 0.10,
+          dropY: 0.18
+        });
+      }
+
+      addCurvedGoldRailing(-2.25, -0.55, 3.30, 12, 0.42);
+      addCurvedGoldRailing(1.55, 2.75, 3.30, 10, 0.54);
+
+      // =========================================================================
+      // 7. ACT III (240°—360°): FRENCH CIRCULAR WALTZ STAGE & RESERVED GLB COUPLE HOOK
+      // =========================================================================
+      const danceStageGroup = new THREE.Group();
+      danceStageGroup.name = 'danceStageGroup';
+      danceStageGroup.position.set(1.12, 0.11, 0.62);
+      platterGroup.add(danceStageGroup);
+
+      // Elevated circular marble & champagne-gold ballroom plinth
+      const stageOuterStep = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.48, 1.56, 0.10, 64),
+        limestoneMat
+      );
+      stageOuterStep.position.y = 0.05;
+      stageOuterStep.castShadow = true;
+      stageOuterStep.receiveShadow = true;
+      danceStageGroup.add(stageOuterStep);
+
+      const stageGoldRim = new THREE.Mesh(
+        new THREE.TorusGeometry(1.48, 0.028, 12, 72),
+        brassMat
+      );
+      stageGoldRim.rotation.x = Math.PI / 2;
+      stageGoldRim.position.y = 0.105;
+      danceStageGroup.add(stageGoldRim);
+
+      const marbleFloorMat = new THREE.MeshStandardMaterial({
+        map: makeBallroomMarbleTexture(),
+        roughness: 0.16,
+        metalness: 0.28,
+        envMapIntensity: 1.5
+      });
+      const stageFloor = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.42, 1.44, 0.07, 64),
+        marbleFloorMat
+      );
+      stageFloor.position.y = 0.115;
+      stageFloor.receiveShadow = true;
+      danceStageGroup.add(stageFloor);
+
+      // Ornate Golden Wrought-Iron Balustrade enclosing 255° of the ballroom (open entrance facing the snowy steps)
+      const stageBalustrade = new THREE.Group();
+      const balStart = -1.25, balEnd = 3.20, balSegs = 22, balR = 1.44;
+      const balPtsTop = [], balPtsMid = [];
+      for (let i = 0; i <= balSegs; i++) {
+        const a = balStart + (i / balSegs) * (balEnd - balStart);
+        const bx = Math.cos(a) * balR;
+        const bz = Math.sin(a) * balR;
+        balPtsTop.push(new THREE.Vector3(bx, 0.42, bz));
+        balPtsMid.push(new THREE.Vector3(bx, 0.26, bz));
+
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.014, 0.28, 6), brassMat);
+        post.position.set(bx, 0.28, bz);
+        post.castShadow = true;
+        stageBalustrade.add(post);
+
+        if (i % 3 === 0 || i === balSegs) {
+          const finial = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), brassMat);
+          finial.position.set(bx, 0.44, bz);
+          stageBalustrade.add(finial);
+        }
+      }
+      stageBalustrade.add(
+        new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(balPtsTop), 44, 0.013, 8, false), brassMat),
+        new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(balPtsMid), 44, 0.008, 6, false), brassMat)
+      );
+      danceStageGroup.add(stageBalustrade);
+
+      // 12 Warm Champagne Rim Footlights around the circular dance stage (ignite in Act III: 240°-360°)
+      const stageBulbMat = new THREE.MeshBasicMaterial({ color: 0xffe6b0, transparent: true, opacity: 0.0 });
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), stageBulbMat);
+        bulb.position.set(Math.cos(a) * 1.39, 0.165, Math.sin(a) * 1.39);
+        danceStageGroup.add(bulb);
+      }
+
+      // Soft Champagne Spotlight Cone & Floor Halo highlighting the Waltz Performance Space
+      const stageSpotMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        uniforms: { uIntensity: { value: 0.0 } },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+        `,
+        fragmentShader: `
+          uniform float uIntensity;
+          varying vec2 vUv;
+          void main() {
+            float fade = pow(vUv.y, 1.45) * smoothstep(0.0, 0.25, vUv.y);
+            gl_FragColor = vec4(1.0, 0.88, 0.64, fade * 0.13 * uIntensity);
+          }
+        `
+      });
+      const stageSpotCone = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 1.15, 2.35, 28, 1, true), stageSpotMat);
+      stageSpotCone.position.y = 1.32;
+      danceStageGroup.add(stageSpotCone);
+
+      const stageWarmLight = new THREE.PointLight(0xffd694, 0.0, 5.4, 1.0);
+      stageWarmLight.position.set(0, 1.35, 0);
+      danceStageGroup.add(stageWarmLight);
+
+      // Register danceStageGroup to unfold cleanly in late Act II -> Act III
+      registerPolarItem(danceStageGroup, 1.12, 0.62, { phase: 0.58, span: 0.12, dropY: 0.22 });
+
+      const dancingCoupleGroup = new THREE.Group();
+      dancingCoupleGroup.name = 'dancingCoupleGroup';
+      dancingCoupleGroup.position.set(0, 0.155, 0);
+      danceStageGroup.add(dancingCoupleGroup);
+
+      // =========================================================================
+      // 7B. ORIGINAL HYPER3D 3D ANIMATED COUPLE (12s SEAMLESS LOOPING OPEN DANCE)
+      // =========================================================================
+      const couplePairPivot = new THREE.Group();
+      couplePairPivot.name = 'couplePairPivot';
+      dancingCoupleGroup.add(couplePairPivot);
+
+      // Soft grounded contact shadows on the midnight marble compass medallion
+      const coupleShadow = new THREE.Mesh(
+        new THREE.CircleGeometry(0.62, 32),
+        new THREE.MeshBasicMaterial({ color: 0x03050c, transparent: true, opacity: 0.42, depthWrite: false })
+      );
+      coupleShadow.rotation.x = -Math.PI / 2;
+      coupleShadow.position.y = 0.006;
+      couplePairPivot.add(coupleShadow);
+
+      // Dedicated Hero Luminous Golden Halo Pool directly framing the dancing couple
+      const heroHaloRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.36, 0.72, 48),
+        new THREE.MeshBasicMaterial({
+          color: 0xffe4a8,
+          transparent: true,
+          opacity: 0.36,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        })
+      );
+      heroHaloRing.rotation.x = -Math.PI / 2;
+      heroHaloRing.position.y = 0.011;
+      couplePairPivot.add(heroHaloRing);
+
+      // Motivated 3-point Hero Ballroom Lighting so Hyper3D faces, tailcoat & floral ballgown shine vividly!
+      const heroKeyLight = new THREE.PointLight(0xffe9c2, 0.0, 4.8, 1.0);
+      heroKeyLight.position.set(0.35, 1.65, 1.15);
+      couplePairPivot.add(heroKeyLight);
+
+      const heroFillLight = new THREE.PointLight(0xaac4f0, 0.0, 4.2, 1.0);
+      heroFillLight.position.set(-1.05, 1.35, 0.75);
+      couplePairPivot.add(heroFillLight);
+
+      const heroRimLight = new THREE.PointLight(0xffcb78, 0.0, 4.5, 1.0);
+      heroRimLight.position.set(0.0, 1.75, -1.15);
+      couplePairPivot.add(heroRimLight);
+
+      // Container for the 3D Hyper3D skeletal character GLB
+      const importedGlbRoot = new THREE.Group();
+      importedGlbRoot.name = 'hyper3dCoupleRoot';
+      couplePairPivot.add(importedGlbRoot);
+      let glbMixer = null;
+      let coupleLoaded = false;
+
+      function mountCoupleGLTF(gltf, label) {
+        while (importedGlbRoot.children.length > 0) {
+          importedGlbRoot.remove(importedGlbRoot.children[0]);
+        }
+        if (glbMixer) {
+          glbMixer.stopAllAction();
+          glbMixer = null;
+        }
+
+        const model = gltf.scene;
+        // Hero scale: Gentleman ~1.28 units, Lady ~1.21 units on the 1.42-radius circular ballroom!
+        // Both rigs already have feet grounded cleanly at y = 0 and centered around (0, 0, 0).
+        const COUPLE_SCALE = 0.68;
+        model.scale.setScalar(COUPLE_SCALE);
+        model.position.set(0, 0, 0);
+        // Orient the couple's open 3/4 audience side gracefully toward the main viewer camera
+        model.rotation.y = 0.36;
+
+        model.traverse((node) => {
+          if (node.isMesh) {
+            node.castShadow = true;
+            node.receiveShadow = true;
+            node.frustumCulled = false; // Prevent skinned mesh clipping at close orbit angles
+            if (node.material) {
+              const mats = Array.isArray(node.material) ? node.material : [node.material];
+              mats.forEach((mat) => {
+                // Enhance subtle satin/porcelain/wool light response without altering original Hyper3D textures
+                if ('envMapIntensity' in mat) mat.envMapIntensity = 0.82;
+                if ('roughness' in mat && mat.roughness > 0.85) mat.roughness = 0.76;
+                mat.needsUpdate = true;
+              });
+            }
+          }
+        });
+
+        importedGlbRoot.add(model);
+
+        if (gltf.animations && gltf.animations.length > 0) {
+          glbMixer = new THREE.AnimationMixer(model);
+          gltf.animations.forEach((clip) => {
+            const action = glbMixer.clipAction(clip);
+            action.setLoop(THREE.LoopRepeat, Infinity);
+            action.play();
+          });
+          // Evaluate initial frame immediately
+          glbMixer.update(0);
+        }
+        coupleLoaded = true;
+        if (label) showToast('3D dancers loaded: ' + label);
+      }
+
+      // Auto-load the production Hyper3D 12s looping Open Dance GLB
+      const gltfLoader = new GLTFLoader();
+      gltfLoader.load(
+        './assets/noel_paris_hyper3d_dance.glb',
+        (gltf) => {
+          mountCoupleGLTF(gltf, '');
+          console.info('NOEL_PARIS_HYPER3D_LOADED', {
+            clips: gltf.animations ? gltf.animations.length : 0,
+            duration: gltf.animations && gltf.animations[0] ? gltf.animations[0].duration : 0
+          });
+        },
+        undefined,
+        (err) => {
+          console.error('Failed to load Hyper3D couple GLB:', err);
+          showToast('Could not load the dancer model');
+        }
+      );
+
+      // Couple emerges smoothly right as Act III (240°-360°) ballroom lights turn on
+      dancingCoupleGroup.visible = false;
+
+      // Expose clean public integration & QA hook
+      window.NOEL_PARIS_STAGE = {
+        scene,
+        camera,
+        camState,
+        platterGroup,
+        eiffelGroup,
+        danceStageGroup,
+        dancingCoupleGroup,
+        isCoupleLoaded: () => coupleLoaded,
+        getMixer: () => glbMixer
+      };
+
+      // =========================================================================
+      // 8. 100%-GPU LARGE CRYSTALLINE SNOWFALL WITH REAL-TIME DENSITY SLIDER
+      // =========================================================================
+      const maxSnowCount = 2400;
+      let activeSnowCount = 1100;
+      const snPos = new Float32Array(maxSnowCount * 3);
+      const snParams = new Float32Array(maxSnowCount * 4); // (speed, driftPhase, largeSize, swayAmp)
+      for (let i = 0; i < maxSnowCount; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(Math.random()) * 5.6;
+        snPos[i * 3] = Math.cos(a) * r;
+        snPos[i * 3 + 1] = Math.random() * 6.5;
+        snPos[i * 3 + 2] = Math.sin(a) * r;
+        snParams[i * 4] = 0.26 + Math.random() * 0.44;
+        snParams[i * 4 + 1] = Math.random() * Math.PI * 2;
+        // Noticeably larger individual snowflakes for rich winter bokeh & crisp crystalline shape
+        snParams[i * 4 + 2] = 0.28 + Math.random() * 0.36;
+        snParams[i * 4 + 3] = 0.20 + Math.random() * 0.38;
+      }
+
+      const snGeo = new THREE.BufferGeometry();
+      snGeo.setAttribute('position', new THREE.BufferAttribute(snPos, 3));
+      snGeo.setAttribute('aParams', new THREE.BufferAttribute(snParams, 4));
+      snGeo.setDrawRange(0, activeSnowCount);
+
+      const snowUniforms = {
+        uTime: { value: 0 },
+        uDensity: { value: 0.0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio, 1.5) }
+      };
+
+      const snowPoints = new THREE.Points(
+        snGeo,
+        new THREE.ShaderMaterial({
+          uniforms: snowUniforms,
+          transparent: true,
+          depthWrite: false,
+          vertexShader: `
+            attribute vec4 aParams;
+            uniform float uTime;
+            uniform float uDensity;
+            uniform float uPixelRatio;
+            varying float vAlpha;
+            varying float vRot;
+            void main() {
+              float y = mod(position.y - uTime * aParams.x, 6.5) + 0.12;
+              float x = position.x + sin(uTime * 0.85 + aParams.y + y * 0.55) * aParams.w;
+              float z = position.z + cos(uTime * 0.72 + aParams.y + y * 0.48) * aParams.w;
+              float topFade = smoothstep(6.6, 5.4, y);
+              float botFade = smoothstep(0.12, 0.72, y);
+              vAlpha = topFade * botFade * uDensity * 0.92;
+              vRot = aParams.y + uTime * 0.65;
+
+              vec4 mv = modelViewMatrix * vec4(x, y, z, 1.0);
+              gl_PointSize = aParams.z * uPixelRatio * (350.0 / max(1.0, -mv.z)) * (0.45 + 0.55 * uDensity);
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            varying float vAlpha;
+            varying float vRot;
+            void main() {
+              if (vAlpha < 0.01) discard;
+              vec2 uv = gl_PointCoord - vec2(0.5);
+              float d = length(uv);
+              if (d > 0.5) discard;
+              // Rotate UV & sculpt a delicate 6-point snowflake crystal + soft glow halo
+              float c = cos(vRot), s = sin(vRot);
+              vec2 ruv = vec2(uv.x * c - uv.y * s, uv.x * s + uv.y * c);
+              float ang = atan(ruv.y, ruv.x);
+              float star6 = 0.55 + 0.45 * pow(abs(cos(ang * 3.0)), 4.0);
+              float crystal = smoothstep(0.46 * star6, 0.14 * star6, d);
+              float softHalo = pow(smoothstep(0.5, 0.0, d), 2.0) * 0.45;
+              float alpha = min(1.0, (crystal * 0.85 + softHalo)) * vAlpha;
+              gl_FragColor = vec4(0.95, 0.98, 1.0, alpha);
+            }
+          `
+        })
+      );
+      snowPoints.frustumCulled = false;
+      platterGroup.add(snowPoints);
+
+      // =========================================================================
+      // 9. PARISIAN CHRISTMAS MECHANICAL WALTZ ENGINE (3/4 CELESTA + HARP + STRINGS)
+      // =========================================================================
+      const music = {
+        ctx: null,
+        masterGain: null,
+        reverbNode: null,
+        enabled: false,
+        volume: 0.72,
+        stepIdx: 0,
+        nextNoteTime: 0,
+        bpm: 120
+      };
+
+      function midiToFreq(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+      }
+
+      // 16-bar 3/4 Parisian Christmas Waltz in G Major / E Minor (romantic French music-box progression)
+      const parisWaltz = [
+        { bass: 55, chord: [62, 67, 71], mel: [79, 78, 79] }, // Gmaj7
+        { bass: 52, chord: [59, 64, 67], mel: [83, 0,  79] }, // Em7
+        { bass: 48, chord: [60, 64, 67], mel: [76, 78, 79] }, // Cmaj7
+        { bass: 50, chord: [62, 66, 69], mel: [78, 0,  74] }, // D7
+        { bass: 59, chord: [62, 66, 71], mel: [81, 79, 78] }, // Bm7
+        { bass: 52, chord: [59, 64, 67], mel: [76, 0,  71] }, // Em9
+        { bass: 57, chord: [60, 64, 69], mel: [74, 72, 71] }, // Am7
+        { bass: 50, chord: [62, 66, 72], mel: [74, 0,  0]  }, // D9sus
+        { bass: 55, chord: [62, 67, 71], mel: [79, 81, 83] }, // Gmaj7
+        { bass: 54, chord: [62, 66, 69], mel: [86, 0,  83] }, // D/F#
+        { bass: 52, chord: [59, 64, 67], mel: [81, 79, 76] }, // Em7
+        { bass: 48, chord: [60, 64, 71], mel: [79, 0,  76] }, // Cmaj7
+        { bass: 57, chord: [60, 64, 69], mel: [76, 74, 72] }, // Am7
+        { bass: 50, chord: [62, 66, 69], mel: [74, 78, 81] }, // D7
+        { bass: 48, chord: [60, 64, 67], mel: [79, 76, 74] }, // Cmaj7
+        { bass: 55, chord: [62, 67, 71], mel: [79, 0,  0]  }  // Gmaj7 resolve
+      ];
+
+      function createHallImpulse(ctx, duration = 2.6, decay = 2.5) {
+        const rate = ctx.sampleRate;
+        const len = Math.floor(rate * duration);
+        const buf = ctx.createBuffer(2, len, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay) * 0.44;
+          }
+        }
+        return buf;
+      }
+
+      function initAudio() {
+        if (music.ctx) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        music.ctx = ctx;
+
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.ratio.value = 3;
+        comp.connect(ctx.destination);
+
+        const master = ctx.createGain();
+        master.gain.value = 0.0;
+        master.connect(comp);
+        music.masterGain = master;
+
+        const conv = ctx.createConvolver();
+        conv.buffer = createHallImpulse(ctx);
+        const revGain = ctx.createGain();
+        revGain.gain.value = 0.38;
+        conv.connect(revGain);
+        revGain.connect(master);
+        music.reverbNode = conv;
+
+        // Warm subtle vinyl crackle
+        const bufLen = ctx.sampleRate * 3;
+        const cBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+        const cData = cBuf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) {
+          cData[i] = (Math.random() * 2 - 1) * 0.007 + (Math.random() > 0.9995 ? (Math.random() * 2 - 1) * 0.2 : 0);
+        }
+        const crackleSrc = ctx.createBufferSource();
+        crackleSrc.buffer = cBuf;
+        crackleSrc.loop = true;
+        const cFilt = ctx.createBiquadFilter();
+        cFilt.type = 'bandpass';
+        cFilt.frequency.value = 2100;
+        cFilt.Q.value = 0.7;
+        const cGain = ctx.createGain();
+        cGain.gain.value = 0.28;
+        crackleSrc.connect(cFilt);
+        cFilt.connect(cGain);
+        cGain.connect(master);
+        crackleSrc.start();
+
+        music.nextNoteTime = ctx.currentTime + 0.08;
+      }
+
+      function playNeedleDrop() {
+        if (!music.ctx || !music.enabled) return;
+        const ctx = music.ctx, now = ctx.currentTime;
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(112, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+        g.gain.setValueAtTime(0.20, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        osc.connect(g);
+        g.connect(music.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      function triggerCelesta(freq, time, dur, vel) {
+        const ctx = music.ctx;
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+        o1.type = 'sine';
+        o2.type = 'triangle';
+        o1.frequency.setValueAtTime(freq, time);
+        o2.frequency.setValueAtTime(freq * 2.0, time);
+        const g = ctx.createGain(), g2 = ctx.createGain();
+        g2.gain.value = 0.14;
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(vel, time + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        o1.connect(g);
+        o2.connect(g2);
+        g2.connect(g);
+        g.connect(music.masterGain);
+        g.connect(music.reverbNode);
+        o1.start(time); o2.start(time);
+        o1.stop(time + dur + 0.04); o2.stop(time + dur + 0.04);
+      }
+
+      function triggerStringWarmth(freq, time, dur, vel) {
+        const ctx = music.ctx;
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, time);
+        const filt = ctx.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(320 + state.reveal * 420, time);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(vel * (0.35 + 0.65 * state.reveal), time + dur * 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(music.reverbNode);
+        g.connect(music.masterGain);
+        osc.start(time);
+        osc.stop(time + dur + 0.06);
+      }
+
+      function scheduleParisWaltz() {
+        if (!music.ctx || !music.enabled || !state.playing) return;
+        const beatDur = 60 / music.bpm;
+        while (music.nextNoteTime < music.ctx.currentTime + 0.16) {
+          const bar = Math.floor(music.stepIdx / 3) % parisWaltz.length;
+          const beat = music.stepIdx % 3;
+          const info = parisWaltz[bar];
+          const t = music.nextNoteTime;
+
+          if (beat === 0) {
+            triggerCelesta(midiToFreq(info.bass), t, beatDur * 2.6, 0.11);
+            triggerStringWarmth(midiToFreq(info.bass - 12), t, beatDur * 2.9, 0.042);
+          } else {
+            info.chord.forEach((m, idx) => triggerCelesta(midiToFreq(m), t + idx * 0.022, 1.1, 0.038));
+          }
+          const mel = info.mel[beat];
+          if (mel > 0) {
+            triggerCelesta(midiToFreq(mel), t + 0.01, beatDur * 1.9, 0.092);
+            if (state.reveal > 0.66 && beat === 0) {
+              triggerCelesta(midiToFreq(mel + 12), t + 0.035, 1.35, 0.030);
+            }
+          }
+          music.nextNoteTime += beatDur;
+          music.stepIdx++;
+        }
+      }
+
+      // =========================================================================
+      // 10. UNIFIED THREE-ACT TIMELINE (0°—360°) & INTERACTIVE HUD WIRING
+      // =========================================================================
+      const state = {
+        playing: true,
+        spinning: true,
+        reveal: 0.0, // 0.0 -> 1.0 maps 1:1 to 0° -> 360°
+        manualScrub: false,
+        elapsed: 0
+      };
+
+      const actTitleEl = document.getElementById('act-title');
+      const actDegEl = document.getElementById('act-deg');
+      const stageLabelEl = document.getElementById('stage-label');
+      const revealPctEl = document.getElementById('reveal-pct');
+      const revealSlider = document.getElementById('reveal-slider');
+      const btnPlay = document.getElementById('btn-play');
+      const iconPlay = document.getElementById('icon-play');
+      const btnReplay = document.getElementById('btn-replay');
+      const btnSpin = document.getElementById('btn-spin');
+      const btnAudio = document.getElementById('btn-audio');
+      const audioLabel = document.getElementById('audio-label');
+      const volSlider = document.getElementById('vol-slider');
+      const snowSlider = document.getElementById('snow-slider');
+      const snowCountLabel = document.getElementById('snow-count');
+      const btnImportGlb = document.getElementById('btn-import-glb');
+      const glbFileInput = document.getElementById('glb-file-input');
+      const toastTip = document.getElementById('toast-tip');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastTip.textContent = msg;
+        toastTip.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastTip.classList.remove('show'), 3200);
+      }
+
+      snowSlider.addEventListener('input', (e) => {
+        activeSnowCount = Number(e.target.value);
+        snowCountLabel.textContent = String(activeSnowCount);
+        snGeo.setDrawRange(0, activeSnowCount);
+      });
+
+      btnImportGlb.addEventListener('click', () => {
+        glbFileInput.click();
+      });
+
+      const btnCamView = document.getElementById('btn-cam-view');
+      let camPreset = 'overview';
+      function setCameraPreset(mode) {
+        camPreset = mode;
+        if (mode === 'couple') {
+          // Focus gracefully on the open front of the circular ballroom with Eiffel Tower behind the couple
+          camState.goalRadius = 4.6;
+          camState.goalPhi = 1.20;
+          camState.goalTargetY = 0.72;
+          camState.goalTheta = platterGroup.rotation.y + 0.96;
+          btnCamView.textContent = 'Overview';
+        } else {
+          camState.goalRadius = window.innerWidth < 720 ? 17.5 : 14.2;
+          camState.goalPhi = 1.00;
+          camState.goalTargetY = 1.05;
+          btnCamView.textContent = 'Dance Floor';
+        }
+      }
+      btnCamView.addEventListener('click', () => {
+        setCameraPreset(camPreset === 'overview' ? 'couple' : 'overview');
+      });
+      window.NOEL_PARIS_STAGE.setCameraPreset = setCameraPreset;
+
+      // Mobile initial framing so entire turntable fits comfortably on portrait phone screens
+      if (window.innerWidth < 720) {
+        camState.radius = camState.goalRadius = 17.8;
+        camState.phi = camState.goalPhi = 0.96;
+      }
+
+      glbFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const loader = new GLTFLoader();
+          loader.parse(ev.target.result, '', (gltf) => {
+            mountCoupleGLTF(gltf, file.name);
+            if (state.reveal < 0.92) {
+              state.reveal = 1.0;
+              revealSlider.value = '1000';
+              applyPolarReveal(1.0);
+            }
+          }, () => {
+            showToast('Could not parse the GLB file — make sure it is valid');
+          });
+        };
+        reader.readAsArrayBuffer(file);
+        e.target.value = '';
+      });
+
+      function easeOutBack(t) {
+        const c1 = 1.32;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function updateActReadout(r) {
+        const deg = Math.round(r * 360);
+        actDegEl.textContent = deg + '°';
+        revealPctEl.textContent = deg + '°';
+        if (deg < 120) {
+          actTitleEl.textContent = 'Act I · The Eiffel Tower Rises';
+          stageLabelEl.textContent = '0°–120° · Stylus drops, snowfield unfolds, Eiffel trusses light up';
+        } else if (deg < 240) {
+          actTitleEl.textContent = 'Act II · Christmas Garden & Snowfall';
+          stageLabelEl.textContent = '120°–240° · Steps, Parisian street lamps, Christmas trees and dance floor rise';
+        } else if (deg < 360) {
+          actTitleEl.textContent = 'Act III · Ballroom Waltz & Tower Sparkle';
+          stageLabelEl.textContent = '240°–360° · Ballroom lights on as the couple begins to dance';
+        } else {
+          actTitleEl.textContent = 'Paris Christmas Night · Full Loop';
+          stageLabelEl.textContent = '360° · Fully unfolded — the couple dances, the tower sparkles and snow keeps falling';
+        }
+      }
+
+      function applyPolarReveal(r) {
+        snowGroundUniforms.uReveal.value = r;
+        towerSparkleUniforms.uReveal.value = r;
+        updateActReadout(r);
+
+        // Stylus drops onto vinyl cleanly during the opening degrees of Act I
+        const armEngage = Math.min(1, r * 9.0);
+        armSwingGroup.rotation.y = -0.34 + armEngage * 0.24;
+        armSwingGroup.rotation.x = -0.05 + armEngage * 0.05;
+
+        // Unfold all registered architectural items in strict three-act polar order
+        for (let i = 0; i < polarItems.length; i++) {
+          const item = polarItems[i];
+          const raw = (r * 1.04 - item.phase) / item.span;
+          const t = Math.max(0, Math.min(1, raw));
+          if (t <= 0.001) {
+            item.mesh.visible = false;
+          } else {
+            item.mesh.visible = true;
+            const eFold = easeOutCubic(t);
+            const eScale = easeOutBack(t);
+            if (item.scaleYOnly) {
+              item.mesh.scale.set(
+                item.baseScale.x * (0.85 + 0.15 * eFold),
+                item.baseScale.y * Math.max(0.001, eFold),
+                item.baseScale.z * (0.85 + 0.15 * eFold)
+              );
+            } else {
+              item.mesh.scale.set(
+                item.baseScale.x * Math.max(0.001, eScale),
+                item.baseScale.y * Math.max(0.001, eScale),
+                item.baseScale.z * Math.max(0.001, eScale)
+              );
+            }
+            item.mesh.position.y = item.baseY - (1 - eFold) * item.dropY;
+            item.mesh.rotation.x = item.baseRotX + (1 - eFold) * item.foldX;
+            item.mesh.rotation.z = item.baseRotZ + (1 - eFold) * item.foldZ;
+          }
+        }
+
+        // Act I: Parisian Golden Eiffel Tower floodlights & warm iron emissive ramp up
+        const towerLit = Math.max(0, Math.min(1, (r - 0.04) / 0.30));
+        towerWarmLight.intensity = 4.6 * towerLit;
+        towerUpperLight.intensity = 3.2 * Math.max(0, Math.min(1, (r - 0.15) / 0.22));
+        towerIronMat.emissiveIntensity = 0.62 * towerLit;
+        towerChampagneMat.emissiveIntensity = 0.78 * towerLit;
+        beaconMat.uniforms.uIntensity.value = Math.max(0, Math.min(1, (r - 0.30) / 0.18));
+
+        // Act II (120°—240°): Each Christmas tree & Parisian streetlamp lights up ONE BY ONE as turntable sweeps past!
+        for (let i = 0; i < sequentialTreeLights.length; i++) {
+          const tl = sequentialTreeLights[i];
+          const lit = Math.max(0, Math.min(1, (r * 1.04 - (tl.phase + 0.03)) / 0.07));
+          tl.fairyUniforms.uLit.value = lit;
+          tl.starMat.opacity = 0.15 + 0.85 * lit;
+          tl.starHaloMat.opacity = 0.34 * lit;
+        }
+        for (let i = 0; i < sequentialLampLights.length; i++) {
+          const ll = sequentialLampLights[i];
+          const lit = Math.max(0, Math.min(1, (r * 1.04 - (ll.phase + 0.025)) / 0.06));
+          ll.glassBulbMat.opacity = lit;
+          ll.haloMat.opacity = 0.30 * lit;
+        }
+
+        // Snowfall gradually intensifies from light dusting to full romantic Parisian snow
+        const snowRamp = Math.max(0, Math.min(1, (r - 0.28) / 0.42));
+        snowUniforms.uDensity.value = snowRamp;
+
+        // Act III (240°—360°): Ballroom dance stage lights, golden Eiffel sparkle show & dancing couple appear!
+        const act3 = Math.max(0, Math.min(1, (r - 0.66) / 0.24));
+        stageBulbMat.opacity = act3;
+        stageSpotMat.uniforms.uIntensity.value = act3;
+        stageWarmLight.intensity = 2.6 * act3;
+        heroKeyLight.intensity = 3.2 * act3;
+        heroFillLight.intensity = 1.7 * act3;
+        heroRimLight.intensity = 2.6 * act3;
+        towerSparkleUniforms.uShowActive.value = act3;
+
+        if (act3 <= 0.01) {
+          dancingCoupleGroup.visible = false;
+        } else {
+          dancingCoupleGroup.visible = true;
+          const cScale = easeOutCubic(act3);
+          dancingCoupleGroup.scale.setScalar(0.2 + 0.8 * cScale);
+          dancingCoupleGroup.position.y = 0.155 - (1 - cScale) * 0.14;
+        }
+      }
+
+      function updatePlayButton() {
+        btnPlay.classList.toggle('active', state.playing);
+        iconPlay.innerHTML = state.playing
+          ? '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>'
+          : '<polygon points="6,4 20,12 6,20"></polygon>';
+      }
+
+      btnPlay.addEventListener('click', () => {
+        state.playing = !state.playing;
+        updatePlayButton();
+        if (state.playing && music.ctx && music.enabled) {
+          music.nextNoteTime = music.ctx.currentTime + 0.05;
+        }
+      });
+
+      btnReplay.addEventListener('click', () => {
+        state.reveal = 0;
+        state.playing = true;
+        state.manualScrub = false;
+        revealSlider.value = '0';
+        updatePlayButton();
+        applyPolarReveal(0);
+        if (music.enabled && music.ctx) {
+          music.stepIdx = 0;
+          music.nextNoteTime = music.ctx.currentTime + 0.22;
+          playNeedleDrop();
+        }
+      });
+
+      revealSlider.addEventListener('pointerdown', () => { state.manualScrub = true; });
+      revealSlider.addEventListener('pointerup', () => { state.manualScrub = false; });
+      revealSlider.addEventListener('input', (e) => {
+        state.reveal = Number(e.target.value) / 1000;
+        applyPolarReveal(state.reveal);
+      });
+
+      btnSpin.addEventListener('click', () => {
+        state.spinning = !state.spinning;
+        btnSpin.classList.toggle('active', state.spinning);
+      });
+
+      btnAudio.addEventListener('click', () => {
+        initAudio();
+        if (music.ctx && music.ctx.state === 'suspended') music.ctx.resume();
+        music.enabled = !music.enabled;
+        btnAudio.classList.toggle('active', music.enabled);
+        audioLabel.textContent = music.enabled ? 'Waltz Playing' : 'Christmas Waltz';
+        if (music.masterGain && music.ctx) {
+          music.masterGain.gain.setTargetAtTime(music.enabled ? music.volume : 0.0, music.ctx.currentTime, 0.14);
+          if (music.enabled) {
+            music.nextNoteTime = music.ctx.currentTime + 0.10;
+            playNeedleDrop();
+          }
+        }
+      });
+
+      volSlider.addEventListener('input', (e) => {
+        music.volume = Number(e.target.value) / 100;
+        if (music.enabled && music.masterGain && music.ctx) {
+          music.masterGain.gain.setTargetAtTime(music.volume, music.ctx.currentTime, 0.06);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Initialize at 0° so the three-act Parisian Christmas mechanical unfolding plays from the start
+      window.NOEL_PARIS_STAGE.setReveal = (r) => {
+        state.reveal = Math.max(0, Math.min(1, r));
+        revealSlider.value = String(Math.round(state.reveal * 1000));
+        applyPolarReveal(state.reveal);
+      };
+      window.NOEL_PARIS_STAGE.setSpin = (on) => {
+        state.spinning = !!on;
+        btnSpin.classList.toggle('active', state.spinning);
+      };
+      window.NOEL_PARIS_STAGE.setPlatterAngle = (rad) => {
+        platterGroup.rotation.y = rad;
+      };
+      window.NOEL_PARIS_STAGE.seekDance = (sec) => {
+        if (glbMixer) glbMixer.setTime(sec);
+      };
+      window.NOEL_PARIS_STAGE.updateCameraImmediate = () => {
+        camState.theta = camState.goalTheta;
+        camState.phi = camState.goalPhi;
+        camState.radius = camState.goalRadius;
+        camState.targetY = camState.goalTargetY;
+        updateCamera(1);
+      };
+      // Follow stage position smoothly when in 'couple' closeup preset!
+      let _manualCamOverride = null;
+      window.NOEL_PARIS_STAGE.setCameraOverride = (pos, target) => {
+        _manualCamOverride = pos && target ? { pos, target } : null;
+      };
+      const _origUpdateCamera = updateCamera;
+      updateCamera = function(dt) {
+        if (_manualCamOverride) {
+          camera.position.set(_manualCamOverride.pos[0], _manualCamOverride.pos[1], _manualCamOverride.pos[2]);
+          camera.lookAt(_manualCamOverride.target[0], _manualCamOverride.target[1], _manualCamOverride.target[2]);
+          return;
+        }
+        const k = 1 - Math.exp(-dt * 6.5);
+        camState.theta += (camState.goalTheta - camState.theta) * k;
+        camState.phi += (camState.goalPhi - camState.phi) * k;
+        camState.radius += (camState.goalRadius - camState.radius) * k;
+        camState.targetY += (camState.goalTargetY - camState.targetY) * k;
+
+        let tx = 0, ty = camState.targetY, tz = 0;
+        if (camPreset === 'couple') {
+          const wp = new THREE.Vector3();
+          dancingCoupleGroup.getWorldPosition(wp);
+          tx = wp.x;
+          ty = wp.y + 0.62;
+          tz = wp.z;
+        }
+        const sinPhi = Math.sin(camState.phi);
+        camera.position.set(
+          tx + camState.radius * sinPhi * Math.sin(camState.theta),
+          ty + camState.radius * Math.cos(camState.phi),
+          tz + camState.radius * sinPhi * Math.cos(camState.theta)
+        );
+        camera.lookAt(tx, ty, tz);
+      };
+
+      applyPolarReveal(0.0);
+      updateCamera(1);
+
+      let lastTime = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (state.playing) {
+          state.elapsed += dt;
+
+          // Unified first-revolution 0°—360° mechanical unfolding over 13.5 seconds
+          if (!state.manualScrub && state.reveal < 1.0) {
+            state.reveal = Math.min(1.0, state.reveal + dt / 13.5);
+            revealSlider.value = String(Math.round(state.reveal * 1000));
+            applyPolarReveal(state.reveal);
+          }
+
+          // Continuous graceful clockwise platter rotation
+          if (state.spinning) {
+            platterGroup.rotation.y -= dt * 0.21;
+          }
+
+          // Eiffel Tower summit beacon slow sweep + silver-white sparkle time
+          beaconGroup.rotation.y += dt * 0.65;
+          towerSparkleUniforms.uTime.value = state.elapsed;
+          snowUniforms.uTime.value = state.elapsed;
+
+          // Update twinkling Christmas tree fairy lights
+          for (let i = 0; i < sequentialTreeLights.length; i++) {
+            sequentialTreeLights[i].fairyUniforms.uTime.value = state.elapsed;
+          }
+
+          // Advance real 12.0s skeletal Open Dance animation once Act III ballroom lights emerge
+          if (glbMixer && state.reveal >= 0.66) {
+            glbMixer.update(dt);
+          }
+
+          // Subtle golden floor halo breathing pulse synced to 120 BPM 3/4 waltz
+          if (state.reveal >= 0.66) {
+            const beatPulse = 0.5 + 0.5 * Math.sin(state.elapsed * (Math.PI * 2 / 1.5));
+            heroHaloRing.material.opacity = 0.28 + 0.14 * beatPulse;
+          }
+
+          scheduleParisWaltz();
+        }
+
+        updateCamera(dt);
+        renderer.render(scene, camera);
+      }
+
+      // ---------------------------------------------------------------------
+      // Greeting banner (?to=&msg=) + Send as Gift panel
+      // ---------------------------------------------------------------------
+      (function initGiftCard() {
+        const bar = document.getElementById('greet-bar');
+        const textEl = document.getElementById('greet-text');
+        const panel = document.getElementById('gift-panel');
+        const btnGift = document.getElementById('btn-gift');
+        const btnClose = document.getElementById('gift-close');
+        const btnCopy = document.getElementById('gift-copy');
+        const btnReset = document.getElementById('gift-reset');
+        const inputTo = document.getElementById('gift-to');
+        const inputMsg = document.getElementById('gift-msg');
+        const params = new URLSearchParams(window.location.search);
+        const gift = {
+          to: (params.get('to') || '').trim(),
+          msg: (params.get('msg') || '').trim()
+        };
+        const DEFAULT_MSG = 'Merry Christmas';
+
+        function escapeHtml(str) {
+          return str.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function renderGreeting() {
+          const msg = gift.msg || DEFAULT_MSG;
+          if (gift.to) {
+            textEl.innerHTML = 'To <b>' + escapeHtml(gift.to) + '</b> · ' + escapeHtml(msg);
+          } else {
+            textEl.innerHTML = 'To someone special · <b>' + escapeHtml(msg) + '</b>';
+          }
+          inputTo.value = gift.to;
+          inputMsg.value = gift.msg;
+        }
+
+        function buildShareUrl() {
+          const u = new URL(window.location.href);
+          if (gift.to) u.searchParams.set('to', gift.to); else u.searchParams.delete('to');
+          if (gift.msg && gift.msg !== DEFAULT_MSG) u.searchParams.set('msg', gift.msg); else u.searchParams.delete('msg');
+          return u.toString();
+        }
+
+        function syncFromInputs() {
+          gift.to = inputTo.value.trim().slice(0, 24);
+          gift.msg = inputMsg.value.trim().slice(0, 60);
+          renderGreeting();
+        }
+
+        renderGreeting();
+
+        btnGift.addEventListener('click', () => {
+          panel.classList.toggle('open');
+          if (panel.classList.contains('open')) inputTo.focus();
+        });
+        btnClose.addEventListener('click', () => panel.classList.remove('open'));
+        inputTo.addEventListener('input', syncFromInputs);
+        inputMsg.addEventListener('input', syncFromInputs);
+        btnReset.addEventListener('click', () => {
+          gift.to = '';
+          gift.msg = '';
+          renderGreeting();
+        });
+        btnCopy.addEventListener('click', async () => {
+          syncFromInputs();
+          const shareUrl = buildShareUrl();
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            showToast('Gift link copied — send it to someone ✨');
+          } catch (_) {
+            const ta = document.createElement('textarea');
+            ta.value = shareUrl;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand('copy');
+              showToast('Gift link copied — send it to someone ✨');
+            } catch (__) {
+              showToast('Copy the link from your browser address bar');
+            }
+            document.body.removeChild(ta);
+          }
+        });
+      })();
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Free Games — Ember Knight, NEON PULSE, Starlight Merge &amp; The Last Tin</title>
+<meta name="description" content="Free browser games with no download: Ember Knight pixel action platformer, NEON PULSE neon arcade, Starlight Merge cozy merge tycoon and The Last Tin match-3 survival story." />
+<link rel="canonical" href="https://andystark752.github.io/games/" />
+<meta name="theme-color" content="#0b0d18" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Free Games — play in your browser, no download" />
+<meta property="og:description" content="Ember Knight pixel platformer, NEON PULSE arcade, Starlight Merge and The Last Tin — free, quick to learn, phone and desktop." />
+<meta property="og:url" content="https://andystark752.github.io/games/" />
+<meta property="og:image" content="https://andystark752.github.io/games/og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Games — play in your browser, no download" />
+<meta name="twitter:description" content="Ember Knight, NEON PULSE, Starlight Merge and The Last Tin — free browser games." />
+<meta name="twitter:image" content="https://andystark752.github.io/games/og.jpg" />
+<meta name="twitter:site" content="@Harbormark7" />
+<style>
+  :root {
+    --bg: #0b0d18;
+    --bg2: #121530;
+    --card: #151933;
+    --line: #2a2f5a;
+    --text: #f2f3fb;
+    --dim: #a9aecd;
+    --gold: #ffd36e;
+    --pink: #ff6b8b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--text); font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(88, 62, 190, .38), transparent 60%),
+      radial-gradient(800px 500px at 95% 0%, rgba(40, 128, 160, .28), transparent 60%),
+      var(--bg);
+  }
+  .wrap { width: min(1080px, 100% - 36px); margin: 0 auto; padding: 34px 0 48px; }
+  header.site { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 30px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 13px; color: var(--text); text-decoration: none; }
+  .brand i { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 14px var(--gold); display: inline-block; }
+  nav.top { display: flex; gap: 16px; font-size: 12.5px; flex-wrap: wrap; }
+  nav.top a { color: var(--dim); text-decoration: none; border-bottom: 1px solid transparent; padding-bottom: 2px; }
+  nav.top a:hover { color: var(--gold); border-color: var(--gold); }
+  .hero { padding: 8px 0 30px; }
+  .eyebrow { font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+  h1 { font-size: clamp(30px, 5vw, 52px); line-height: 1.08; letter-spacing: -.01em; margin-bottom: 14px; }
+  h1 span { background: linear-gradient(100deg, #ffe8b3, #ff9eb5 55%, #9bc8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { color: var(--dim); font-size: clamp(14px, 1.6vw, 17px); line-height: 1.65; max-width: 640px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 28px; }
+  .card {
+    position: relative;
+    display: flex; flex-direction: column;
+    background: linear-gradient(180deg, rgba(33, 38, 80, .75), rgba(17, 21, 46, .9));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px 20px 18px;
+    text-decoration: none; color: inherit;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    overflow: hidden;
+  }
+  .card:hover { transform: translateY(-3px); border-color: rgba(255, 211, 110, .55); box-shadow: 0 18px 44px rgba(0, 0, 0, .45); }
+  .card .tag { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .card h2 { font-size: 21px; line-height: 1.2; margin-bottom: 8px; }
+  .card p { color: var(--dim); font-size: 13px; line-height: 1.6; margin-bottom: 16px; flex: 1; }
+  .card .go { font-size: 12.5px; font-weight: 600; color: var(--gold); letter-spacing: .04em; }
+  .card.featured { border-color: rgba(255, 211, 110, .45); background: linear-gradient(180deg, rgba(66, 46, 26, .6), rgba(22, 20, 40, .92)); }
+  .card.featured::after { content: "NEW"; position: absolute; top: 16px; right: 16px; font-size: 9.5px; letter-spacing: .16em; color: #1a1205; background: var(--gold); padding: 3px 7px; border-radius: 999px; font-weight: 700; }
+  .banner {
+    margin-top: 26px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 18px 20px; border-radius: 16px;
+    border: 1px solid var(--line); background: rgba(18, 22, 48, .7);
+  }
+  .banner p { color: var(--dim); font-size: 13px; line-height: 1.55; max-width: 560px; }
+  .banner a.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; background: var(--gold); color: #1a1205; font-weight: 700; font-size: 13px; text-decoration: none; white-space: nowrap; }
+  footer { margin-top: 34px; color: var(--dim); font-size: 12px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 18px; }
+  footer a { color: var(--gold); text-decoration: none; border-bottom: 1px solid rgba(255, 211, 110, .35); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="./"><i aria-hidden="true"></i> Free Games</a>
+    <nav class="top" aria-label="Elsewhere">
+      <a href="https://t.me/lasttin_game_bot" target="_blank" rel="noopener">Telegram mini games</a>
+      <a href="https://www.fiverr.com/andystrat" target="_blank" rel="noopener">Custom game / 3D on Fiverr</a>
+      <a href="https://x.com/Harbormark7" target="_blank" rel="noopener">@Harbormark7</a>
+      <a href="../">More free tools</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Play in your browser · no download · free</p>
+    <h1>Small games, <span>big evenings.</span></h1>
+    <p class="lede">Everything here runs in the page, on a phone or a laptop. Pick one and press play — no account, no install, no payment.</p>
+  </section>
+
+  <section class="grid" aria-label="Games">
+    <a class="card featured" href="./ember-knight/">
+      <span class="tag">Pixel action platformer</span>
+      <h2>Ember Knight</h2>
+      <p>Dash, slash and jump through moonlit ruins, free the embers and face the Stone Guardian. 32 colors, 8-bit sound, keyboard or touch.</p>
+      <span class="go">Play Ember Knight →</span>
+    </a>
+
+    <a class="card" href="./neon-pulse/">
+      <span class="tag">Neon arcade</span>
+      <h2>NEON PULSE: Grid Defense</h2>
+      <p>Tap the lit cells, chain combos and hold the core for ten waves. A one-minute-to-learn arcade that works offline.</p>
+      <span class="go">Play NEON PULSE →</span>
+    </a>
+
+    <a class="card" href="./starlight-merge/">
+      <span class="tag">Cozy merge &amp; idle tycoon</span>
+      <h2>Starlight Merge</h2>
+      <p>Merge starlight seeds into sky castles, fill customer orders and climb the weekly leaderboard — one hand, a few minutes at a time.</p>
+      <span class="go">Play Starlight Merge →</span>
+    </a>
+
+    <a class="card" href="./last-tin-apocalypse/">
+      <span class="tag">Match-3 survival story</span>
+      <h2>The Last Tin: Apocalypse Match-3</h2>
+      <p>A five-chapter comic survival drama mixed with a 7×7 match-3 puzzle. Match supplies, earn props and outsmart the bitten neighbor.</p>
+      <span class="go">Play The Last Tin →</span>
+    </a>
+  </section>
+
+  <section class="banner">
+    <p>On Telegram? The mini games also open inside Telegram, starting with <strong>@lasttin_game_bot</strong>.</p>
+    <a class="btn" href="https://t.me/lasttin_game_bot" target="_blank" rel="noopener">Open in Telegram →</a>
+  </section>
+
+  <footer>
+    <span>Made by <a href="https://x.com/Harbormark7" target="_blank" rel="noopener">@Harbormark7</a></span>
+    <span>Need a game or 3D scene like these? <a href="https://www.fiverr.com/andystrat" target="_blank" rel="noopener">Commission one on Fiverr →</a></span>
+  </footer>
+</div>
+</body>
+</html>
