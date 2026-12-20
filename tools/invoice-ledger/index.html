@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0f172a">
+  <title>InvoiceLedger Mini — PDF Invoices &amp; Packing Lists to Excel</title>
+  <meta name="description" content="Turn PDF invoices and packing lists into one reconciled 3-sheet Excel ledger. 100% on-device — your PDFs never leave the browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M18 16h20l8 8v24H18z' fill='none' stroke='%2334d399' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M24 32h16M24 40h12' stroke='%23f8fafc' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h4"/></svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">InvoiceLedger Mini</span>
+          <span class="brand-sub">On-device PDF → reconciled Excel</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="planBadge" class="plan-badge" data-plan="free">Free plan</span>
+        <button id="upgradeBtn" class="btn btn-cta btn-sm" type="button">Unlock Pro</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <h1>PDF invoices in.<br>One clean Excel ledger out.</h1>
+      <p class="hero-lede">Drop a batch of invoices or packing lists. InvoiceLedger reads them right here in your browser, checks the math, and builds a standardized 3-sheet workbook — your documents never leave this device.</p>
+      <ul class="trust-row" aria-label="Privacy guarantees">
+        <li><span class="dot"></span>Zero upload</li>
+        <li><span class="dot"></span>No account needed</li>
+        <li><span class="dot"></span>Works offline</li>
+      </ul>
+    </section>
+
+    <section class="panel workspace" aria-label="Converter">
+      <div class="workspace-top">
+        <div class="mode-wrap">
+          <span class="field-label" id="modeLabel">Document mode</span>
+          <div class="segmented" id="modeGroup" role="group" aria-labelledby="modeLabel">
+            <button type="button" class="seg-btn is-active" data-mode="auto" aria-pressed="true">Auto</button>
+            <button type="button" class="seg-btn" data-mode="invoice" aria-pressed="false">Invoice</button>
+            <button type="button" class="seg-btn" data-mode="packing_list" aria-pressed="false">Packing List <span class="pro-tag">PRO</span></button>
+          </div>
+        </div>
+        <div class="batch-meta" id="batchMeta">No files yet</div>
+      </div>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Add PDF files">
+        <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple hidden>
+        <span class="dz-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        </span>
+        <span class="dz-title">Drop PDF invoices or packing lists here</span>
+        <span class="dz-sub">or <span class="dz-browse">choose PDF files</span> · multi-page files welcome</span>
+        <span class="dz-note" id="freeLimitNote">Free plan · up to 2 PDFs per batch</span>
+      </div>
+
+      <div id="progressWrap" class="progress is-hidden" aria-live="polite">
+        <div class="progress-head">
+          <span id="progressLabel">Reading PDFs on your device…</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-track"><div id="progressBar" class="progress-bar" style="width:0%"></div></div>
+      </div>
+
+      <div id="notice" class="notice is-hidden" role="status"></div>
+
+      <div id="results" class="results is-hidden">
+        <div class="summary-grid" id="summaryGrid"></div>
+
+        <div class="results-head">
+          <div>
+            <h2>Documents</h2>
+            <p class="results-sub" id="resultsSub"></p>
+          </div>
+          <div class="results-actions">
+            <button id="clearBtn" class="btn btn-ghost btn-sm" type="button">Start over</button>
+            <button id="downloadBtn" class="btn btn-primary" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M4 19h16"/></svg>
+              Download Excel (.xlsx)
+            </button>
+          </div>
+        </div>
+        <div class="sheet-chips" aria-label="Sheets included">
+          <span class="sheet-chip">Summary</span>
+          <span class="sheet-chip">Line_Items</span>
+          <span class="sheet-chip">Audit_Log</span>
+        </div>
+
+        <div id="docList" class="doc-list"></div>
+
+        <div id="auditWrap" class="audit-wrap is-hidden">
+          <h3>Audit log <span class="count-badge" id="auditCount">0</span></h3>
+          <ul id="auditList" class="audit-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel pricing" id="pricing" aria-labelledby="pricingTitle">
+      <div class="pricing-head">
+        <h2 id="pricingTitle">Simple pricing</h2>
+        <p>Pay once in Telegram Stars — no subscription, no account, no PDF ever uploaded.</p>
+      </div>
+      <div class="price-grid">
+        <article class="price-card">
+          <h3>Free</h3>
+          <div class="price-amount">$0</div>
+          <p class="price-desc">Test it with any invoice batch.</p>
+          <ul class="price-feats">
+            <li>Up to 2 PDFs per batch</li>
+            <li>Invoice extraction &amp; math check</li>
+            <li>3-sheet Excel export</li>
+          </ul>
+          <button class="btn btn-outline btn-block" type="button" disabled id="freePlanBtn">Current plan</button>
+        </article>
+        <article class="price-card">
+          <h3>Day Pass</h3>
+          <div class="price-amount">25<span class="stars">★</span></div>
+          <p class="price-desc">Pro for 24 hours.</p>
+          <ul class="price-feats">
+            <li>Unlimited PDFs per batch</li>
+            <li>Packing List extraction</li>
+            <li>Full Audit Log in every export</li>
+          </ul>
+          <button class="btn btn-outline btn-block buy-btn" type="button" data-item="day25" data-price="25">Get Day Pass — 25 ★</button>
+        </article>
+        <article class="price-card price-card-pro">
+          <span class="ribbon">Best value</span>
+          <h3>Lifetime Pro</h3>
+          <div class="price-amount">150<span class="stars">★</span></div>
+          <p class="price-desc">Own it forever, one payment.</p>
+          <ul class="price-feats">
+            <li>Unlimited batch PDFs forever</li>
+            <li>Packing List (Cartons · Weights · CBM)</li>
+            <li>Full Audit Log in every export</li>
+          </ul>
+          <button class="btn btn-cta btn-block buy-btn" type="button" data-item="life150" data-price="150">Get Lifetime Pro — 150 ★</button>
+        </article>
+      </div>
+      <p class="pricing-foot" id="pricingFoot"></p>
+    </section>
+
+    <section class="panel how">
+      <h2>What lands in your workbook</h2>
+      <ol class="steps">
+        <li><strong>Summary</strong><span>One row per PDF — document number, dates, vendor, totals, status flags.</span></li>
+        <li><strong>Line_Items</strong><span>Flat, pivot-ready rows linked by Source File and Invoice / PL No.</span></li>
+        <li><strong>Audit_Log</strong><span>Every math mismatch, duplicate number, duplicate file or missing field, with the reason.</span></li>
+      </ol>
+      <p class="privacy-note">InvoiceLedger Mini parses PDFs with a bundled copy of pdf.js and writes Excel with SheetJS — both served from this page. No analytics, no cookies, no network calls with your files.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>InvoiceLedger Mini</span>
+    <span class="footer-sep">·</span>
+    <a href="https://t.me/invoice_excel_mini_bot" id="botLink" rel="noopener">@invoice_excel_mini_bot</a>
+  </footer>
+
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script src="vendor/pdf.min.js"></script>
+  <script src="core/templates.js"></script>
+  <script src="core/parser.js"></script>
+  <script src="core/reconciler.js"></script>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="core/excel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
