@@ -283,7 +283,7 @@
     }
     if (el.freePlanBtn) {
       el.freePlanBtn.disabled = true;
-      el.freePlanBtn.textContent = pro ? 'Included in Pro' : 'Current plan';
+      el.freePlanBtn.textContent = pro ? 'Free tier' : 'Current plan';
     }
 
     // Pricing footer
