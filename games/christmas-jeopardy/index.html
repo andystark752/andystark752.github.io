@@ -1,0 +1,3047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Party Jeopardy & Trivia — 2026 Holiday Edition</title>
+  <style>
+    :root {
+      --pine-950: #061811;
+      --pine-900: #0b261c;
+      --pine-800: #11382a;
+      --pine-700: #184d3a;
+      --pine-600: #21634b;
+      --gold-300: #ffe49e;
+      --gold-400: #f6c957;
+      --gold-500: #dfaa2f;
+      --gold-600: #b27d16;
+      --berry-400: #e54859;
+      --berry-500: #c62839;
+      --berry-600: #991b29;
+      --cream-50: #fcf9f2;
+      --cream-100: #f3ecdd;
+      --cream-200: #d9cfb8;
+      --emerald-ok: #2ecc71;
+      --emerald-dark: #1d8f4e;
+      --glass-bg: rgba(11, 38, 28, 0.86);
+      --border-gold: rgba(246, 201, 87, 0.34);
+      --border-gold-strong: rgba(246, 201, 87, 0.72);
+      --shadow-deep: 0 14px 36px rgba(0, 0, 0, 0.45);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 0%, #154634 0%, #0b261c 52%, #061811 100%);
+      color: var(--cream-50);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      padding: 10px 16px 12px;
+      gap: 10px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      background: linear-gradient(180deg, rgba(20, 62, 46, 0.92), rgba(10, 34, 25, 0.92));
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+      min-height: 54px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      font-size: 1.55rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+    }
+
+    .brand-titles {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 1.7vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--gold-300);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    .edition-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(198, 40, 57, 0.85);
+      color: var(--cream-50);
+      border: 1px solid rgba(255, 228, 158, 0.45);
+      white-space: nowrap;
+    }
+
+    .round-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(6, 24, 17, 0.65);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(246, 201, 87, 0.25);
+    }
+
+    .round-tab {
+      border: none;
+      background: transparent;
+      color: var(--cream-200);
+      font-family: var(--font-sans);
+      font-size: clamp(0.76rem, 0.95vw, 0.88rem);
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .round-tab:hover {
+      color: var(--cream-50);
+      background: rgba(246, 201, 87, 0.14);
+    }
+
+    .round-tab.active {
+      background: linear-gradient(180deg, var(--gold-400), var(--gold-500));
+      color: var(--pine-950);
+      box-shadow: 0 2px 8px rgba(246, 201, 87, 0.35);
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .hdr-btn {
+      border: 1px solid rgba(246, 201, 87, 0.32);
+      background: rgba(15, 50, 37, 0.85);
+      color: var(--cream-50);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hdr-btn:hover {
+      background: rgba(28, 86, 65, 0.95);
+      border-color: var(--gold-400);
+      transform: translateY(-1px);
+    }
+
+    .hdr-btn.off {
+      opacity: 0.58;
+      border-color: rgba(255,255,255,0.18);
+    }
+
+    .hdr-btn-gold {
+      background: rgba(223, 170, 47, 0.18);
+      border-color: var(--gold-400);
+      color: var(--gold-300);
+    }
+
+    .hdr-btn-berry {
+      background: linear-gradient(180deg, var(--berry-400), var(--berry-500));
+      border-color: var(--gold-300);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .hdr-btn-berry:hover {
+      background: linear-gradient(180deg, #f05666, var(--berry-400));
+    }
+
+    /* Main Stage */
+    .main-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Jeopardy Board Grid */
+    .board-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+      gap: 8px;
+      height: 100%;
+    }
+
+    .category-column {
+      display: grid;
+      grid-template-rows: minmax(52px, 0.82fr) repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .cat-header {
+      background: linear-gradient(180deg, #9f1f2d 0%, #7d1521 100%);
+      border: 1.5px solid var(--gold-400);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px 8px;
+      font-family: var(--font-display);
+      font-size: clamp(0.82rem, 1.25vw, 1.18rem);
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--cream-50);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 10px rgba(0, 0, 0, 0.32);
+      overflow: hidden;
+    }
+
+    .clue-tile {
+      position: relative;
+      background: linear-gradient(160deg, #164b38 0%, #0e3225 65%, #0a241b 100%);
+      border: 1.5px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 228, 158, 0.16), 0 4px 12px rgba(0, 0, 0, 0.34);
+      padding: 4px;
+      overflow: hidden;
+    }
+
+    .clue-tile:hover {
+      transform: translateY(-2px) scale(1.015);
+      border-color: var(--gold-300);
+      background: linear-gradient(160deg, #1e634a 0%, #144533 70%, #0e3225 100%);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 14px rgba(246, 201, 87, 0.28);
+      z-index: 3;
+    }
+
+    .clue-tile:active {
+      transform: scale(0.985);
+    }
+
+    .tile-value {
+      font-size: clamp(1.35rem, 2.7vw, 2.55rem);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      color: var(--gold-400);
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    .clue-tile.answered {
+      background: rgba(7, 24, 18, 0.55);
+      border-color: rgba(246, 201, 87, 0.13);
+      box-shadow: none;
+    }
+
+    .clue-tile.answered .tile-value {
+      color: rgba(246, 201, 87, 0.22);
+      text-shadow: none;
+    }
+
+    .clue-tile.answered::after {
+      content: "✓";
+      position: absolute;
+      top: 6px;
+      right: 9px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: rgba(46, 204, 113, 0.55);
+    }
+
+    .clue-tile.locked {
+      background: linear-gradient(160deg, rgba(16, 39, 31, 0.72), rgba(7, 20, 15, 0.85));
+      border-color: rgba(255, 228, 158, 0.18);
+      border-style: dashed;
+    }
+
+    .clue-tile.locked .tile-value {
+      color: rgba(246, 201, 87, 0.34);
+      font-size: clamp(1.1rem, 2vw, 1.8rem);
+    }
+
+    .lock-badge {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: rgba(6, 20, 15, 0.38);
+      color: var(--gold-300);
+      font-size: clamp(0.72rem, 1vw, 0.88rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .lock-badge span.lock-ico {
+      font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+    }
+
+    /* Final Jeopardy Stage */
+    .final-stage {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(165deg, rgba(17, 56, 42, 0.94), rgba(8, 28, 20, 0.96));
+      border: 2px solid var(--gold-400);
+      border-radius: var(--radius-lg);
+      padding: 20px 28px;
+      gap: 14px;
+      box-shadow: var(--shadow-deep);
+      overflow-y: auto;
+    }
+
+    .final-stage.active {
+      display: flex;
+    }
+
+    .final-banner {
+      text-align: center;
+    }
+
+    .final-kicker {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--pine-950);
+      background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .final-cat-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.8vw, 2.3rem);
+      color: var(--gold-300);
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .final-clue-box {
+      width: 100%;
+      max-width: 900px;
+      background: rgba(6, 24, 17, 0.72);
+      border: 1.5px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 20px 26px;
+      text-align: center;
+      font-size: clamp(1.15rem, 2vw, 1.65rem);
+      line-height: 1.45;
+      color: var(--cream-50);
+    }
+
+    .final-wagers-grid {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .final-team-card {
+      background: rgba(15, 50, 37, 0.88);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .final-team-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .final-wager-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .final-wager-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(6, 24, 17, 0.9);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-sm);
+      color: var(--gold-300);
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 6px 8px;
+      outline: none;
+    }
+
+    .final-wager-input:focus {
+      border-color: var(--gold-300);
+    }
+
+    .final-result-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .final-res-btn {
+      flex: 1;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(6, 24, 17, 0.7);
+      color: var(--cream-100);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .final-res-btn.selected-right {
+      background: var(--emerald-dark);
+      border-color: var(--emerald-ok);
+      color: #fff;
+    }
+
+    .final-res-btn.selected-wrong {
+      background: var(--berry-500);
+      border-color: #ff8e99;
+      color: #fff;
+    }
+
+    /* Scoreboard Dock */
+    .scoreboard-dock {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      flex-shrink: 0;
+      min-height: 86px;
+    }
+
+    .teams-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .team-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(19, 59, 44, 0.94), rgba(10, 32, 24, 0.96));
+      border: 1.5px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      min-width: 0;
+    }
+
+    .team-card.leader {
+      border-color: var(--gold-300);
+      box-shadow: 0 0 14px rgba(246, 201, 87, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .team-name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .team-crown {
+      font-size: 0.92rem;
+      flex-shrink: 0;
+    }
+
+    .team-name-input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      color: var(--cream-50);
+      font-family: var(--font-sans);
+      font-size: clamp(0.82rem, 1.05vw, 0.98rem);
+      font-weight: 700;
+      padding: 1px 4px;
+      outline: none;
+      text-overflow: ellipsis;
+    }
+
+    .team-name-input:hover {
+      border-color: rgba(246, 201, 87, 0.3);
+      background: rgba(6, 24, 17, 0.45);
+    }
+
+    .team-name-input:focus {
+      border-color: var(--gold-400);
+      background: rgba(6, 24, 17, 0.85);
+    }
+
+    .team-score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .team-score {
+      font-size: clamp(1.25rem, 1.85vw, 1.75rem);
+      font-weight: 900;
+      color: var(--gold-300);
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .team-score.negative {
+      color: #ff8e99;
+    }
+
+    .team-adjust {
+      display: flex;
+      gap: 4px;
+    }
+
+    .adj-btn {
+      border: 1px solid rgba(246, 201, 87, 0.28);
+      background: rgba(6, 24, 17, 0.72);
+      color: var(--cream-100);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .adj-btn:hover {
+      background: var(--pine-600);
+      border-color: var(--gold-400);
+      color: #fff;
+    }
+
+    .team-count-ctrl {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .team-ctrl-btn {
+      border: 1px solid var(--border-gold);
+      background: rgba(15, 50, 37, 0.88);
+      color: var(--gold-300);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .team-ctrl-btn:hover:not(:disabled) {
+      background: var(--pine-600);
+      border-color: var(--gold-300);
+    }
+
+    .team-ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 12, 9, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 920px;
+      max-height: 92vh;
+      background: linear-gradient(170deg, #134231 0%, #0b261c 58%, #071b13 100%);
+      border: 2px solid var(--gold-400);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(6, 24, 17, 0.65);
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .modal-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-cat-badge {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--cream-50);
+      background: var(--berry-500);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 228, 158, 0.45);
+    }
+
+    .modal-val-badge {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--gold-300);
+    }
+
+    .modal-close-btn {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
+      color: var(--cream-50);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .modal-close-btn:hover {
+      background: var(--berry-500);
+      border-color: var(--gold-300);
+    }
+
+    .modal-body {
+      padding: 20px 26px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Timer Strip */
+    .timer-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(6, 24, 17, 0.65);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(246, 201, 87, 0.25);
+    }
+
+    .timer-bar-wrap {
+      flex: 1;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--gold-500), var(--gold-300));
+      border-radius: 999px;
+      transition: width 0.25s linear, background 0.3s ease;
+    }
+
+    .timer-bar-fill.danger {
+      background: linear-gradient(90deg, #ff3b4e, #ff7a86);
+    }
+
+    .timer-digits {
+      font-size: 1.25rem;
+      font-weight: 900;
+      min-width: 48px;
+      text-align: right;
+      color: var(--gold-300);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-digits.danger {
+      color: #ff7a86;
+    }
+
+    .timer-btn {
+      border: 1px solid var(--border-gold);
+      background: rgba(20, 62, 46, 0.9);
+      color: var(--cream-50);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .timer-btn:hover {
+      border-color: var(--gold-300);
+      background: var(--pine-600);
+    }
+
+    /* Question & Answer Typography */
+    .question-text {
+      text-align: center;
+      font-size: clamp(1.35rem, 2.5vw, 2.15rem);
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--cream-50);
+      padding: 12px 10px;
+      white-space: pre-line;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .question-text.emoji-mode {
+      font-size: clamp(1.7rem, 3.2vw, 2.75rem);
+      line-height: 1.45;
+    }
+
+    .answer-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(6, 24, 17, 0.78);
+      border: 1.5px solid var(--gold-400);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      text-align: center;
+    }
+
+    .answer-panel.visible {
+      display: flex;
+      animation: popIn 0.18s ease-out;
+    }
+
+    .answer-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold-400);
+    }
+
+    .answer-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.4vw, 2rem);
+      font-weight: 700;
+      color: #8bf5b5;
+    }
+
+    .fun-fact-box {
+      background: rgba(246, 201, 87, 0.12);
+      border-left: 3px solid var(--gold-400);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: clamp(0.92rem, 1.25vw, 1.08rem);
+      line-height: 1.45;
+      color: var(--cream-100);
+      text-align: left;
+    }
+
+    .fun-fact-box strong {
+      color: var(--gold-300);
+    }
+
+    /* Action Buttons inside Question Modal */
+    .reveal-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      border: 1.5px solid var(--gold-300);
+      background: linear-gradient(180deg, var(--gold-400), var(--gold-500));
+      color: var(--pine-950);
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding: 11px 24px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(246, 201, 87, 0.35);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--cream-50);
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: var(--gold-300);
+    }
+
+    .btn-danger {
+      border: 1px solid #ff8e99;
+      background: linear-gradient(180deg, var(--berry-400), var(--berry-600));
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+    }
+
+    .scoring-section {
+      background: rgba(6, 24, 17, 0.52);
+      border: 1px solid rgba(246, 201, 87, 0.22);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scoring-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cream-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .scoring-teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+
+    .score-team-pill {
+      background: rgba(15, 50, 37, 0.85);
+      border: 1px solid rgba(246, 201, 87, 0.26);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .score-team-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .score-team-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .btn-plus {
+      border: none;
+      background: var(--emerald-dark);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 6px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-plus:hover {
+      background: var(--emerald-ok);
+      color: var(--pine-950);
+    }
+
+    .btn-minus {
+      border: none;
+      background: var(--berry-500);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 6px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-minus:hover {
+      background: var(--berry-400);
+    }
+
+    /* Daily Double Splash */
+    .dd-splash {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      padding: 14px 10px;
+    }
+
+    .dd-splash.active {
+      display: flex;
+    }
+
+    .dd-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900;
+      color: var(--gold-300);
+      text-shadow: 0 0 24px rgba(246, 201, 87, 0.65), 0 4px 10px rgba(0,0,0,0.6);
+      letter-spacing: 0.04em;
+    }
+
+    .dd-controls {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(6, 24, 17, 0.72);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .dd-controls label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--cream-200);
+      text-align: left;
+    }
+
+    .dd-select, .dd-input {
+      width: 100%;
+      background: rgba(11, 38, 28, 0.95);
+      border: 1.5px solid var(--border-gold);
+      color: var(--cream-50);
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+
+    .dd-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Custom Question Editor Modal */
+    .editor-modal-card {
+      max-width: 1040px;
+      height: 88vh;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 20px;
+      background: rgba(6, 24, 17, 0.45);
+      border-bottom: 1px solid rgba(246, 201, 87, 0.2);
+    }
+
+    .editor-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .editor-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .editor-cat-block {
+      background: rgba(6, 24, 17, 0.62);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .editor-cat-title-input {
+      background: rgba(17, 56, 42, 0.9);
+      border: 1px solid var(--gold-400);
+      border-radius: var(--radius-sm);
+      color: var(--gold-300);
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 7px 10px;
+      width: 100%;
+    }
+
+    .editor-q-row {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 10px;
+      padding: 10px;
+      background: rgba(15, 50, 37, 0.55);
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(246, 201, 87, 0.16);
+    }
+
+    .editor-val-tag {
+      font-weight: 900;
+      color: var(--gold-400);
+      font-size: 1rem;
+      padding-top: 6px;
+    }
+
+    .editor-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .editor-field-input, .editor-field-textarea {
+      width: 100%;
+      background: rgba(6, 24, 17, 0.88);
+      border: 1px solid rgba(246, 201, 87, 0.26);
+      border-radius: 6px;
+      color: var(--cream-50);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      padding: 6px 9px;
+      outline: none;
+    }
+
+    .editor-field-textarea {
+      resize: vertical;
+      min-height: 44px;
+    }
+
+    .editor-field-input:focus, .editor-field-textarea:focus {
+      border-color: var(--gold-300);
+    }
+
+    /* Unlock / Upgrade Modal (Demo) */
+    .upgrade-card {
+      max-width: 560px;
+      text-align: center;
+    }
+
+    .upgrade-features {
+      text-align: left;
+      background: rgba(6, 24, 17, 0.65);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.96rem;
+      line-height: 1.4;
+    }
+
+    .upgrade-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 1.12rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(10, 34, 25, 0.96);
+      border: 1.5px solid var(--gold-400);
+      color: var(--gold-300);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Winner Podium */
+    .podium-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+      padding: 12px;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .podium-box.active {
+      display: flex;
+    }
+
+    .podium-winner {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 3.2vw, 2.7rem);
+      color: var(--gold-300);
+      text-shadow: 0 0 22px rgba(246, 201, 87, 0.55);
+    }
+
+    .standings-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .standing-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: rgba(6, 24, 17, 0.72);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .standing-row.rank-1 {
+      background: linear-gradient(90deg, rgba(246, 201, 87, 0.25), rgba(15, 50, 37, 0.9));
+      border-color: var(--gold-300);
+    }
+
+    /* Responsive adjustments for smaller screens / tablets / phones */
+    @media (max-width: 960px), (max-height: 620px) {
+      html, body {
+        overflow: auto;
+      }
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+      .top-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .board-grid {
+        min-height: 460px;
+      }
+      .cat-header {
+        font-size: 0.78rem;
+        padding: 4px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .top-bar {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+      .brand-group {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .round-tabs {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .round-tab {
+        padding: 5px 10px;
+        font-size: 0.78rem;
+      }
+      .controls-group {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+      }
+      .hdr-btn {
+        padding: 6px 8px;
+        font-size: 0.76rem;
+      }
+      .board-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: none;
+        grid-auto-rows: auto;
+        min-height: 0;
+        height: auto;
+        align-content: start;
+        gap: 8px;
+      }
+      .category-column {
+        grid-template-rows: auto repeat(5, minmax(44px, auto));
+        gap: 6px;
+        padding: 5px;
+        background: rgba(6, 24, 17, 0.35);
+        border: 1px solid rgba(246, 201, 87, 0.18);
+        border-radius: var(--radius-md);
+      }
+      .cat-header {
+        min-height: 40px;
+        font-size: 0.72rem;
+        padding: 4px 3px;
+      }
+      .clue-tile {
+        min-height: 44px;
+      }
+      .tile-value {
+        font-size: 1.12rem;
+      }
+      .clue-tile.locked .tile-value {
+        font-size: 1rem;
+      }
+      .lock-badge {
+        font-size: 0.62rem;
+      }
+      .scoreboard-dock {
+        flex-direction: column;
+      }
+      .team-count-ctrl {
+        flex-direction: row;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-icon" aria-hidden="true">🎄</span>
+        <div class="brand-titles">
+          <h1 class="brand-title">Christmas Party Jeopardy</h1>
+          <span class="edition-pill">2026 Holiday Edition</span>
+        </div>
+      </div>
+
+      <nav class="round-tabs" aria-label="Game Rounds">
+        <button class="round-tab active" data-round="round1" type="button">Round 1</button>
+        <button class="round-tab" data-round="round2" type="button">Double Jeopardy</button>
+        <button class="round-tab" data-round="final" type="button">Final Jeopardy</button>
+      </nav>
+
+      <div class="controls-group">
+        <button id="btnSnow" class="hdr-btn" type="button" title="Toggle snowfall background">❄️ Snow</button>
+        <button id="btnSound" class="hdr-btn" type="button" title="Toggle sound effects">🔊 Sound</button>
+        <button id="btnCustomize" class="hdr-btn hdr-btn-gold" type="button" title="Edit or import custom family questions">✏️ Customize</button>
+        
+        <button id="btnNewGame" class="hdr-btn" type="button" title="Reset scores and board">🔄 New Game</button>
+        <button id="btnHelp" class="hdr-btn" type="button" title="Host shortcuts and rules">❓</button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="main-stage">
+      <section id="boardGrid" class="board-grid" aria-label="Jeopardy Game Board"></section>
+
+      <!-- Final Jeopardy Arena (Full Edition) -->
+      <section id="finalStage" class="final-stage" aria-label="Final Jeopardy">
+        <div class="final-banner">
+          <div class="final-kicker">⭐ Grand Finale — Final Jeopardy ⭐</div>
+          <h2 id="finalCatTitle" class="final-cat-title"></h2>
+        </div>
+
+        <div id="finalTimerWrap" class="timer-strip" style="width:100%;max-width:720px;display:none;">
+          <div class="timer-bar-wrap"><div id="finalTimerFill" class="timer-bar-fill"></div></div>
+          <div id="finalTimerDigits" class="timer-digits">60s</div>
+          <button id="btnFinalTimerToggle" class="timer-btn" type="button">Pause</button>
+          <button id="btnFinalTimerReset" class="timer-btn" type="button">Reset</button>
+        </div>
+
+        <div id="finalClueBox" class="final-clue-box" style="display:none;"></div>
+
+        <div id="finalAnswerPanel" class="answer-panel" style="width:100%;max-width:900px;">
+          <div class="answer-label">Correct Answer</div>
+          <div id="finalAnswerValue" class="answer-value"></div>
+          <div id="finalFunFact" class="fun-fact-box"></div>
+        </div>
+
+        <div id="finalWagersGrid" class="final-wagers-grid"></div>
+
+        <div id="finalPodium" class="podium-box">
+          <div class="podium-winner" id="podiumWinnerText"></div>
+          <div class="standings-list" id="podiumStandings"></div>
+          <button id="btnFinalBackBoard" class="btn-secondary" type="button">Back to Round 1 Board</button>
+        </div>
+
+        <div id="finalActions" class="reveal-row">
+          <button id="btnFinalRevealClue" class="btn-primary" type="button">Lock Wagers &amp; Reveal Clue</button>
+          <button id="btnFinalRevealAns" class="btn-primary" type="button" style="display:none;">Reveal Answer</button>
+          <button id="btnFinalSettle" class="btn-primary" type="button" style="display:none;">Calculate Final Winner 🏆</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Scoreboard Dock -->
+    <footer class="scoreboard-dock">
+      <div id="teamsRow" class="teams-row"></div>
+      <div class="team-count-ctrl">
+        <button id="btnAddTeam" class="team-ctrl-btn" type="button">+ Team</button>
+        <button id="btnRemoveTeam" class="team-ctrl-btn" type="button">- Team</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Question Modal -->
+  <div id="questionModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="qModalCat">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-meta">
+          <span id="qModalCat" class="modal-cat-badge"></span>
+          <span id="qModalVal" class="modal-val-badge"></span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btnMarkUnanswered" class="timer-btn" type="button" style="display:none;">Restore Tile</button>
+          <button id="btnCloseQuestion" class="modal-close-btn" type="button" title="Close (Esc)">✕ Esc</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- Daily Double Wager Splash -->
+        <div id="ddSplash" class="dd-splash">
+          <div class="dd-title">✨ DAILY DOUBLE! ✨</div>
+          <p style="color:var(--cream-100);font-size:1.05rem;">Select the team that picked this tile and enter their wager!</p>
+          <div class="dd-controls">
+            <label for="ddTeamSelect">Wagering Team</label>
+            <select id="ddTeamSelect" class="dd-select"></select>
+            <label for="ddWagerInput">Wager Amount (<span id="ddMaxLabel">Max $500</span>)</label>
+            <input id="ddWagerInput" class="dd-input" type="number" min="100" step="100" value="500" />
+            <div class="dd-presets" id="ddPresets"></div>
+            <button id="btnStartDD" class="btn-primary" type="button" style="margin-top:6px;">Lock Wager &amp; Show Clue</button>
+          </div>
+        </div>
+
+        <!-- Standard Clue Content -->
+        <div id="clueContent" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="timer-strip">
+            <div class="timer-bar-wrap"><div id="timerFill" class="timer-bar-fill"></div></div>
+            <div id="timerDigits" class="timer-digits">30s</div>
+            <button id="btnTimerToggle" class="timer-btn" type="button">Pause</button>
+            <button id="btnTimerReset" class="timer-btn" type="button">Reset</button>
+          </div>
+
+          <div id="questionText" class="question-text"></div>
+
+          <div class="reveal-row">
+            <button id="btnRevealAnswer" class="btn-primary" type="button">Reveal Answer (Space)</button>
+            <button id="btnSkipQuestion" class="btn-secondary" type="button">No One / Skip Tile</button>
+          </div>
+
+          <div id="answerPanel" class="answer-panel">
+            <div class="answer-label">Correct Answer</div>
+            <div id="answerValue" class="answer-value"></div>
+            <div id="funFactBox" class="fun-fact-box"></div>
+          </div>
+
+          <div class="scoring-section">
+            <div class="scoring-title">
+              <span>Award or Deduct Points</span>
+              <span id="scoringValueHint" style="color:var(--gold-300);"></span>
+            </div>
+            <div id="scoringTeamsGrid" class="scoring-teams-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Question Editor Modal (Full Edition) -->
+  <div id="editorModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Customize Questions">
+    <div class="modal-card editor-modal-card">
+      <div class="modal-header">
+        <div class="modal-meta">
+          <span class="modal-cat-badge">✏️ Custom Question Editor</span>
+          <span style="font-size:0.85rem;color:var(--cream-200);">Auto-saved locally in your browser</span>
+        </div>
+        <button id="btnCloseEditor" class="modal-close-btn" type="button">✕ Close</button>
+      </div>
+      <div class="editor-toolbar">
+        <div class="editor-tabs">
+          <button class="round-tab active" data-editor-tab="round1" type="button">Round 1 (30)</button>
+          <button class="round-tab" data-editor-tab="round2" type="button">Double Jeopardy (30)</button>
+          <button class="round-tab" data-editor-tab="final" type="button">Final Jeopardy</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnExportJson" class="hdr-btn hdr-btn-gold" type="button">⬇️ Export JSON</button>
+          <button id="btnImportJson" class="hdr-btn" type="button">⬆️ Import JSON</button>
+          <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;" />
+          <button id="btnResetQuestions" class="hdr-btn hdr-btn-berry" type="button">↺ Reset to Default</button>
+        </div>
+      </div>
+      <div id="editorList" class="editor-list"></div>
+    </div>
+  </div>
+
+  <!-- New Game Confirmation Modal -->
+  <div id="newGameModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Start New Game">
+    <div class="modal-card" style="max-width:460px;text-align:center;">
+      <div class="modal-header">
+        <span class="modal-cat-badge">🔄 Start New Game?</span>
+        <button id="btnCloseNewGame" class="modal-close-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:1.05rem;line-height:1.5;color:var(--cream-100);">
+          This will reset all team scores to <strong>$0</strong>, clear answered tiles, and shuffle new Daily Doubles. Your custom questions and team names will stay saved!
+        </p>
+        <div class="reveal-row" style="margin-top:6px;">
+          <button id="btnCancelNewGame" class="btn-secondary" type="button">Keep Playing</button>
+          <button id="btnConfirmNewGame" class="btn-danger" type="button">Yes, Reset Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Host Quick Guide">
+    <div class="modal-card" style="max-width:540px;">
+      <div class="modal-header">
+        <span class="modal-cat-badge">🎅 Host Quick Guide</span>
+        <button id="btnCloseHelp" class="modal-close-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body" style="gap:12px;font-size:0.96rem;line-height:1.5;color:var(--cream-100);">
+        <p><strong>1. Pick Teams:</strong> Click any team name at the bottom to rename it, or use <strong>+ Team / - Team</strong> (2–6 teams).</p>
+        <p><strong>2. Play the Board:</strong> Click any dollar tile to open the clue. A 30-second countdown starts automatically.</p>
+        <p><strong>3. Score &amp; Steals:</strong> Award points with <strong>+ $</strong> (marks tile done) or deduct with <strong>- $</strong> so another team can steal!</p>
+        <p><strong>4. Shortcuts:</strong> Press <strong>Space</strong> to reveal the answer, <strong>Esc</strong> to close any popup, and <strong>T</strong> to pause/resume the timer.</p>
+        <p><strong>5. Auto-Save:</strong> Scores and completed tiles save automatically—even if you accidentally refresh the browser.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upgrade Modal (Demo Only) -->
+  <div id="upgradeModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Unlock Full Edition">
+    <div class="modal-card upgrade-card">
+      <div class="modal-header">
+        <span class="modal-cat-badge">🎁 Full Family Edition</span>
+        <button id="btnCloseUpgrade" class="modal-close-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <h2 style="font-family:var(--font-display);color:var(--gold-300);font-size:1.55rem;">
+          Unlock Full 60+ Question Family Edition on Gumroad ($4.99)
+        </h2>
+        <p style="color:var(--cream-200);font-size:0.96rem;line-height:1.45;">
+          You're playing the free 9-question preview! Grab the complete instant-download edition for your whole holiday party:
+        </p>
+        <div class="upgrade-features">
+          <div>✅ <strong>61 Curated All-Ages Questions</strong> — Full Round 1 (30), Double Jeopardy (30) &amp; Final Jeopardy</div>
+          <div>✅ <strong>Random Daily Doubles</strong> — Built-in wager screen &amp; celebratory fanfare</div>
+          <div>✅ <strong>Custom Question Editor</strong> — Add family inside jokes + Export/Import JSON</div>
+          <div>✅ <strong>100% Offline Single File</strong> — Double-click on any TV, laptop, or iPad, forever</div>
+        </div>
+        <a id="upgradeCtaLink" class="btn-primary upgrade-cta" target="_blank" rel="noopener noreferrer">
+          🎄 Get Full Edition on Gumroad ($4.99)
+        </a>
+        <button id="btnKeepDemo" class="btn-secondary" type="button">Continue Playing Free Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // CONFIGURATION
+    // =========================================================================
+    const IS_DEMO = true;
+    const GUMROAD_URL = "https://neomark7.gumroad.com/l/christmas-jeopardy";
+    const STORAGE_STATE_KEY = IS_DEMO ? "cpj_2026_demo_state_v1" : "cpj_2026_full_state_v1";
+    const STORAGE_QUESTIONS_KEY = "cpj_2026_custom_questions_v1";
+
+    const DEFAULT_TRIVIA = {
+  "meta": {
+    "title": "Christmas Party Jeopardy & Trivia",
+    "edition": "2026 Holiday Edition",
+    "version": "1.0"
+  },
+  "round1": {
+    "name": "Round 1",
+    "values": [
+      100,
+      200,
+      300,
+      400,
+      500
+    ],
+    "categories": [
+      {
+        "title": "Christmas Movies",
+        "questions": [
+          {
+            "value": 100,
+            "question": "In 'Home Alone' (1990), what is the first and last name of the eight-year-old boy accidentally left behind when his family flies to Paris?",
+            "answer": "Kevin McCallister",
+            "fun_fact": "Macaulay Culkin's real-life younger brother Kieran played his cousin Fuller in the movie."
+          },
+          {
+            "value": 200,
+            "question": "In 'Elf' (2003), what are the four main food groups according to Buddy the Elf?",
+            "answer": "Candy, candy canes, candy corns, and syrup",
+            "fun_fact": "Will Ferrell actually ate real spaghetti topped with maple syrup and candy during filming and said he barely slept from the sugar rush."
+          },
+          {
+            "value": 300,
+            "question": "In 'The Polar Express' (2004), what single word does the conductor punch into the hero boy's golden ticket at the end of the journey?",
+            "answer": "BELIEVE",
+            "fun_fact": "Tom Hanks performed six different roles in the film using motion-capture technology, including the Conductor, the Hobo, and Santa Claus."
+          }
+        ]
+      },
+      {
+        "title": "Holiday Songs & Lyrics",
+        "questions": [
+          {
+            "value": 100,
+            "question": "Finish this classic lyric: \"Jingle bells, jingle bells, jingle all the way! Oh, what fun it is to ride in a...\"",
+            "answer": "One-horse open sleigh",
+            "fun_fact": "'Jingle Bells' was originally written in 1857 by James Lord Pierpont for Thanksgiving, and the lyrics never mention the word Christmas."
+          },
+          {
+            "value": 200,
+            "question": "In 'The Twelve Days of Christmas,' what famous gift is given on the fifth day?",
+            "answer": "Five golden rings",
+            "fun_fact": "Many historians believe 'five golden rings' originally referred to five ring-necked pheasants, matching the bird theme of days one through seven."
+          },
+          {
+            "value": 300,
+            "question": "Which holiday classic begins with the lyrics \"Chestnuts roasting on an open fire, Jack Frost nipping at your nose\"?",
+            "answer": "The Christmas Song",
+            "fun_fact": "Mel Torme and Bob Wells wrote it during a blistering July heatwave in 1945 to try to cool themselves down by thinking of winter."
+          }
+        ]
+      },
+      {
+        "title": "Santa & Traditions",
+        "questions": [
+          {
+            "value": 100,
+            "question": "What classic snack and drink are traditionally left out for Santa Claus on Christmas Eve in the United States?",
+            "answer": "Milk and cookies",
+            "fun_fact": "Leaving milk and cookies became widespread during the Great Depression in the 1930s as a way for parents to teach children generosity."
+          },
+          {
+            "value": 200,
+            "question": "Which green plant with white berries are people traditionally supposed to kiss under during the holidays?",
+            "answer": "Mistletoe",
+            "fun_fact": "In Norse mythology, mistletoe symbolized peace and love, and enemies meeting beneath it in a forest were said to lay down their weapons until the next day."
+          },
+          {
+            "value": 300,
+            "question": "In the 1823 poem 'A Visit from St. Nicholas' ('Twas the Night Before Christmas), how many reindeer pull Santa's sleigh?",
+            "answer": "Eight",
+            "fun_fact": "Rudolph was not created until 1939—over a century later—as a promotional coloring book for the Montgomery Ward department store."
+          }
+        ]
+      },
+      {
+        "title": "Winter Food & Treats",
+        "questions": []
+      },
+      {
+        "title": "Emoji Christmas Riddles",
+        "isEmoji": true,
+        "questions": []
+      },
+      {
+        "title": "True or Ho-Ho-False",
+        "questions": []
+      }
+    ]
+  },
+  "round2": {
+    "name": "Double Jeopardy",
+    "values": [
+      200,
+      400,
+      600,
+      800,
+      1000
+    ],
+    "categories": []
+  }
+};
+    const DEFAULT_TEAM_NAMES = [
+      "Team Elf",
+      "Team Reindeer",
+      "Team Grinch",
+      "Team Cocoa",
+      "Team Snowman",
+      "Team Nutcracker"
+    ];
+
+    // =========================================================================
+    // SAFE STORAGE HELPERS
+    // =========================================================================
+    function safeGet(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSet(key, val) {
+      try { window.localStorage.setItem(key, val); } catch (e) {}
+    }
+    function safeRemove(key) {
+      try { window.localStorage.removeItem(key); } catch (e) {}
+    }
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    // =========================================================================
+    // WEB AUDIO API PROCEDURAL HOLIDAY SOUND ENGINE (ZERO EXTERNAL FILES)
+    // =========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+      function ensureCtx() {
+        if (!state.soundOn) return null;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+      function tone(freq, start, dur, type, gainPeak) {
+        const c = ensureCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type || "triangle";
+        osc.frequency.setValueAtTime(freq, c.currentTime + start);
+        g.gain.setValueAtTime(0.0001, c.currentTime + start);
+        g.gain.exponentialRampToValueAtTime(gainPeak || 0.14, c.currentTime + start + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + start + dur);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(c.currentTime + start);
+        osc.stop(c.currentTime + start + dur + 0.02);
+      }
+      return {
+        chime() {
+          tone(1046.5, 0.0, 0.22, "sine", 0.13);
+          tone(1318.5, 0.07, 0.24, "sine", 0.12);
+          tone(1568.0, 0.14, 0.35, "triangle", 0.11);
+        },
+        reveal() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            tone(f, i * 0.055, 0.28, "sine", 0.1);
+          });
+        },
+        correct() {
+          tone(523.25, 0.0, 0.16, "triangle", 0.16);
+          tone(659.25, 0.09, 0.18, "triangle", 0.16);
+          tone(783.99, 0.18, 0.22, "triangle", 0.16);
+          tone(1046.5, 0.27, 0.45, "sine", 0.18);
+          tone(1568.0, 0.30, 0.35, "sine", 0.08);
+        },
+        wrong() {
+          tone(220, 0.0, 0.22, "sawtooth", 0.09);
+          tone(175, 0.18, 0.32, "sawtooth", 0.09);
+        },
+        timeout() {
+          tone(440, 0.0, 0.16, "square", 0.08);
+          tone(440, 0.20, 0.16, "square", 0.08);
+          tone(330, 0.42, 0.42, "sawtooth", 0.1);
+        },
+        dailyDouble() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5, 1568.0];
+          notes.forEach((f, i) => {
+            tone(f, i * 0.075, 0.28, i % 2 === 0 ? "triangle" : "sine", 0.14);
+          });
+        },
+        winner() {
+          const melody = [
+            [523.25, 0.0, 0.16], [659.25, 0.14, 0.16], [783.99, 0.28, 0.16],
+            [1046.5, 0.42, 0.32], [783.99, 0.72, 0.16], [1046.5, 0.88, 0.65]
+          ];
+          melody.forEach(([f, s, d]) => tone(f, s, d, "triangle", 0.16));
+        }
+      };
+    })();
+
+    // =========================================================================
+    // STATE INITIALIZATION
+    // =========================================================================
+    function generateDailyDoubles() {
+      if (IS_DEMO) return { round1: [], round2: [] };
+      const pick = (count) => {
+        const chosen = [];
+        while (chosen.length < count) {
+          const c = Math.floor(Math.random() * 6);
+          const r = 1 + Math.floor(Math.random() * 4); // avoid $100/$200 row for excitement
+          const key = c + "-" + r;
+          if (!chosen.includes(key)) chosen.push(key);
+        }
+        return chosen;
+      };
+      return { round1: pick(1), round2: pick(2) };
+    }
+
+    function createFreshState(keepTeamNames) {
+      const prevTeams = keepTeamNames && state && state.teams ? state.teams : null;
+      const teamCount = prevTeams ? prevTeams.length : 4;
+      const teams = [];
+      for (let i = 0; i < teamCount; i++) {
+        teams.push({
+          id: "t" + (i + 1),
+          name: prevTeams && prevTeams[i] ? prevTeams[i].name : DEFAULT_TEAM_NAMES[i],
+          score: 0
+        });
+      }
+      return {
+        currentRound: "round1",
+        teams,
+        answered: { round1: {}, round2: {} },
+        dailyDoubles: generateDailyDoubles(),
+        snowOn: state ? state.snowOn : true,
+        soundOn: state ? state.soundOn : true,
+        finalState: {
+          stage: "wager", // wager | clue | revealed | settled
+          wagers: {},
+          results: {}
+        }
+      };
+    }
+
+    function loadQuestions() {
+      if (IS_DEMO) return deepClone(DEFAULT_TRIVIA);
+      const raw = safeGet(STORAGE_QUESTIONS_KEY);
+      if (!raw) return deepClone(DEFAULT_TRIVIA);
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.round1 && parsed.round2 && parsed.finalJeopardy) {
+          return parsed;
+        }
+      } catch (e) {}
+      return deepClone(DEFAULT_TRIVIA);
+    }
+
+    let trivia = loadQuestions();
+    let state = null;
+    (function loadState() {
+      const raw = safeGet(STORAGE_STATE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.teams) && parsed.teams.length >= 2) {
+            state = parsed;
+            if (!state.answered) state.answered = { round1: {}, round2: {} };
+            if (!state.dailyDoubles) state.dailyDoubles = generateDailyDoubles();
+            if (!state.finalState) state.finalState = { stage: "wager", wagers: {}, results: {} };
+            if (IS_DEMO) state.currentRound = "round1";
+            return;
+          }
+        } catch (e) {}
+      }
+      state = createFreshState(false);
+    })();
+
+    function saveState() {
+      safeSet(STORAGE_STATE_KEY, JSON.stringify(state));
+    }
+
+    function saveQuestions() {
+      if (!IS_DEMO) {
+        safeSet(STORAGE_QUESTIONS_KEY, JSON.stringify(trivia));
+      }
+    }
+
+    // =========================================================================
+    // DOM REFERENCES
+    // =========================================================================
+    const boardGrid = document.getElementById("boardGrid");
+    const finalStage = document.getElementById("finalStage");
+    const teamsRow = document.getElementById("teamsRow");
+    const btnAddTeam = document.getElementById("btnAddTeam");
+    const btnRemoveTeam = document.getElementById("btnRemoveTeam");
+    const btnSnow = document.getElementById("btnSnow");
+    const btnSound = document.getElementById("btnSound");
+    const btnNewGame = document.getElementById("btnNewGame");
+    const btnHelp = document.getElementById("btnHelp");
+    const btnCustomize = document.getElementById("btnCustomize");
+    const btnHeaderUpgrade = null;
+    const roundTabs = Array.from(document.querySelectorAll(".round-tab[data-round]"));
+
+    // Question modal DOM
+    const questionModal = document.getElementById("questionModal");
+    const qModalCat = document.getElementById("qModalCat");
+    const qModalVal = document.getElementById("qModalVal");
+    const btnMarkUnanswered = document.getElementById("btnMarkUnanswered");
+    const btnCloseQuestion = document.getElementById("btnCloseQuestion");
+    const ddSplash = document.getElementById("ddSplash");
+    const ddTeamSelect = document.getElementById("ddTeamSelect");
+    const ddWagerInput = document.getElementById("ddWagerInput");
+    const ddMaxLabel = document.getElementById("ddMaxLabel");
+    const ddPresets = document.getElementById("ddPresets");
+    const btnStartDD = document.getElementById("btnStartDD");
+    const clueContent = document.getElementById("clueContent");
+    const timerFill = document.getElementById("timerFill");
+    const timerDigits = document.getElementById("timerDigits");
+    const btnTimerToggle = document.getElementById("btnTimerToggle");
+    const btnTimerReset = document.getElementById("btnTimerReset");
+    const questionText = document.getElementById("questionText");
+    const btnRevealAnswer = document.getElementById("btnRevealAnswer");
+    const btnSkipQuestion = document.getElementById("btnSkipQuestion");
+    const answerPanel = document.getElementById("answerPanel");
+    const answerValue = document.getElementById("answerValue");
+    const funFactBox = document.getElementById("funFactBox");
+    const scoringValueHint = document.getElementById("scoringValueHint");
+    const scoringTeamsGrid = document.getElementById("scoringTeamsGrid");
+
+    // Final Jeopardy DOM
+    const finalCatTitle = document.getElementById("finalCatTitle");
+    const finalTimerWrap = document.getElementById("finalTimerWrap");
+    const finalTimerFill = document.getElementById("finalTimerFill");
+    const finalTimerDigits = document.getElementById("finalTimerDigits");
+    const btnFinalTimerToggle = document.getElementById("btnFinalTimerToggle");
+    const btnFinalTimerReset = document.getElementById("btnFinalTimerReset");
+    const finalClueBox = document.getElementById("finalClueBox");
+    const finalAnswerPanel = document.getElementById("finalAnswerPanel");
+    const finalAnswerValue = document.getElementById("finalAnswerValue");
+    const finalFunFact = document.getElementById("finalFunFact");
+    const finalWagersGrid = document.getElementById("finalWagersGrid");
+    const finalPodium = document.getElementById("finalPodium");
+    const podiumWinnerText = document.getElementById("podiumWinnerText");
+    const podiumStandings = document.getElementById("podiumStandings");
+    const btnFinalBackBoard = document.getElementById("btnFinalBackBoard");
+    const finalActions = document.getElementById("finalActions");
+    const btnFinalRevealClue = document.getElementById("btnFinalRevealClue");
+    const btnFinalRevealAns = document.getElementById("btnFinalRevealAns");
+    const btnFinalSettle = document.getElementById("btnFinalSettle");
+
+    // Other modals
+    const editorModal = document.getElementById("editorModal");
+    const editorList = document.getElementById("editorList");
+    const btnCloseEditor = document.getElementById("btnCloseEditor");
+    const btnExportJson = document.getElementById("btnExportJson");
+    const btnImportJson = document.getElementById("btnImportJson");
+    const importFileInput = document.getElementById("importFileInput");
+    const btnResetQuestions = document.getElementById("btnResetQuestions");
+    const newGameModal = document.getElementById("newGameModal");
+    const helpModal = document.getElementById("helpModal");
+    const upgradeModal = document.getElementById("upgradeModal");
+    const upgradeCtaLink = document.getElementById("upgradeCtaLink");
+    const toastEl = document.getElementById("toast");
+
+    if (IS_DEMO && btnCustomize) {
+      btnCustomize.style.display = "none";
+    }
+    if (IS_DEMO && upgradeCtaLink) {
+      upgradeCtaLink.href = GUMROAD_URL;
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATION
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    // =========================================================================
+    // ACTIVE QUESTION & TIMER STATE
+    // =========================================================================
+    let activeTile = null; // { roundKey, catIdx, rowIdx, value, isDailyDouble, ddTeamId }
+    let qTimerInterval = null;
+    let qTimeLeft = 30;
+    let qTimerPaused = false;
+
+    let finalTimerInterval = null;
+    let finalTimeLeft = 60;
+    let finalTimerPaused = false;
+
+    function stopQuestionTimer() {
+      if (qTimerInterval) {
+        clearInterval(qTimerInterval);
+        qTimerInterval = null;
+      }
+    }
+
+    function updateQuestionTimerUI() {
+      const pct = Math.max(0, (qTimeLeft / 30) * 100);
+      timerFill.style.width = pct + "%";
+      timerDigits.textContent = qTimeLeft + "s";
+      const danger = qTimeLeft <= 5;
+      timerFill.classList.toggle("danger", danger);
+      timerDigits.classList.toggle("danger", danger);
+      btnTimerToggle.textContent = qTimerPaused ? "Resume" : "Pause";
+    }
+
+    function startQuestionTimer(seconds) {
+      stopQuestionTimer();
+      qTimeLeft = typeof seconds === "number" ? seconds : 30;
+      qTimerPaused = false;
+      updateQuestionTimerUI();
+      qTimerInterval = setInterval(() => {
+        if (qTimerPaused) return;
+        qTimeLeft -= 1;
+        if (qTimeLeft <= 0) {
+          qTimeLeft = 0;
+          updateQuestionTimerUI();
+          stopQuestionTimer();
+          SoundFX.timeout();
+          showToast("⏰ Time's up! Reveal the answer when ready.");
+        } else {
+          updateQuestionTimerUI();
+        }
+      }, 1000);
+    }
+
+    function stopFinalTimer() {
+      if (finalTimerInterval) {
+        clearInterval(finalTimerInterval);
+        finalTimerInterval = null;
+      }
+    }
+
+    function updateFinalTimerUI() {
+      const pct = Math.max(0, (finalTimeLeft / 60) * 100);
+      finalTimerFill.style.width = pct + "%";
+      finalTimerDigits.textContent = finalTimeLeft + "s";
+      const danger = finalTimeLeft <= 10;
+      finalTimerFill.classList.toggle("danger", danger);
+      finalTimerDigits.classList.toggle("danger", danger);
+      btnFinalTimerToggle.textContent = finalTimerPaused ? "Resume" : "Pause";
+    }
+
+    function startFinalTimer(seconds) {
+      stopFinalTimer();
+      finalTimeLeft = typeof seconds === "number" ? seconds : 60;
+      finalTimerPaused = false;
+      updateFinalTimerUI();
+      finalTimerInterval = setInterval(() => {
+        if (finalTimerPaused) return;
+        finalTimeLeft -= 1;
+        if (finalTimeLeft <= 0) {
+          finalTimeLeft = 0;
+          updateFinalTimerUI();
+          stopFinalTimer();
+          SoundFX.timeout();
+          showToast("⏰ Final Jeopardy time is up!");
+        } else {
+          updateFinalTimerUI();
+        }
+      }, 1000);
+    }
+
+    // =========================================================================
+    // RENDERING: HEADER, BOARD, SCOREBOARD
+    // =========================================================================
+    function formatMoney(n) {
+      return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US");
+    }
+
+    function renderHeaderControls() {
+      btnSnow.classList.toggle("off", !state.snowOn);
+      btnSnow.textContent = state.snowOn ? "❄️ Snow" : "❄️ Off";
+      btnSound.classList.toggle("off", !state.soundOn);
+      btnSound.textContent = state.soundOn ? "🔊 Sound" : "🔇 Muted";
+
+      roundTabs.forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.round === state.currentRound);
+      });
+    }
+
+    function isTileLockedInDemo(roundKey, catIdx, rowIdx) {
+      if (!IS_DEMO) return false;
+      if (roundKey !== "round1") return true;
+      return !(catIdx < 3 && rowIdx < 3);
+    }
+
+    function renderBoard() {
+      if (state.currentRound === "final") {
+        boardGrid.style.display = "none";
+        finalStage.classList.add("active");
+        renderFinalJeopardy();
+        return;
+      }
+
+      stopFinalTimer();
+      finalStage.classList.remove("active");
+      boardGrid.style.display = "grid";
+      boardGrid.innerHTML = "";
+
+      const roundData = trivia[state.currentRound];
+      const answeredMap = state.answered[state.currentRound] || {};
+
+      // One column per category: header on top + 5 dollar tiles below.
+      roundData.categories.forEach((cat, catIdx) => {
+        const column = document.createElement("div");
+        column.className = "category-column";
+        column.dataset.categoryIndex = String(catIdx);
+
+        const header = document.createElement("div");
+        header.className = "cat-header";
+        header.textContent = cat.title;
+        column.appendChild(header);
+
+        for (let rowIdx = 0; rowIdx < 5; rowIdx++) {
+          const q = cat.questions[rowIdx];
+          const tileValue = q ? q.value : (roundData.values[rowIdx] || 0);
+          const tileKey = catIdx + "-" + rowIdx;
+          const locked = isTileLockedInDemo(state.currentRound, catIdx, rowIdx);
+          const answered = Boolean(answeredMap[tileKey]);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "clue-tile" + (answered ? " answered" : "") + (locked ? " locked" : "");
+          btn.setAttribute("aria-label", `${cat.title} for $${tileValue}`);
+
+          const valSpan = document.createElement("span");
+          valSpan.className = "tile-value";
+          valSpan.textContent = "$" + tileValue;
+          btn.appendChild(valSpan);
+
+          if (locked) {
+            const badge = document.createElement("span");
+            badge.className = "lock-badge";
+            badge.innerHTML = '<span class="lock-ico">🔒</span><span>PRO</span>';
+            btn.appendChild(badge);
+          }
+
+          btn.addEventListener("click", () => {
+            if (locked) {
+              openUpgradeModal();
+              return;
+            }
+            openQuestionModal(state.currentRound, catIdx, rowIdx);
+          });
+
+          column.appendChild(btn);
+        }
+
+        boardGrid.appendChild(column);
+      });
+    }
+
+    function renderScoreboard() {
+      teamsRow.innerHTML = "";
+      const maxScore = Math.max(...state.teams.map((t) => t.score));
+
+      state.teams.forEach((team, idx) => {
+        const card = document.createElement("div");
+        const isLeader = maxScore > 0 && team.score === maxScore;
+        card.className = "team-card" + (isLeader ? " leader" : "");
+
+        const nameRow = document.createElement("div");
+        nameRow.className = "team-name-row";
+
+        if (isLeader) {
+          const crown = document.createElement("span");
+          crown.className = "team-crown";
+          crown.textContent = "👑";
+          crown.title = "Current Leader";
+          nameRow.appendChild(crown);
+        }
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.className = "team-name-input";
+        nameInput.value = team.name;
+        nameInput.maxLength = 22;
+        nameInput.setAttribute("aria-label", `Team ${idx + 1} name`);
+        nameInput.addEventListener("change", () => {
+          const trimmed = nameInput.value.trim();
+          team.name = trimmed || DEFAULT_TEAM_NAMES[idx] || ("Team " + (idx + 1));
+          nameInput.value = team.name;
+          saveState();
+          if (state.currentRound === "final") renderFinalJeopardy();
+        });
+        nameRow.appendChild(nameInput);
+
+        const scoreRow = document.createElement("div");
+        scoreRow.className = "team-score-row";
+
+        const scoreVal = document.createElement("div");
+        scoreVal.className = "team-score" + (team.score < 0 ? " negative" : "");
+        scoreVal.textContent = formatMoney(team.score);
+        scoreRow.appendChild(scoreVal);
+
+        const adjWrap = document.createElement("div");
+        adjWrap.className = "team-adjust";
+
+        const btnSub = document.createElement("button");
+        btnSub.type = "button";
+        btnSub.className = "adj-btn";
+        btnSub.textContent = "-100";
+        btnSub.title = "Subtract $100";
+        btnSub.addEventListener("click", () => {
+          team.score -= 100;
+          saveState();
+          renderScoreboard();
+        });
+
+        const btnAdd = document.createElement("button");
+        btnAdd.type = "button";
+        btnAdd.className = "adj-btn";
+        btnAdd.textContent = "+100";
+        btnAdd.title = "Add $100";
+        btnAdd.addEventListener("click", () => {
+          team.score += 100;
+          saveState();
+          renderScoreboard();
+        });
+
+        adjWrap.appendChild(btnSub);
+        adjWrap.appendChild(btnAdd);
+        scoreRow.appendChild(adjWrap);
+
+        card.appendChild(nameRow);
+        card.appendChild(scoreRow);
+        teamsRow.appendChild(card);
+      });
+
+      btnAddTeam.disabled = state.teams.length >= 6;
+      btnRemoveTeam.disabled = state.teams.length <= 2;
+    }
+
+    // =========================================================================
+    // QUESTION MODAL & DAILY DOUBLE LOGIC
+    // =========================================================================
+    function openQuestionModal(roundKey, catIdx, rowIdx) {
+      const cat = trivia[roundKey].categories[catIdx];
+      const q = cat.questions[rowIdx];
+      const tileKey = catIdx + "-" + rowIdx;
+      const alreadyAnswered = Boolean((state.answered[roundKey] || {})[tileKey]);
+      const ddList = (state.dailyDoubles && state.dailyDoubles[roundKey]) || [];
+      const isDailyDouble = !IS_DEMO && !alreadyAnswered && ddList.includes(tileKey);
+
+      activeTile = {
+        roundKey,
+        catIdx,
+        rowIdx,
+        tileKey,
+        value: q.value,
+        isDailyDouble,
+        ddTeamId: null,
+        q,
+        cat
+      };
+
+      qModalCat.textContent = cat.title;
+      qModalVal.textContent = isDailyDouble ? "⭐ DAILY DOUBLE" : "$" + q.value;
+      btnMarkUnanswered.style.display = alreadyAnswered ? "inline-block" : "none";
+
+      answerPanel.classList.remove("visible");
+      btnRevealAnswer.style.display = "inline-block";
+
+      questionModal.classList.add("open");
+
+      if (isDailyDouble) {
+        SoundFX.dailyDouble();
+        ddSplash.classList.add("active");
+        clueContent.style.display = "none";
+        setupDailyDoubleUI(roundKey);
+      } else {
+        SoundFX.chime();
+        ddSplash.classList.remove("active");
+        clueContent.style.display = "flex";
+        populateClueContent();
+      }
+    }
+
+    function setupDailyDoubleUI(roundKey) {
+      const roundMax = roundKey === "round1" ? 500 : 1000;
+      ddTeamSelect.innerHTML = "";
+      state.teams.forEach((t) => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = `${t.name} (${formatMoney(t.score)})`;
+        ddTeamSelect.appendChild(opt);
+      });
+
+      const updateMax = () => {
+        const team = state.teams.find((t) => t.id === ddTeamSelect.value) || state.teams[0];
+        const maxWager = Math.max(roundMax, team.score);
+        ddWagerInput.max = String(maxWager);
+        ddWagerInput.value = String(Math.min(Math.max(100, roundMax), maxWager));
+        ddMaxLabel.textContent = `Min $100 • Max ${formatMoney(maxWager)}`;
+
+        ddPresets.innerHTML = "";
+        const presets = [200, roundMax, maxWager].filter((v, i, a) => v >= 100 && v <= maxWager && a.indexOf(v) === i);
+        presets.forEach((amt) => {
+          const p = document.createElement("button");
+          p.type = "button";
+          p.className = "timer-btn";
+          p.textContent = amt === maxWager ? `True Daily Double (${formatMoney(amt)})` : formatMoney(amt);
+          p.addEventListener("click", () => { ddWagerInput.value = String(amt); });
+          ddPresets.appendChild(p);
+        });
+      };
+
+      ddTeamSelect.onchange = updateMax;
+      updateMax();
+    }
+
+    function populateClueContent() {
+      const { q, cat, value, ddTeamId } = activeTile;
+      questionText.textContent = q.question;
+      questionText.classList.toggle("emoji-mode", Boolean(cat.isEmoji));
+      answerValue.textContent = q.answer;
+      funFactBox.innerHTML = `<strong>🎄 Host Fun Fact:</strong> ${escapeHtml(q.fun_fact)}`;
+      scoringValueHint.textContent = ddTeamId
+        ? `Daily Double Wager: ${formatMoney(value)}`
+        : `Clue Value: ${formatMoney(value)}`;
+
+      renderModalScoringButtons();
+      startQuestionTimer(30);
+    }
+
+    function renderModalScoringButtons() {
+      scoringTeamsGrid.innerHTML = "";
+      const { value, ddTeamId } = activeTile;
+      const teamsToShow = ddTeamId
+        ? state.teams.filter((t) => t.id === ddTeamId)
+        : state.teams;
+
+      teamsToShow.forEach((team) => {
+        const pill = document.createElement("div");
+        pill.className = "score-team-pill";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "score-team-name";
+        nameEl.textContent = team.name;
+
+        const actions = document.createElement("div");
+        actions.className = "score-team-actions";
+
+        const btnRight = document.createElement("button");
+        btnRight.type = "button";
+        btnRight.className = "btn-plus";
+        btnRight.textContent = `+$${value}`;
+        btnRight.title = `Correct! Add $${value} to ${team.name}`;
+        btnRight.addEventListener("click", () => {
+          team.score += value;
+          markActiveTileAnswered();
+          SoundFX.correct();
+          showToast(`🎉 ${team.name} earned +${formatMoney(value)}!`);
+          closeQuestionModal();
+        });
+
+        const btnWrong = document.createElement("button");
+        btnWrong.type = "button";
+        btnWrong.className = "btn-minus";
+        btnWrong.textContent = `-$${value}`;
+        btnWrong.title = `Incorrect! Deduct $${value} from ${team.name}`;
+        btnWrong.addEventListener("click", () => {
+          team.score -= value;
+          SoundFX.wrong();
+          saveState();
+          renderScoreboard();
+          if (ddTeamId) {
+            markActiveTileAnswered();
+            showToast(`❄️ ${team.name} missed the Daily Double (-${formatMoney(value)}).`);
+            closeQuestionModal();
+          } else {
+            showToast(`❄️ ${team.name} -${formatMoney(value)} — another team can steal!`);
+          }
+        });
+
+        actions.appendChild(btnRight);
+        actions.appendChild(btnWrong);
+        pill.appendChild(nameEl);
+        pill.appendChild(actions);
+        scoringTeamsGrid.appendChild(pill);
+      });
+    }
+
+    function markActiveTileAnswered() {
+      if (!activeTile) return;
+      if (!state.answered[activeTile.roundKey]) state.answered[activeTile.roundKey] = {};
+      state.answered[activeTile.roundKey][activeTile.tileKey] = true;
+      saveState();
+      renderBoard();
+      renderScoreboard();
+    }
+
+    function revealCurrentAnswer() {
+      if (!activeTile || ddSplash.classList.contains("active")) return;
+      if (!answerPanel.classList.contains("visible")) {
+        answerPanel.classList.add("visible");
+        btnRevealAnswer.style.display = "none";
+        stopQuestionTimer();
+        SoundFX.reveal();
+      }
+    }
+
+    function closeQuestionModal() {
+      stopQuestionTimer();
+      questionModal.classList.remove("open");
+      activeTile = null;
+    }
+
+    // =========================================================================
+    // FINAL JEOPARDY LOGIC (FULL EDITION)
+    // =========================================================================
+    function renderFinalJeopardy() {
+      const fj = trivia.finalJeopardy;
+      const fs = state.finalState;
+      finalCatTitle.textContent = fj.category;
+      finalClueBox.textContent = fj.question;
+      finalAnswerValue.textContent = fj.answer;
+      finalFunFact.innerHTML = `<strong>🎄 Host Fun Fact:</strong> ${escapeHtml(fj.fun_fact)}`;
+
+      const showClue = fs.stage === "clue" || fs.stage === "revealed";
+      const showAns = fs.stage === "revealed";
+      const showPodium = fs.stage === "settled";
+
+      finalTimerWrap.style.display = fs.stage === "clue" ? "flex" : "none";
+      finalClueBox.style.display = showClue ? "block" : "none";
+      finalAnswerPanel.classList.toggle("visible", showAns);
+      finalWagersGrid.style.display = showPodium ? "none" : "grid";
+      finalPodium.classList.toggle("active", showPodium);
+      finalActions.style.display = showPodium ? "none" : "flex";
+
+      btnFinalRevealClue.style.display = fs.stage === "wager" ? "inline-block" : "none";
+      btnFinalRevealAns.style.display = fs.stage === "clue" ? "inline-block" : "none";
+      btnFinalSettle.style.display = fs.stage === "revealed" ? "inline-block" : "none";
+
+      if (showPodium) {
+        const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+        const topScore = sorted[0].score;
+        const winners = sorted.filter((t) => t.score === topScore);
+        podiumWinnerText.textContent = winners.length > 1
+          ? `🏆 Tie Champions: ${winners.map((w) => w.name).join(" & ")}!`
+          : `🏆 Holiday Champion: ${winners[0].name}!`;
+
+        podiumStandings.innerHTML = "";
+        sorted.forEach((t, idx) => {
+          const row = document.createElement("div");
+          row.className = "standing-row" + (idx === 0 ? " rank-1" : "");
+          const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+          row.innerHTML = `<span>${medal} ${escapeHtml(t.name)}</span><span style="color:var(--gold-300);">${formatMoney(t.score)}</span>`;
+          podiumStandings.appendChild(row);
+        });
+        return;
+      }
+
+      finalWagersGrid.innerHTML = "";
+      state.teams.forEach((team) => {
+        const maxWager = Math.max(team.score, 1000);
+        if (typeof fs.wagers[team.id] !== "number") {
+          fs.wagers[team.id] = Math.min(500, maxWager);
+        }
+
+        const card = document.createElement("div");
+        card.className = "final-team-card";
+
+        const top = document.createElement("div");
+        top.className = "final-team-top";
+        top.innerHTML = `<span>${escapeHtml(team.name)}</span><span style="color:var(--gold-300);">${formatMoney(team.score)}</span>`;
+        card.appendChild(top);
+
+        if (fs.stage === "wager") {
+          const wRow = document.createElement("div");
+          wRow.className = "final-wager-row";
+
+          const inp = document.createElement("input");
+          inp.type = "number";
+          inp.className = "final-wager-input";
+          inp.min = "0";
+          inp.max = String(maxWager);
+          inp.step = "50";
+          inp.value = String(fs.wagers[team.id]);
+          inp.setAttribute("aria-label", `Wager for ${team.name}`);
+          inp.addEventListener("input", () => {
+            let v = parseInt(inp.value, 10);
+            if (isNaN(v) || v < 0) v = 0;
+            if (v > maxWager) v = maxWager;
+            fs.wagers[team.id] = v;
+            saveState();
+          });
+
+          const btnAllIn = document.createElement("button");
+          btnAllIn.type = "button";
+          btnAllIn.className = "timer-btn";
+          btnAllIn.textContent = "Max";
+          btnAllIn.title = `Bet max (${formatMoney(maxWager)})`;
+          btnAllIn.addEventListener("click", () => {
+            fs.wagers[team.id] = maxWager;
+            inp.value = String(maxWager);
+            saveState();
+          });
+
+          wRow.appendChild(inp);
+          wRow.appendChild(btnAllIn);
+          card.appendChild(wRow);
+        } else {
+          const wagerNote = document.createElement("div");
+          wagerNote.style.fontSize = "0.86rem";
+          wagerNote.style.color = "var(--cream-200)";
+          wagerNote.textContent = `Wager locked: ${formatMoney(fs.wagers[team.id])}`;
+          card.appendChild(wagerNote);
+
+          if (fs.stage === "revealed") {
+            const resBtns = document.createElement("div");
+            resBtns.className = "final-result-btns";
+
+            const bRight = document.createElement("button");
+            bRight.type = "button";
+            bRight.className = "final-res-btn" + (fs.results[team.id] === true ? " selected-right" : "");
+            bRight.textContent = "✓ Correct";
+            bRight.addEventListener("click", () => {
+              fs.results[team.id] = true;
+              saveState();
+              renderFinalJeopardy();
+            });
+
+            const bWrong = document.createElement("button");
+            bWrong.type = "button";
+            bWrong.className = "final-res-btn" + (fs.results[team.id] === false ? " selected-wrong" : "");
+            bWrong.textContent = "✕ Wrong";
+            bWrong.addEventListener("click", () => {
+              fs.results[team.id] = false;
+              saveState();
+              renderFinalJeopardy();
+            });
+
+            resBtns.appendChild(bRight);
+            resBtns.appendChild(bWrong);
+            card.appendChild(resBtns);
+          }
+        }
+
+        finalWagersGrid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // CUSTOM QUESTION EDITOR (FULL EDITION ONLY)
+    // =========================================================================
+    let currentEditorTab = "round1";
+    let resetConfirmArmed = false;
+
+    function renderEditor() {
+      if (IS_DEMO) return;
+      editorList.innerHTML = "";
+      document.querySelectorAll("[data-editor-tab]").forEach((t) => {
+        t.classList.toggle("active", t.dataset.editorTab === currentEditorTab);
+      });
+
+      if (currentEditorTab === "final") {
+        const block = document.createElement("div");
+        block.className = "editor-cat-block";
+        block.innerHTML = '<div style="font-weight:800;color:var(--gold-300);">Final Jeopardy Clue</div>';
+
+        const fCat = document.createElement("input");
+        fCat.className = "editor-cat-title-input";
+        fCat.value = trivia.finalJeopardy.category;
+        fCat.placeholder = "Final Jeopardy Category";
+        fCat.addEventListener("input", () => {
+          trivia.finalJeopardy.category = fCat.value;
+          saveQuestions();
+          if (state.currentRound === "final") renderFinalJeopardy();
+        });
+
+        const fQ = document.createElement("textarea");
+        fQ.className = "editor-field-textarea";
+        fQ.value = trivia.finalJeopardy.question;
+        fQ.placeholder = "Question";
+        fQ.addEventListener("input", () => {
+          trivia.finalJeopardy.question = fQ.value;
+          saveQuestions();
+        });
+
+        const fA = document.createElement("input");
+        fA.className = "editor-field-input";
+        fA.value = trivia.finalJeopardy.answer;
+        fA.placeholder = "Answer";
+        fA.addEventListener("input", () => {
+          trivia.finalJeopardy.answer = fA.value;
+          saveQuestions();
+        });
+
+        const fF = document.createElement("input");
+        fF.className = "editor-field-input";
+        fF.value = trivia.finalJeopardy.fun_fact;
+        fF.placeholder = "Host Fun Fact";
+        fF.addEventListener("input", () => {
+          trivia.finalJeopardy.fun_fact = fF.value;
+          saveQuestions();
+        });
+
+        block.appendChild(fCat);
+        block.appendChild(fQ);
+        block.appendChild(fA);
+        block.appendChild(fF);
+        editorList.appendChild(block);
+        return;
+      }
+
+      const roundData = trivia[currentEditorTab];
+      roundData.categories.forEach((cat, cIdx) => {
+        const block = document.createElement("div");
+        block.className = "editor-cat-block";
+
+        const catInput = document.createElement("input");
+        catInput.className = "editor-cat-title-input";
+        catInput.value = cat.title;
+        catInput.setAttribute("aria-label", `Category ${cIdx + 1} title`);
+        catInput.addEventListener("input", () => {
+          cat.title = catInput.value;
+          saveQuestions();
+          renderBoard();
+        });
+        block.appendChild(catInput);
+
+        cat.questions.forEach((q) => {
+          const row = document.createElement("div");
+          row.className = "editor-q-row";
+
+          const valTag = document.createElement("div");
+          valTag.className = "editor-val-tag";
+          valTag.textContent = "$" + q.value;
+
+          const fields = document.createElement("div");
+          fields.className = "editor-fields";
+
+          const qArea = document.createElement("textarea");
+          qArea.className = "editor-field-textarea";
+          qArea.value = q.question;
+          qArea.placeholder = "Question";
+          qArea.addEventListener("input", () => {
+            q.question = qArea.value;
+            saveQuestions();
+          });
+
+          const aInput = document.createElement("input");
+          aInput.className = "editor-field-input";
+          aInput.value = q.answer;
+          aInput.placeholder = "Answer";
+          aInput.addEventListener("input", () => {
+            q.answer = aInput.value;
+            saveQuestions();
+          });
+
+          const fInput = document.createElement("input");
+          fInput.className = "editor-field-input";
+          fInput.value = q.fun_fact;
+          fInput.placeholder = "Host Fun Fact";
+          fInput.addEventListener("input", () => {
+            q.fun_fact = fInput.value;
+            saveQuestions();
+          });
+
+          fields.appendChild(qArea);
+          fields.appendChild(aInput);
+          fields.appendChild(fInput);
+          row.appendChild(valTag);
+          row.appendChild(fields);
+          block.appendChild(row);
+        });
+
+        editorList.appendChild(block);
+      });
+    }
+
+    // =========================================================================
+    // SNOWFALL CANVAS ENGINE (LIGHTWEIGHT & TOGGLEABLE)
+    // =========================================================================
+    const SnowEngine = (() => {
+      const canvas = document.getElementById("snowCanvas");
+      const ctx = canvas.getContext("2d");
+      let flakes = [];
+      let rafId = null;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = Math.min(85, Math.max(35, Math.floor(window.innerWidth / 22)));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 1.2 + Math.random() * 2.6,
+          vy: 0.35 + Math.random() * 0.85,
+          vx: (Math.random() - 0.5) * 0.45,
+          a: 0.25 + Math.random() * 0.55
+        }));
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 0.012) * 0.25;
+          if (f.y > canvas.height + 6) {
+            f.y = -6;
+            f.x = Math.random() * canvas.width;
+          }
+          if (f.x > canvas.width + 6) f.x = -6;
+          if (f.x < -6) f.x = canvas.width + 6;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 250, 240, ${f.a})`;
+          ctx.fill();
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function start() {
+        if (rafId) return;
+        resize();
+        tick();
+      }
+
+      function stop() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      window.addEventListener("resize", () => {
+        if (state.snowOn) resize();
+      });
+
+      return { start, stop };
+    })();
+
+    // =========================================================================
+    // UTILITY
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function openUpgradeModal() {
+      SoundFX.chime();
+      upgradeModal.classList.add("open");
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    roundTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.round;
+        if (IS_DEMO && target !== "round1") {
+          openUpgradeModal();
+          return;
+        }
+        state.currentRound = target;
+        saveState();
+        renderHeaderControls();
+        renderBoard();
+      });
+    });
+
+    btnSnow.addEventListener("click", () => {
+      state.snowOn = !state.snowOn;
+      saveState();
+      renderHeaderControls();
+      if (state.snowOn) SnowEngine.start();
+      else SnowEngine.stop();
+    });
+
+    btnSound.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      renderHeaderControls();
+      if (state.soundOn) SoundFX.chime();
+    });
+
+    btnAddTeam.addEventListener("click", () => {
+      if (state.teams.length >= 6) return;
+      const idx = state.teams.length;
+      state.teams.push({
+        id: "t" + Date.now() + "_" + idx,
+        name: DEFAULT_TEAM_NAMES[idx] || ("Team " + (idx + 1)),
+        score: 0
+      });
+      saveState();
+      renderScoreboard();
+      if (state.currentRound === "final") renderFinalJeopardy();
+    });
+
+    btnRemoveTeam.addEventListener("click", () => {
+      if (state.teams.length <= 2) return;
+      state.teams.pop();
+      saveState();
+      renderScoreboard();
+      if (state.currentRound === "final") renderFinalJeopardy();
+    });
+
+    // Question modal controls
+    btnCloseQuestion.addEventListener("click", closeQuestionModal);
+    btnMarkUnanswered.addEventListener("click", () => {
+      if (!activeTile) return;
+      if (state.answered[activeTile.roundKey]) {
+        delete state.answered[activeTile.roundKey][activeTile.tileKey];
+      }
+      saveState();
+      renderBoard();
+      btnMarkUnanswered.style.display = "none";
+      showToast("Tile restored to active board.");
+    });
+
+    btnStartDD.addEventListener("click", () => {
+      if (!activeTile) return;
+      const roundMax = activeTile.roundKey === "round1" ? 500 : 1000;
+      const team = state.teams.find((t) => t.id === ddTeamSelect.value) || state.teams[0];
+      const maxWager = Math.max(roundMax, team.score);
+      let wager = parseInt(ddWagerInput.value, 10);
+      if (isNaN(wager) || wager < 100) wager = 100;
+      if (wager > maxWager) wager = maxWager;
+
+      activeTile.value = wager;
+      activeTile.ddTeamId = team.id;
+      qModalVal.textContent = `⭐ DAILY DOUBLE (${formatMoney(wager)})`;
+      ddSplash.classList.remove("active");
+      clueContent.style.display = "flex";
+      populateClueContent();
+    });
+
+    btnTimerToggle.addEventListener("click", () => {
+      qTimerPaused = !qTimerPaused;
+      updateQuestionTimerUI();
+    });
+    btnTimerReset.addEventListener("click", () => startQuestionTimer(30));
+    btnRevealAnswer.addEventListener("click", revealCurrentAnswer);
+    btnSkipQuestion.addEventListener("click", () => {
+      markActiveTileAnswered();
+      showToast("Tile marked complete (no points awarded).");
+      closeQuestionModal();
+    });
+
+    // Final Jeopardy controls
+    btnFinalTimerToggle.addEventListener("click", () => {
+      finalTimerPaused = !finalTimerPaused;
+      updateFinalTimerUI();
+    });
+    btnFinalTimerReset.addEventListener("click", () => startFinalTimer(60));
+
+    btnFinalRevealClue.addEventListener("click", () => {
+      state.finalState.stage = "clue";
+      saveState();
+      SoundFX.chime();
+      renderFinalJeopardy();
+      startFinalTimer(60);
+    });
+
+    btnFinalRevealAns.addEventListener("click", () => {
+      stopFinalTimer();
+      state.finalState.stage = "revealed";
+      saveState();
+      SoundFX.reveal();
+      renderFinalJeopardy();
+    });
+
+    btnFinalSettle.addEventListener("click", () => {
+      const fs = state.finalState;
+      const missing = state.teams.some((t) => typeof fs.results[t.id] !== "boolean");
+      if (missing) {
+        showToast("Mark each team Correct or Wrong before calculating the winner.");
+        return;
+      }
+      state.teams.forEach((t) => {
+        const w = fs.wagers[t.id] || 0;
+        t.score += fs.results[t.id] ? w : -w;
+      });
+      fs.stage = "settled";
+      saveState();
+      SoundFX.winner();
+      renderScoreboard();
+      renderFinalJeopardy();
+    });
+
+    btnFinalBackBoard.addEventListener("click", () => {
+      state.currentRound = "round1";
+      saveState();
+      renderHeaderControls();
+      renderBoard();
+    });
+
+    // New Game modal
+    btnNewGame.addEventListener("click", () => newGameModal.classList.add("open"));
+    document.getElementById("btnCloseNewGame").addEventListener("click", () => newGameModal.classList.remove("open"));
+    document.getElementById("btnCancelNewGame").addEventListener("click", () => newGameModal.classList.remove("open"));
+    document.getElementById("btnConfirmNewGame").addEventListener("click", () => {
+      state = createFreshState(true);
+      saveState();
+      newGameModal.classList.remove("open");
+      renderHeaderControls();
+      renderBoard();
+      renderScoreboard();
+      SoundFX.chime();
+      showToast("🎄 New game started! Good luck everyone!");
+    });
+
+    // Help modal
+    btnHelp.addEventListener("click", () => helpModal.classList.add("open"));
+    document.getElementById("btnCloseHelp").addEventListener("click", () => helpModal.classList.remove("open"));
+
+    // Upgrade modal (Demo)
+    if (btnHeaderUpgrade) btnHeaderUpgrade.addEventListener("click", openUpgradeModal);
+    document.getElementById("btnCloseUpgrade").addEventListener("click", () => upgradeModal.classList.remove("open"));
+    document.getElementById("btnKeepDemo").addEventListener("click", () => upgradeModal.classList.remove("open"));
+
+    // Editor modal (Full)
+    if (btnCustomize && !IS_DEMO) {
+      btnCustomize.addEventListener("click", () => {
+        resetConfirmArmed = false;
+        btnResetQuestions.textContent = "↺ Reset to Default";
+        renderEditor();
+        editorModal.classList.add("open");
+      });
+      btnCloseEditor.addEventListener("click", () => {
+        editorModal.classList.remove("open");
+        renderBoard();
+      });
+      document.querySelectorAll("[data-editor-tab]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          currentEditorTab = tab.dataset.editorTab;
+          renderEditor();
+        });
+      });
+      btnExportJson.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(trivia, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "christmas_jeopardy_questions.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("⬇️ Exported custom question bank JSON.");
+      });
+      btnImportJson.addEventListener("click", () => importFileInput.click());
+      importFileInput.addEventListener("change", (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (
+              !parsed.round1 || !Array.isArray(parsed.round1.categories) || parsed.round1.categories.length !== 6 ||
+              !parsed.round2 || !Array.isArray(parsed.round2.categories) || parsed.round2.categories.length !== 6 ||
+              !parsed.finalJeopardy || !parsed.finalJeopardy.question
+            ) {
+              showToast("⚠️ Invalid JSON structure. Must include Round 1, Round 2 (6 categories each), and Final Jeopardy.");
+              return;
+            }
+            trivia = parsed;
+            saveQuestions();
+            renderEditor();
+            renderBoard();
+            showToast("✅ Imported custom questions successfully!");
+          } catch (err) {
+            showToast("⚠️ Could not read JSON file. Please check formatting.");
+          }
+        };
+        reader.readAsText(file);
+        importFileInput.value = "";
+      });
+      btnResetQuestions.addEventListener("click", () => {
+        if (!resetConfirmArmed) {
+          resetConfirmArmed = true;
+          btnResetQuestions.textContent = "⚠️ Click Again to Confirm Reset";
+          setTimeout(() => {
+            resetConfirmArmed = false;
+            btnResetQuestions.textContent = "↺ Reset to Default";
+          }, 4000);
+          return;
+        }
+        trivia = deepClone(DEFAULT_TRIVIA);
+        safeRemove(STORAGE_QUESTIONS_KEY);
+        resetConfirmArmed = false;
+        btnResetQuestions.textContent = "↺ Reset to Default";
+        renderEditor();
+        renderBoard();
+        showToast("↺ Questions restored to 2026 Holiday Edition defaults.");
+      });
+    }
+
+    // Backdrop click closes non-critical modals
+    [newGameModal, helpModal, upgradeModal].forEach((m) => {
+      m.addEventListener("click", (e) => {
+        if (e.target === m) m.classList.remove("open");
+      });
+    });
+
+    // Keyboard shortcuts: Space = Reveal, Esc = Close, T = Toggle Timer
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
+      if (e.key === "Escape") {
+        if (questionModal.classList.contains("open")) { closeQuestionModal(); return; }
+        if (editorModal.classList.contains("open")) { editorModal.classList.remove("open"); renderBoard(); return; }
+        if (newGameModal.classList.contains("open")) { newGameModal.classList.remove("open"); return; }
+        if (helpModal.classList.contains("open")) { helpModal.classList.remove("open"); return; }
+        if (upgradeModal.classList.contains("open")) { upgradeModal.classList.remove("open"); return; }
+      }
+
+      if (typing) return;
+
+      if (e.code === "Space" && questionModal.classList.contains("open")) {
+        e.preventDefault();
+        revealCurrentAnswer();
+      } else if ((e.key === "t" || e.key === "T") && questionModal.classList.contains("open") && !ddSplash.classList.contains("active")) {
+        e.preventDefault();
+        qTimerPaused = !qTimerPaused;
+        updateQuestionTimerUI();
+      }
+    });
+
+    // =========================================================================
+    // BOOT
+    // =========================================================================
+    renderHeaderControls();
+    renderBoard();
+    renderScoreboard();
+    if (state.snowOn) SnowEngine.start();
+  })();
+  </script>
+</body>
+</html>
