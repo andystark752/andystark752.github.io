@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopify &amp; Etsy Order CSV to Batch PDF Invoices &amp; Accounting Summary | SellerSheet Tools</title>
+  <meta name="description" content="Turn Shopify or Etsy order CSV exports into clean A4/Letter PDF tax invoices (individual ZIP or merged PDF) plus a reconciled Excel-safe accounting summary CSV — 100% client-side, no uploads, no CDN.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://andystark752.github.io/seller-tools/order-invoices.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SellerSheet Tools">
+  <meta property="og:title" content="Order CSV to Batch PDF Invoices &amp; Accounting Summary">
+  <meta property="og:description" content="Drop a Shopify, Etsy, or generic order CSV → auto-map columns → download branded PDF tax invoices plus a reconciled UTF-8 BOM accounting CSV. 100% browser-based.">
+  <meta property="og:url" content="https://andystark752.github.io/seller-tools/order-invoices.html">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Order CSV to Batch PDF Invoices &amp; Accounting Summary">
+  <meta name="twitter:description" content="Batch-generate branded PDF tax invoices and a reconciled accounting CSV from Shopify or Etsy order exports — entirely in your browser.">
+
+  <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/orderdocs.css">
+
+  <!-- WEB_ONLY_START -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "OrderDocs CSV Studio — Order CSV to Batch PDF Invoices & Accounting Summary",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "url": "https://andystark752.github.io/seller-tools/order-invoices.html",
+    "description": "Free 100% client-side tool that converts Shopify, Etsy, or generic order CSV exports into branded A4/US Letter PDF tax invoices (merged PDF or individual PDFs in a ZIP) and a reconciled accounting summary CSV with UTF-8 BOM and formula-injection neutralization.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Which CSV exports can I use to generate invoices?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Shopify Orders exports (the standard Orders → Export → CSV file with Name, Lineitem name, Lineitem quantity, Lineitem price and Taxes columns), Etsy Shop Manager order CSVs (Order ID, Sale Date, Buyer Name, Item Name, Quantity, Item Price, Order Total), and any generic order CSV whose headers contain an order ID, line item, quantity, price and optional tax, shipping, discount, total and currency columns. Columns are auto-detected and can be re-mapped with dropdowns before download."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are my customer names, addresses and order data uploaded to a server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. CSV parsing, invoice PDF generation and ZIP packaging run entirely inside your browser using plain JavaScript. There are no uploads, no accounts, no analytics calls and no external CDN scripts, so buyer names, emails, addresses and tax IDs never leave your device."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does the tool keep my accounting summary CSV safe to open in Excel?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The summary CSV is written with a UTF-8 Byte Order Mark (EF BB BF) and CRLF line endings so Excel decodes international names and addresses correctly. Every cell that begins with =, +, -, @, tab or carriage return is prefixed with a single quote, neutralizing formula injection from untrusted customer names or notes. Negative variance figures are therefore stored as text values."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the Variance column in the accounting summary?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Variance is the order's source Total column minus the total recalculated from line items, discount, shipping and tax. Zero means the order reconciles perfectly. When a store's export includes a gateway rounding difference or an unmapped fee, the invoice shows an Adjustment line so the printed figures add up, and the CSV keeps both Calculated Total and Source Total for your bookkeeper."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use custom branding and non-Latin characters in the invoices?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Enter your store name, Tax ID or VAT number, folder initials, accent color, invoice prefix and A4 or US Letter page size; the preview and every PDF update instantly. PDFs use the standard built-in Helvetica fonts with WinAnsi coverage for Western European accents and currency symbols such as €, £ and ¥. Characters outside that range are replaced with a question mark in the PDF, while the CSV summary preserves the original UTF-8 text."
+        }
+      }
+    ]
+  }
+  </script>
+  <!-- WEB_ONLY_END -->
+</head>
+<body>
+  <!-- WEB_ONLY_START -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./" class="brand">
+        <span class="brand-mark" aria-hidden="true">SS</span>
+        <span>SellerSheet Tools</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="./">All Tools</a>
+        <a href="./shopify-csv-validator/">Shopify CSV Validator</a>
+        <a href="./etsy-profit-calculator/">Etsy Profit Calculator</a>
+        <a href="./csv-excel-cleaner/">CSV Excel Cleaner</a>
+        <a href="./order-invoices.html" class="active">CSV &rarr; PDF Invoices</a>
+      </nav>
+    </div>
+  </header>
+  <!-- WEB_ONLY_END -->
+
+  <div id="oi-app">
+  <main class="container">
+    <!-- PAID_ONLY_HEADER -->
+
+    <!-- WEB_ONLY_START -->
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="./">Home</a> / Order CSV &rarr; PDF Invoices</div>
+      <h1>Shopify &amp; Etsy Order CSV to Batch PDF Invoices &amp; Accounting Summary</h1>
+      <p class="hero-subtitle">Drop an order export and get branded A4 or US Letter tax invoices for every order — as one merged PDF or individual files in a ZIP — plus a reconciled, Excel-safe accounting summary CSV. Built for cross-border sellers who cannot upload buyer data to random websites.</p>
+      <div class="privacy-badge">
+        <span class="privacy-dot" aria-hidden="true"></span>
+        <span>100% Client-Side: Your files never leave your browser.</span>
+      </div>
+    </section>
+    <!-- WEB_ONLY_END -->
+
+    <section class="card" aria-label="Upload order CSV">
+      <div class="od-step-head">
+        <span class="od-step-num" aria-hidden="true">1</span>
+        <h2 class="card-title">Upload your order CSV</h2>
+      </div>
+      <div id="oi-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop a CSV file here or click to select">
+        <p class="dropzone-title">Drag &amp; drop a Shopify, Etsy, or generic order <code>.csv</code> here — or click to select</p>
+        <p class="dropzone-hint">Shopify Orders export · Etsy Shop Manager orders CSV · any generic order sheet. Parsed locally — nothing is uploaded.</p>
+        <input id="oi-file-input" type="file" accept=".csv,text/csv" class="visually-hidden">
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button id="oi-sample-btn" type="button" class="btn btn-primary">Load Sample Shopify CSV</button>
+        <button id="oi-clear-btn" type="button" class="btn btn-ghost">Clear</button>
+        <span id="oi-file-meta" class="od-file-meta" aria-live="polite"></span>
+      </div>
+      <div id="oi-error" class="notice-box notice-error hidden" role="alert" style="margin-top:14px;"></div>
+
+      <details id="oi-mapping-details" class="od-mapping hidden">
+        <summary>Column mapping <span id="oi-format-badge" class="badge badge-ok">Auto-detect</span></summary>
+        <p class="field-hint" style="margin:8px 0 12px;">Columns were auto-detected from your headers. Change any dropdown if your export is different — totals, invoices, and the summary update instantly.</p>
+        <div id="oi-mapping-grid" class="od-mapping-grid"></div>
+      </details>
+    </section>
+
+    <section class="card" aria-label="Invoice branding settings">
+      <div class="od-step-head">
+        <span class="od-step-num" aria-hidden="true">2</span>
+        <h2 class="card-title">Brand your invoices</h2>
+      </div>
+      <div class="form-grid od-settings-grid">
+        <div class="field">
+          <label for="oi-store-name">Store / Seller Name</label>
+          <input id="oi-store-name" type="text" value="Northwind Atelier" maxlength="60" autocomplete="organization">
+        </div>
+        <div class="field">
+          <label for="oi-tax-id">Tax ID / VAT Number</label>
+          <input id="oi-tax-id" type="text" value="" placeholder="e.g. US-EIN 88-1234567 or GB123456789" maxlength="60">
+        </div>
+        <div class="field">
+          <label for="oi-logo-text">Logo Text (1&ndash;4 characters)</label>
+          <input id="oi-logo-text" type="text" value="" placeholder="Auto from store name" maxlength="4">
+        </div>
+        <div class="field">
+          <label for="oi-accent-color">Accent Color</label>
+          <div class="od-color-row">
+            <input id="oi-accent-color" type="color" value="#059669" aria-label="Accent color picker">
+            <input id="oi-accent-hex" type="text" value="#059669" maxlength="7" aria-label="Accent color hex code">
+          </div>
+        </div>
+        <div class="field">
+          <label for="oi-prefix">Invoice Prefix</label>
+          <input id="oi-prefix" type="text" value="INV-" maxlength="16">
+        </div>
+        <div class="field">
+          <label for="oi-page-size">PDF Page Size</label>
+          <select id="oi-page-size">
+            <option value="A4" selected>A4 (210 &times; 297 mm)</option>
+            <option value="LETTER">US Letter (8.5 &times; 11 in)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section id="oi-results" class="hidden" aria-live="polite" aria-label="Invoice results">
+      <div class="card">
+        <div class="od-step-head">
+          <span class="od-step-num" aria-hidden="true">3</span>
+          <h2 class="card-title">Reconciled invoices ready</h2>
+          <span id="oi-format-note" class="od-file-meta"></span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Orders</div>
+            <div id="oi-kpi-orders" class="kpi-value">0</div>
+            <div id="oi-kpi-orders-sub" class="kpi-sub">0 invoices</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Line Items</div>
+            <div id="oi-kpi-items" class="kpi-value">0</div>
+            <div id="oi-kpi-items-sub" class="kpi-sub">Total qty 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Invoice Total</div>
+            <div id="oi-kpi-total" class="kpi-value">&mdash;</div>
+            <div id="oi-kpi-total-sub" class="kpi-sub"></div>
+          </div>
+          <div id="oi-kpi-variance-card" class="kpi-card kpi-good">
+            <div class="kpi-label">Variance Flags</div>
+            <div id="oi-kpi-variance" class="kpi-value">0</div>
+            <div id="oi-kpi-variance-sub" class="kpi-sub">all totals reconcile</div>
+          </div>
+        </div>
+        <div class="od-btn-row">
+          <button id="oi-btn-merged-pdf" type="button" class="btn btn-primary">Download Merged PDF</button>
+          <button id="oi-btn-zip" type="button" class="btn btn-secondary">Download Individual PDFs (.zip)</button>
+          <button id="oi-btn-csv" type="button" class="btn btn-secondary">Download Accounting Summary CSV</button>
+        </div>
+        <div id="oi-variance-note" class="notice-box notice-warn hidden" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="od-results-grid">
+        <div class="card">
+          <div class="od-step-head" style="margin-bottom:10px;">
+            <h3 class="card-title">Orders &amp; reconciliation</h3>
+            <span class="field-hint">Click a row to preview that invoice</span>
+          </div>
+          <div class="table-scroll od-order-table-scroll">
+            <table class="data-table" id="oi-order-table">
+              <thead>
+                <tr>
+                  <th>Invoice #</th>
+                  <th>Order</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th class="num">Items</th>
+                  <th class="num">Total</th>
+                  <th>Variance</th>
+                </tr>
+              </thead>
+              <tbody id="oi-order-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="od-step-head" style="margin-bottom:12px;">
+            <h3 class="card-title">Invoice preview</h3>
+            <select id="oi-preview-select" class="od-preview-picker" aria-label="Choose an order to preview"></select>
+          </div>
+          <div id="oi-invoice-preview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEB_ONLY_START -->
+    <article class="seo-content" id="guide-content">
+      <h2>How to Convert Shopify or Etsy Order CSVs into Batch PDF Tax Invoices and a Reconciled Accounting Summary</h2>
+      <p>When a cross-border store grows past a handful of daily orders, sending invoices one by one through an admin dashboard or a paid invoice app becomes slow and expensive. Bookkeepers also need a single spreadsheet that matches every invoice to the marketplace payout. This tool turns the order CSV you can already export from Shopify or Etsy into two deliverables in one pass: print-ready PDF tax invoices and an accounting summary ready for Excel or Google Sheets.</p>
+
+      <h3>1. Export your order file</h3>
+      <p>In Shopify, open <em>Orders</em>, filter by date or status, click <em>Export</em>, and choose <strong>CSV for Excel, Numbers, or another spreadsheet program</strong>. The file lists one row per line item and repeats order-level fields such as <code>Name</code>, <code>Currency</code>, <code>Taxes</code> and <code>Total</code> on the first row of each order. On Etsy, open <em>Shop Manager → Settings → Options → Download Data → Orders</em> to receive a CSV with <code>Order ID</code>, <code>Sale Date</code>, <code>Buyer Name</code>, <code>Item Name</code>, <code>Quantity</code> and <code>Order Total</code>. Any generic order sheet works too as long as it has an order identifier, a line item, quantity and unit price.</p>
+
+      <h3>2. Let the tool map your columns</h3>
+      <p>Drop the CSV onto the upload area — or press <strong>Load Sample Shopify CSV</strong> to test the whole flow in one click. The parser detects the export format automatically, groups line items under their parent order, and composes full billing and shipping addresses from separate columns. Open <strong>Column mapping</strong> to review or override every field, from SKU and discount to tax and currency. Nothing is uploaded: parsing runs on your device with a strict RFC 4180 CSV reader, so quoted commas, multi-line addresses and European accents stay intact.</p>
+
+      <h3>3. Brand and choose your invoice layout</h3>
+      <p>Enter your store name, Tax ID or VAT number, logo initials, accent color and invoice prefix, then pick A4 or US Letter paper. Every invoice carries the invoice number, order number, order date, currency, bill-to and ship-to blocks, a line-item table with SKU, quantity, unit price and amount, and a totals panel covering subtotal, discount, shipping, tax and grand total. Discounts, zero-digit currencies such as JPY and paginated multi-item orders are handled automatically.</p>
+
+      <h3>4. Download invoices and the reconciled summary</h3>
+      <p>Download a single merged PDF for archiving, a ZIP containing one PDF per order for emailing customers, and an accounting summary CSV. The CSV starts with a UTF-8 Byte Order Mark so Excel displays international names correctly, uses CRLF line endings, and prefixes cells that begin with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> with an apostrophe to block spreadsheet formula injection. The summary includes subtotal, discount, shipping, tax, calculated total, source total, variance and invoice total per order, followed by per-currency totals. If the marketplace total differs from the line-item math, the variance is flagged in the table and explained by an Adjustment line on that invoice — giving bookkeepers a clean audit trail without manual spreadsheet work.</p>
+    </article>
+
+    <h2 style="margin:26px 0 12px;">Frequently Asked Questions</h2>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>Which CSV exports can I use to generate invoices?</summary>
+        <p>Shopify Orders exports (the standard Orders → Export → CSV file with <code>Name</code>, <code>Lineitem name</code>, <code>Lineitem quantity</code>, <code>Lineitem price</code> and <code>Taxes</code> columns), Etsy Shop Manager order CSVs (<code>Order ID</code>, <code>Sale Date</code>, <code>Buyer Name</code>, <code>Item Name</code>, <code>Quantity</code>, <code>Item Price</code>, <code>Order Total</code>), and any generic order CSV whose headers contain an order ID, line item, quantity, price and optional tax, shipping, discount, total and currency columns. Columns are auto-detected and can be re-mapped with dropdowns before download.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Are my customer names, addresses and order data uploaded to a server?</summary>
+        <p>No. CSV parsing, invoice PDF generation and ZIP packaging run entirely inside your browser using plain JavaScript. There are no uploads, no accounts, no analytics calls and no external CDN scripts, so buyer names, emails, addresses and tax IDs never leave your device.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How does the tool keep my accounting summary CSV safe to open in Excel?</summary>
+        <p>The summary CSV is written with a UTF-8 Byte Order Mark (<code>EF BB BF</code>) and CRLF line endings so Excel decodes international names and addresses correctly. Every cell that begins with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, tab or carriage return is prefixed with a single quote, neutralizing formula injection from untrusted customer names or notes. Negative variance figures are therefore stored as text values.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What is the Variance column in the accounting summary?</summary>
+        <p>Variance is the order's source <code>Total</code> column minus the total recalculated from line items, discount, shipping and tax. Zero means the order reconciles perfectly. When a store's export includes a gateway rounding difference or an unmapped fee, the invoice shows an Adjustment line so the printed figures add up, and the CSV keeps both Calculated Total and Source Total for your bookkeeper.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can I use custom branding and non-Latin characters in the invoices?</summary>
+        <p>Yes. Enter your store name, Tax ID or VAT number, logo initials, accent color, invoice prefix and A4 or US Letter page size; the preview and every PDF update instantly. PDFs use the standard built-in Helvetica fonts with WinAnsi coverage for Western European accents and currency symbols such as <code>€</code>, <code>£</code> and <code>¥</code>. Characters outside that range are replaced with a question mark in the PDF, while the CSV summary preserves the original UTF-8 text.</p>
+      </details>
+    </div>
+
+    <section class="cta-card" aria-label="Invoice and reconciliation services" style="margin-top:26px;">
+      <div>
+        <h3>Need bulk invoices or custom reconciliation?</h3>
+        <p>Have your order exports turned into reconciled invoices by a human on Fiverr, or grab the 100% offline single-file desktop version for a one-time $19 on Gumroad.</p>
+      </div>
+      <div class="btn-row">
+        <a href="https://www.fiverr.com/andystrat/convert-pdf-invoices-and-packing-lists-to-reconciled-excel" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-primary btn-sm">Invoice Service on Fiverr</a>
+        <a href="https://neomark7.gumroad.com/l/orderdocs-csv-studio" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-secondary btn-sm">Offline Bundle on Gumroad &mdash; $19</a>
+      </div>
+    </section>
+    <!-- WEB_ONLY_END -->
+  </main>
+  </div>
+
+  <!-- WEB_ONLY_START -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; 2026 SellerSheet Tools. 100% Client-Side Browser Utilities.</div>
+      <div class="footer-links">
+        <a href="./">Home</a>
+        <a href="./shopify-csv-validator/">Shopify CSV Validator</a>
+        <a href="./etsy-profit-calculator/">Etsy Profit Calculator</a>
+        <a href="./csv-excel-cleaner/">CSV Excel Cleaner</a>
+        <a href="./order-invoices.html">CSV &rarr; PDF Invoices</a>
+      </div>
+    </div>
+  </footer>
+  <!-- WEB_ONLY_END -->
+
+  <script src="./assets/sample-shopify-orders.js"></script>
+  <script src="./assets/orderdocs-core.js"></script>
+  <script src="./assets/orderdocs-ui.js"></script>
+</body>
+</html>

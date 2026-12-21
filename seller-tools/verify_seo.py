@@ -27,6 +27,7 @@ HTML_PAGES = [
     ROOT / "shopify-csv-validator" / "index.html",
     ROOT / "etsy-profit-calculator" / "index.html",
     ROOT / "csv-excel-cleaner" / "index.html",
+    ROOT / "order-invoices.html",
 ]
 
 TOOL_PAGES = HTML_PAGES[1:]
@@ -125,12 +126,13 @@ class PageInspector(HTMLParser):
 
 
 def check_css_no_external(errors):
-    css_file = ROOT / "assets" / "styles.css"
-    css_text = css_file.read_text(encoding="utf-8")
-    if re.search(r"@import\s+url\(|https?://", css_text, re.I):
-        errors.append("assets/styles.css contains an external URL or @import.")
-    else:
-        print("[PASS] assets/styles.css has zero external CDN or font URLs.")
+    for css_name in ("styles.css", "orderdocs.css"):
+        css_file = ROOT / "assets" / css_name
+        css_text = css_file.read_text(encoding="utf-8")
+        if re.search(r"@import\s+url\(|https?://|url\(", css_text, re.I):
+            errors.append(f"assets/{css_name} contains an external URL, url() or @import.")
+        else:
+            print(f"[PASS] assets/{css_name} has zero external CDN or font URLs.")
 
 
 def check_html_pages(errors):
@@ -210,7 +212,7 @@ def check_sitemap_and_robots(errors):
             tree = ET.parse(sitemap)
             root = tree.getroot()
             locs = [el.text.strip() for el in root.findall(".//{*}loc") if el.text]
-            expected_suffixes = ["/", "/shopify-csv-validator/", "/etsy-profit-calculator/", "/csv-excel-cleaner/"]
+            expected_suffixes = ["/", "/shopify-csv-validator/", "/etsy-profit-calculator/", "/csv-excel-cleaner/", "/order-invoices.html"]
             for suffix in expected_suffixes:
                 if not any(loc.endswith(suffix) for loc in locs):
                     errors.append(f"sitemap.xml is missing URL ending with {suffix}")
