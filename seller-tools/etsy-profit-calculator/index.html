@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Etsy Fee &amp; Profit Margin Calculator (With Offsite Ads) | SellerSheet Tools</title>
+  <meta name="description" content="Calculate Etsy listing, 6.5% transaction, US/UK/EU/AU payment processing, and 12%/15% Offsite Ads fees in real time. Reverse-calculate break-even price and 30% target profit margin, and export Markdown or CSV.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://andystark752.github.io/seller-tools/etsy-profit-calculator/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SellerSheet Tools">
+  <meta property="og:title" content="Etsy Fee &amp; Profit Margin Calculator (Offsite Ads + Reverse Pricing)">
+  <meta property="og:description" content="Real-time Etsy seller profit calculator supporting US, UK, EU, and AU payment rates, Offsite Ads (0%/12%/15%), break-even pricing, and 30% target margin pricing.">
+  <meta property="og:url" content="https://andystark752.github.io/seller-tools/etsy-profit-calculator/">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Etsy Fee &amp; Profit Margin Calculator — Offsite Ads Ready">
+  <meta name="twitter:description" content="Calculate true Etsy fees, net profit margin, break-even price, and 30% margin target price locally in your browser.">
+
+  <link rel="stylesheet" href="../assets/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Etsy Fee and Profit Margin Calculator",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "url": "https://andystark752.github.io/seller-tools/etsy-profit-calculator/",
+    "description": "Free 100% client-side Etsy fee and profit margin calculator covering Listing Fee, 6.5% Transaction Fee, US/UK/EU/AU Payment Processing Fees, Offsite Ads (0%/12%/15% with $100 cap), break-even price, and 30% target margin pricing.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does Etsy charge the 6.5% transaction fee on shipping?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Etsy charges its 6.5% transaction fee on the full order subtotal, including the item price, shipping charged to the buyer, and gift wrap. Offering free shipping by rolling postage into the item price results in the exact same transaction fee."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When is the Etsy Offsite Ads fee 12% versus 15%?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Shops that made under $10,000 USD on Etsy in the past 365 days pay 15% on attributed Offsite Ads orders and can opt out. Once a shop crosses $10,000 USD in rolling 12-month sales, enrollment becomes mandatory at a reduced 12% rate, capped at $100 per order."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do Etsy payment processing fees differ across US, UK, EU, and AU?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Etsy Payments fees depend on your bank account country: US sellers pay 3% + $0.25, UK sellers pay 4% + £0.20, most EU sellers pay 4% + €0.30, and Australian sellers pay 3% + A$0.25 on domestic orders."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How is the 30% target profit margin selling price calculated?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The calculator solves algebraically for the exact item price where Net Profit equals 30% of Gross Revenue (Item Price + Shipping Charged), after accounting for COGS, actual shipping, fixed fees, percentage fees, and the $100 Offsite Ads cap."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are my Etsy unit costs or pricing inputs stored anywhere?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Every calculation and Markdown or CSV export runs 100% locally in your browser with zero server transmission."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../" class="brand">
+        <span class="brand-mark" aria-hidden="true">SS</span>
+        <span>SellerSheet Tools</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="../">All Tools</a>
+        <a href="../shopify-csv-validator/">Shopify CSV Validator</a>
+        <a href="./" class="active">Etsy Profit Calculator</a>
+        <a href="../csv-excel-cleaner/">CSV Excel Cleaner</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="../">Home</a> / Etsy Profit Calculator</div>
+      <h1>Etsy Fee &amp; Profit Margin Calculator</h1>
+      <p class="hero-subtitle">Calculate every Etsy fee—including 6.5% transaction fees, regional payment processing, and 12%/15% Offsite Ads—plus instant break-even and 30% margin target pricing.</p>
+      <div class="privacy-badge">
+        <span class="privacy-dot" aria-hidden="true"></span>
+        <span>100% Client-Side: Your files never leave your browser.</span>
+      </div>
+    </section>
+
+    <section class="calc-layout" aria-label="Etsy Profit Calculator Workspace">
+      <form id="etsy-calc-form" class="card" onsubmit="return false;">
+        <h2 class="card-title">Order &amp; Cost Inputs</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="etsy-item-price">Item Selling Price</label>
+            <div class="input-wrap">
+              <span class="input-prefix js-currency-symbol">$</span>
+              <input id="etsy-item-price" type="number" min="0" step="0.01" value="38.00">
+            </div>
+            <span class="field-hint">Listed product price paid by buyer</span>
+          </div>
+
+          <div class="field">
+            <label for="etsy-shipping-charged">Shipping Charged to Buyer</label>
+            <div class="input-wrap">
+              <span class="input-prefix js-currency-symbol">$</span>
+              <input id="etsy-shipping-charged" type="number" min="0" step="0.01" value="5.00">
+            </div>
+            <span class="field-hint">Enter 0 for free-shipping listings</span>
+          </div>
+
+          <div class="field">
+            <label for="etsy-item-cost">Item Cost (COGS)</label>
+            <div class="input-wrap">
+              <span class="input-prefix js-currency-symbol">$</span>
+              <input id="etsy-item-cost" type="number" min="0" step="0.01" value="12.00">
+            </div>
+            <span class="field-hint">Materials, manufacturing &amp; labor</span>
+          </div>
+
+          <div class="field">
+            <label for="etsy-actual-shipping">Actual Shipping Cost</label>
+            <div class="input-wrap">
+              <span class="input-prefix js-currency-symbol">$</span>
+              <input id="etsy-actual-shipping" type="number" min="0" step="0.01" value="4.50">
+            </div>
+            <span class="field-hint">Postage label + mailer/box cost</span>
+          </div>
+
+          <div class="field">
+            <label for="etsy-offsite-ads">Offsite Ads Attribution</label>
+            <select id="etsy-offsite-ads">
+              <option value="0">0% — Organic / No Offsite Ads</option>
+              <option value="0.12">12% — Mandatory (&gt;$10k/yr shop, $100 cap)</option>
+              <option value="0.15" selected>15% — Optional (&lt;$10k/yr shop, $100 cap)</option>
+            </select>
+            <span class="field-hint">Applied to item + shipping charged</span>
+          </div>
+
+          <div class="field">
+            <label for="etsy-region">Shop Payment Region</label>
+            <select id="etsy-region">
+              <option value="US" selected>United States (3% + $0.25)</option>
+              <option value="UK">United Kingdom (4% + £0.20)</option>
+              <option value="EU">European Union (4% + €0.30)</option>
+              <option value="AU">Australia (3% + A$0.25)</option>
+            </select>
+            <span class="field-hint">Based on your Etsy Payments bank country</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;margin-bottom:0;background:var(--bg);">
+          <h3 style="margin:0 0 10px;font-size:0.98rem;">Reverse Pricing Targets</h3>
+          <div class="kpi-grid" style="margin-bottom:0;">
+            <div class="kpi-card">
+              <div class="kpi-label">Break-Even Min Price</div>
+              <div id="out-breakeven" class="kpi-value">$0.00</div>
+              <div class="kpi-sub">0% net profit floor</div>
+            </div>
+            <div class="kpi-card kpi-good">
+              <div class="kpi-label">30% Margin Target Price</div>
+              <div id="out-target30" class="kpi-value">$0.00</div>
+              <div class="kpi-sub">Recommended listing price</div>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <div class="card" aria-live="polite">
+        <h2 class="card-title">Live Profit &amp; Fee Breakdown</h2>
+
+        <div class="kpi-grid">
+          <div id="kpi-card-profit" class="kpi-card kpi-good">
+            <div class="kpi-label">Net Profit</div>
+            <div id="out-net-profit" class="kpi-value">$0.00</div>
+            <div class="kpi-sub">After all fees &amp; costs</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Profit Margin</div>
+            <div id="out-profit-margin" class="kpi-value">0.00%</div>
+            <div class="kpi-sub">Net profit / gross order</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Etsy Fees</div>
+            <div id="out-total-fees" class="kpi-value">$0.00</div>
+            <div id="out-fee-rate" class="kpi-sub">0.0% of order</div>
+          </div>
+        </div>
+
+        <div id="etsy-stacked-bar" class="stacked-bar" aria-label="Revenue allocation bar"></div>
+        <div class="bar-legend">
+          <span><span class="legend-dot bar-seg-cogs"></span>COGS &amp; Shipping</span>
+          <span><span class="legend-dot bar-seg-fees"></span>Etsy Fees</span>
+          <span><span class="legend-dot bar-seg-profit"></span>Net Profit</span>
+        </div>
+
+        <table class="breakdown-table">
+          <thead>
+            <tr>
+              <th>Line Item</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Gross Revenue (Item + Shipping Charged)</td>
+              <td id="tbl-revenue" class="num">$0.00</td>
+            </tr>
+            <tr>
+              <td>Item Cost (COGS)</td>
+              <td id="tbl-cogs" class="num">-$0.00</td>
+            </tr>
+            <tr>
+              <td>Actual Shipping Cost</td>
+              <td id="tbl-actual-ship" class="num">-$0.00</td>
+            </tr>
+            <tr>
+              <td>Listing Fee ($0.20 / listing)</td>
+              <td id="tbl-listing-fee" class="num">-$0.20</td>
+            </tr>
+            <tr>
+              <td>Transaction Fee (6.5%)</td>
+              <td id="tbl-trans-fee" class="num">-$0.00</td>
+            </tr>
+            <tr>
+              <td id="tbl-pay-label">Payment Processing (3% + $0.25)</td>
+              <td id="tbl-pay-fee" class="num">-$0.00</td>
+            </tr>
+            <tr>
+              <td id="tbl-offsite-label">Offsite Ads Fee (15%)</td>
+              <td id="tbl-offsite-fee" class="num">-$0.00</td>
+            </tr>
+            <tr class="total-row">
+              <td>Total Cost (COGS + Shipping + All Fees)</td>
+              <td id="tbl-total-cost" class="num">$0.00</td>
+            </tr>
+            <tr class="total-row">
+              <td>Net Profit</td>
+              <td id="tbl-net-profit" class="num">$0.00</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button id="btn-export-md" type="button" class="btn btn-primary">Export Markdown Sheet (.md)</button>
+          <button id="btn-export-csv" type="button" class="btn btn-secondary">Export Excel CSV (.csv)</button>
+          <button id="btn-copy-md" type="button" class="btn btn-ghost">Copy Markdown</button>
+        </div>
+
+        <div class="cta-card">
+          <div>
+            <h3>Need custom invoice/data automation?</h3>
+            <p>Reconciling hundreds of monthly Etsy statement CSVs with COGS and shipping labels? Automate your bookkeeping workflow.</p>
+          </div>
+          <div class="btn-row">
+            <a href="#" data-cta="fiverr" class="btn btn-primary btn-sm">Custom Fiverr Service</a>
+            <a href="#" data-cta="gumroad" class="btn btn-secondary btn-sm">Gumroad Pro Templates</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Google AdSense Slot: Below Tool / Above Guide (Responsive)
+    <div class="ad-slot-placeholder">
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+    -->
+
+    <article class="seo-content" id="guide-content">
+      <h2>Understanding Etsy Seller Fees and Pricing for a 30% Net Margin</h2>
+      <p>Many new Etsy shop owners price handmade or print-on-demand items by simply doubling their material cost, only to discover after their first payout statement that marketplace fees consumed far more than expected. Because Etsy layers fixed per-order charges with percentage fees assessed on both the item price and the shipping you collect, accurate unit-economics modeling is essential before publishing a listing.</p>
+
+      <h3>1. The Four Core Etsy Fee Layers</h3>
+      <p>Every standard Etsy sale starts with three baseline charges. First, the <strong>Listing Fee</strong> is $0.20 per published or auto-renewed item. Second, the <strong>Transaction Fee</strong> is 6.5% calculated on the combined item price and buyer-paid shipping. Third, the <strong>Payment Processing Fee</strong> depends on your bank account's country: 3% + $0.25 in the United States, 4% + £0.20 in the United Kingdom, 4% + €0.30 across most European Union countries, and 3% + A$0.25 on domestic Australian orders. Even without advertising, a typical US order loses roughly 10% to 12% of gross revenue to platform fees.</p>
+
+      <h3>2. Modeling Etsy Offsite Ads (12% vs. 15%)</h3>
+      <p>The single biggest margin shock on Etsy comes from <strong>Offsite Ads</strong>. Etsy promotes listings on external networks like Google Shopping and Meta; when a shopper clicks an ad and buys within 30 days, Etsy deducts an attribution fee on the entire order total. Shops earning under $10,000 USD over the prior 12 months pay 15% and retain the option to opt out. Once your shop crosses $10,000 USD in rolling annual sales, participation becomes mandatory permanently, though your rate drops to 12%. Etsy caps the Offsite Ads charge at $100 per order, which our calculator enforces automatically.</p>
+
+      <h3>3. Why Forward Markup Fails—and How Reverse Pricing Protects Margins</h3>
+      <p>Adding a flat 30% markup on top of product cost does not yield a 30% profit margin because Etsy's percentage fees scale upward alongside every dollar you add to your listing price. For instance, on a US order attributed to a 15% Offsite Ad, combined percentage fees reach 24.5% (6.5% transaction + 3% payment + 15% Offsite Ads). To preserve a healthy 30% net profit margin, only 45.5% of your gross revenue remains to cover COGS, actual postage, and fixed fees. Our reverse solver computes both your exact <strong>Break-Even Minimum Selling Price</strong> and your <strong>30% Target Margin Recommended Price</strong> instantly, letting you stress-test worst-case Offsite Ads orders before locking in catalog pricing.</p>
+
+      <h3>4. Exporting Clean Accounting Sheets</h3>
+      <p>Once you finalize a SKU's pricing, export the calculation directly to Markdown for team documentation or to UTF-8 BOM CSV to paste cleanly into Excel, Google Sheets, or your quarterly margin tracker.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Does Etsy charge the 6.5% transaction fee on shipping?</summary>
+          <p>Yes. Etsy charges its 6.5% transaction fee on the full order subtotal, including the item price, shipping charged to the buyer, and gift wrap. Offering free shipping by rolling postage into the item price results in the exact same transaction fee.</p>
+        </details>
+        <details class="faq-item">
+          <summary>When is the Etsy Offsite Ads fee 12% versus 15%?</summary>
+          <p>Shops that made under $10,000 USD on Etsy in the past 365 days pay 15% on attributed Offsite Ads orders and can opt out. Once a shop crosses $10,000 USD in rolling 12-month sales, enrollment becomes mandatory at a reduced 12% rate, capped at $100 per order.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do Etsy payment processing fees differ across US, UK, EU, and AU?</summary>
+          <p>Etsy Payments fees depend on your bank account country: US sellers pay 3% + $0.25, UK sellers pay 4% + £0.20, most EU sellers pay 4% + €0.30, and Australian sellers pay 3% + A$0.25 on domestic orders.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How is the 30% target profit margin selling price calculated?</summary>
+          <p>The calculator solves algebraically for the exact item price where Net Profit equals 30% of Gross Revenue (Item Price + Shipping Charged), after accounting for COGS, actual shipping, fixed fees, percentage fees, and the $100 Offsite Ads cap.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are my Etsy unit costs or pricing inputs stored anywhere?</summary>
+          <p>No. Every calculation and Markdown or CSV export runs 100% locally in your browser with zero server transmission.</p>
+        </details>
+      </div>
+    </article>
+
+    <section class="cta-card" aria-label="Custom Automation Services">
+      <div>
+        <h3>Need custom invoice/data automation?</h3>
+        <p>Automate monthly Etsy payout reconciliation, SKU-level margin dashboards, or multi-currency bookkeeping exports.</p>
+      </div>
+      <div class="btn-row">
+        <a href="#" data-cta="fiverr" class="btn btn-primary btn-sm">Hire on Fiverr</a>
+        <a href="#" data-cta="gumroad" class="btn btn-secondary btn-sm">Get Gumroad Templates</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; 2026 SellerSheet Tools. 100% Client-Side Browser Utilities.</div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="../shopify-csv-validator/">Shopify CSV Validator</a>
+        <a href="../csv-excel-cleaner/">CSV Excel Cleaner</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/config.js"></script>
+  <script src="../assets/etsy-calculator.js"></script>
+</body>
+</html>

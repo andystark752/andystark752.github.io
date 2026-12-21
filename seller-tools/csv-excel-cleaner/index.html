@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clean CSV UTF-8 BOM for Excel &amp; Sanitize CSV Formula Injection | SellerSheet Tools</title>
+  <meta name="description" content="Add UTF-8 BOM for Excel to fix garbled Chinese and European accents, normalize CRLF line endings, trim whitespace, remove blank rows, and sanitize CSV formula injection (=, +, -, @) 100% client-side.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://andystark752.github.io/seller-tools/csv-excel-cleaner/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SellerSheet Tools">
+  <meta property="og:title" content="Clean CSV UTF-8 BOM for Excel &amp; Sanitize CSV Formula Injection">
+  <meta property="og:description" content="100% browser-based CSV cleaner. Fix Excel UTF-8 mojibake, normalize CRLF, strip blank rows, and escape dangerous spreadsheet formulas with live before/after diff preview.">
+  <meta property="og:url" content="https://andystark752.github.io/seller-tools/csv-excel-cleaner/">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Clean CSV UTF-8 BOM for Excel &amp; Sanitize Formula Injection">
+  <meta name="twitter:description" content="Fix garbled Excel CSV exports and neutralize =, +, -, @ CSV formula injection locally in your browser.">
+
+  <link rel="stylesheet" href="../assets/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "CSV UTF-8 BOM Cleaner and Formula Injection Sanitizer",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "url": "https://andystark752.github.io/seller-tools/csv-excel-cleaner/",
+    "description": "Free 100% client-side CSV cleaner for Microsoft Excel. Adds UTF-8 BOM (EF BB BF), normalizes CRLF line endings, trims cell whitespace, removes blank rows, and neutralizes CSV formula injection payloads (=, +, -, @).",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why does Microsoft Excel show garbled text when opening UTF-8 CSV files?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "When you double-click a CSV file on Windows or macOS, Excel defaults to legacy ANSI/Windows-1252 encoding unless the file begins with a three-byte UTF-8 Byte Order Mark (EF BB BF). Adding a UTF-8 BOM forces Excel to decode Chinese, Japanese, and European accented characters accurately."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is CSV formula injection (DDE injection) and how does escaping stop it?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "CSV formula injection occurs when untrusted user input such as buyer notes or customer names begins with =, +, -, or @. When opened in Excel or Google Sheets, the spreadsheet evaluates the cell as an active formula. Prefixing those cells with a single quote (') forces spreadsheets to treat them strictly as plain text."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why should I normalize CSV line endings to CRLF?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "RFC 4180 and Windows-based accounting or ERP tools expect CRLF (\\r\\n) line endings. Mixed LF and CRLF endings from macOS, Linux, and web exports can cause misaligned columns or broken row splits during batch imports."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does this cleaner break commas or newlines inside quoted CSV fields?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Our built-in RFC 4180 parser preserves quoted strings containing internal commas, escaped double quotes, and multi-line addresses while safely cleaning whitespace and formula prefixes."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are my order exports or customer names sent to a server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Never. All parsing, BOM encoding, formula sanitization, and file downloads execute 100% locally inside your browser memory."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../" class="brand">
+        <span class="brand-mark" aria-hidden="true">SS</span>
+        <span>SellerSheet Tools</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="../">All Tools</a>
+        <a href="../shopify-csv-validator/">Shopify CSV Validator</a>
+        <a href="../etsy-profit-calculator/">Etsy Profit Calculator</a>
+        <a href="./" class="active">CSV Excel Cleaner</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="../">Home</a> / CSV Excel Cleaner</div>
+      <h1>Clean CSV UTF-8 BOM for Excel &amp; Sanitize Formula Injection</h1>
+      <p class="hero-subtitle">Fix Excel garbled Chinese and European characters with UTF-8 BOM, unify CRLF line endings, strip blank rows and stray spaces, and neutralize dangerous <code>=</code> <code>+</code> <code>-</code> <code>@</code> formula payloads locally.</p>
+      <div class="privacy-badge">
+        <span class="privacy-dot" aria-hidden="true"></span>
+        <span>100% Client-Side: Your files never leave your browser.</span>
+      </div>
+    </section>
+
+    <section class="card" aria-label="CSV Cleaner Input & Options">
+      <div id="cleaner-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop CSV file here or click to select">
+        <p class="dropzone-title">Drag &amp; drop any <code>.csv</code> file here, or click to select</p>
+        <p class="dropzone-hint">Supports multi-language UTF-8 exports, Shopify/Etsy/Stripe order sheets, and supplier catalogs</p>
+        <input id="cleaner-file-input" type="file" accept=".csv,text/csv" class="visually-hidden">
+      </div>
+
+      <div class="field" style="margin-top:16px;">
+        <label for="cleaner-paste-input">Or paste raw CSV text directly</label>
+        <textarea id="cleaner-paste-input" class="code-input" placeholder="Order ID,Customer Name,Buyer Note&#10;1001,  Müller Café  ,=cmd|' /C calc'!A0"></textarea>
+      </div>
+
+      <div class="toggle-grid" role="group" aria-label="CSV Cleaning Options">
+        <label class="toggle-card">
+          <input id="opt-utf8-bom" type="checkbox" checked>
+          <span>
+            <span class="toggle-title">Add UTF-8 BOM (EF BB BF)</span>
+            <span class="toggle-desc">Fixes Excel garbled Chinese &amp; European accents</span>
+          </span>
+        </label>
+
+        <label class="toggle-card">
+          <input id="opt-crlf" type="checkbox" checked>
+          <span>
+            <span class="toggle-title">Normalize Line Endings (CRLF)</span>
+            <span class="toggle-desc">Converts mixed LF/CR to Windows/RFC 4180 <code>\r\n</code></span>
+          </span>
+        </label>
+
+        <label class="toggle-card">
+          <input id="opt-trim" type="checkbox" checked>
+          <span>
+            <span class="toggle-title">Trim Leading &amp; Trailing Spaces</span>
+            <span class="toggle-desc">Cleans stray whitespace inside every cell</span>
+          </span>
+        </label>
+
+        <label class="toggle-card">
+          <input id="opt-blank-rows" type="checkbox" checked>
+          <span>
+            <span class="toggle-title">Remove Blank Rows</span>
+            <span class="toggle-desc">Drops completely empty or whitespace-only rows</span>
+          </span>
+        </label>
+
+        <label class="toggle-card">
+          <input id="opt-formula" type="checkbox" checked>
+          <span>
+            <span class="toggle-title">Sanitize CSV Formula Injection</span>
+            <span class="toggle-desc">Prefixes <code>'</code> before cells starting with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-download-clean" type="button" class="btn btn-primary" disabled>Download Clean Excel CSV</button>
+        <button id="btn-cleaner-sample" type="button" class="btn btn-secondary">Load Sample Dirty CSV</button>
+        <button id="btn-cleaner-clear" type="button" class="btn btn-ghost">Clear</button>
+      </div>
+    </section>
+
+    <section id="cleaner-results" class="card hidden" aria-live="polite">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <h2 class="card-title" style="margin:0;">Before &amp; After Transformation Preview</h2>
+        <span id="stat-encoding-meta" class="mono" style="color:var(--text-muted);"></span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Rows (In &rarr; Out)</div>
+          <div id="stat-rows" class="kpi-value">0 &rarr; 0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Blank Rows Removed</div>
+          <div id="stat-blanks" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Cells Trimmed</div>
+          <div id="stat-trimmed" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card kpi-good">
+          <div class="kpi-label">Formulas Neutralized</div>
+          <div id="stat-formulas" class="kpi-value">0</div>
+        </div>
+      </div>
+
+      <h3 style="margin:12px 0 8px;font-size:0.98rem;">Modified Cells Diff</h3>
+      <div class="table-scroll" style="margin-bottom:18px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Cell</th>
+              <th>Action</th>
+              <th>Before</th>
+              <th>After</th>
+            </tr>
+          </thead>
+          <tbody id="cleaner-diff-body"></tbody>
+        </table>
+      </div>
+
+      <div class="diff-grid">
+        <div>
+          <h3 style="margin:0 0 8px;font-size:0.95rem;">Raw Input Preview (First 15 Lines)</h3>
+          <pre id="preview-raw-before" class="raw-box"></pre>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;font-size:0.95rem;">Cleaned Output Preview (First 15 Lines)</h3>
+          <pre id="preview-raw-after" class="raw-box"></pre>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <h3>Need custom invoice/data automation?</h3>
+          <p>Processing messy multi-region order exports every week? Commission a custom cleaning script or download our seller spreadsheet kit.</p>
+        </div>
+        <div class="btn-row">
+          <a href="#" data-cta="fiverr" class="btn btn-primary btn-sm">Custom Fiverr Service</a>
+          <a href="#" data-cta="gumroad" class="btn btn-secondary btn-sm">Gumroad Pro Bundle</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Google AdSense Slot: Below Tool / Above Guide (Responsive)
+    <div class="ad-slot-placeholder">
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+    -->
+
+    <article class="seo-content" id="guide-content">
+      <h2>How to Fix UTF-8 CSV Mojibake in Excel and Prevent CSV Formula Injection</h2>
+      <p>Cross-border e-commerce teams and finance analysts open dozens of marketplace CSV exports every week—from Shopify orders and Stripe payouts to European VAT ledgers and Asian supplier catalogs. Two recurring spreadsheet headaches slow down reconciliation and create real security exposure: Microsoft Excel garbling international UTF-8 text, and unsanitized customer fields executing formulas automatically when opened.</p>
+
+      <h3>1. Why Adding a UTF-8 BOM Fixes Excel Character Corruption</h3>
+      <p>Most modern web platforms export UTF-8 CSV files without a Byte Order Mark (BOM). While programming languages and Google Sheets handle BOM-less UTF-8 smoothly, double-clicking that same file in Microsoft Excel defaults to legacy Windows-1252 or MacRoman decoding. Suddenly, customer names like <em>Müller</em>, <em>François</em>, or Chinese product titles like <em>龙井绿茶</em> turn into unreadable mojibake (<code>MÃ¼ller</code>). Prepending the standard three-byte UTF-8 BOM header (<code>EF BB BF</code>) signals to Excel immediately that the file is UTF-8, preserving every accent, currency symbol, and CJK character without requiring manual Data Import Wizard steps.</p>
+
+      <h3>2. Neutralizing CSV Formula Injection (Spreadsheet Injection)</h3>
+      <p>Whenever your CSV includes user-generated text—such as gift messages, buyer notes, support tickets, or shipping instructions—it is vulnerable to <strong>CSV Formula Injection</strong> (also called DDE or Spreadsheet Injection). If a cell starts with <code>=</code>, <code>+</code>, <code>-</code>, or <code>@</code>, Excel and LibreOffice Calc interpret it as an executable expression rather than text. Malicious payloads like <code>=cmd|' /C calc'!A0</code> or <code>@IMPORTXML(...)</code> can trigger security prompts or exfiltrate data when a bookkeeper opens an order sheet. Enabling <strong>Sanitize CSV Formula Injection</strong> prepends a single apostrophe (<code>'</code>) to every cell matching those leading characters, locking them safely as inert text strings.</p>
+
+      <h3>3. Normalizing CRLF Line Endings, Whitespace, and Blank Rows</h3>
+      <p>Inconsistent line endings (LF from Linux servers mixed with CRLF from Windows exports), stray leading spaces around SKUs, and blank trailing rows regularly break VLOOKUP formulas, pivot tables, and accounting software imports. Our cleaner parses your file with a full RFC 4180 engine—keeping quoted commas and multi-line shipping addresses intact—while trimming cell padding, stripping empty rows, and writing clean CRLF (<code>\r\n</code>) rows ready for immediate download.</p>
+
+      <h3>4. Recommended Pre-Import Checklist for Finance &amp; Ops Teams</h3>
+      <p>Before emailing a customer export to an external accountant, warehouse partner, or tax preparer, run the file through this cleaner with all five options enabled. Review the cell-level diff table to confirm whether any negative accounting numbers were prefixed with a single quote—if your sheet contains legitimate negative refund amounts rather than untrusted buyer notes, you can uncheck formula sanitization while still keeping UTF-8 BOM, CRLF normalization, and whitespace cleanup active. Because every byte is processed locally in your browser, sensitive PII and payout ledgers remain strictly private.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Why does Microsoft Excel show garbled text when opening UTF-8 CSV files?</summary>
+          <p>When you double-click a CSV file on Windows or macOS, Excel defaults to legacy ANSI/Windows-1252 encoding unless the file begins with a three-byte UTF-8 Byte Order Mark (<code>EF BB BF</code>). Adding a UTF-8 BOM forces Excel to decode Chinese, Japanese, and European accented characters accurately.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What is CSV formula injection (DDE injection) and how does escaping stop it?</summary>
+          <p>CSV formula injection occurs when untrusted user input such as buyer notes or customer names begins with <code>=</code>, <code>+</code>, <code>-</code>, or <code>@</code>. When opened in Excel or Google Sheets, the spreadsheet evaluates the cell as an active formula. Prefixing those cells with a single quote (<code>'</code>) forces spreadsheets to treat them strictly as plain text.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why should I normalize CSV line endings to CRLF?</summary>
+          <p>RFC 4180 and Windows-based accounting or ERP tools expect CRLF (<code>\r\n</code>) line endings. Mixed LF and CRLF endings from macOS, Linux, and web exports can cause misaligned columns or broken row splits during batch imports.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does this cleaner break commas or newlines inside quoted CSV fields?</summary>
+          <p>No. Our built-in RFC 4180 parser preserves quoted strings containing internal commas, escaped double quotes, and multi-line addresses while safely cleaning whitespace and formula prefixes.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are my order exports or customer names sent to a server?</summary>
+          <p>Never. All parsing, BOM encoding, formula sanitization, and file downloads execute 100% locally inside your browser memory.</p>
+        </details>
+      </div>
+    </article>
+
+    <section class="cta-card" aria-label="Custom Automation Services">
+      <div>
+        <h3>Need custom invoice/data automation?</h3>
+        <p>Need automated ERP/Excel reconciliation pipelines or custom multi-marketplace accounting templates?</p>
+      </div>
+      <div class="btn-row">
+        <a href="#" data-cta="fiverr" class="btn btn-primary btn-sm">Hire on Fiverr</a>
+        <a href="#" data-cta="gumroad" class="btn btn-secondary btn-sm">Get Gumroad Templates</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; 2026 SellerSheet Tools. 100% Client-Side Browser Utilities.</div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="../shopify-csv-validator/">Shopify CSV Validator</a>
+        <a href="../etsy-profit-calculator/">Etsy Profit Calculator</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/config.js"></script>
+  <script src="../assets/csv-core.js"></script>
+  <script src="../assets/csv-cleaner.js"></script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopify CSV Product Import Validator — Fix Shopify CSV Errors Free | SellerSheet Tools</title>
+  <meta name="description" content="Validate Shopify product CSV files locally in your browser. Detect missing Handle, duplicate Variant SKU, non-numeric Variant Price, and UTF-8 encoding issues, then auto-fix and export clean CSV.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://andystark752.github.io/seller-tools/shopify-csv-validator/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SellerSheet Tools">
+  <meta property="og:title" content="Shopify CSV Product Import Validator &amp; Auto-Fixer">
+  <meta property="og:description" content="100% client-side Shopify CSV validator. Catch duplicate SKUs, missing Handles, invalid prices, and UTF-8 issues before importing into Shopify Admin.">
+  <meta property="og:url" content="https://andystark752.github.io/seller-tools/shopify-csv-validator/">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Shopify CSV Product Import Validator — Fix Shopify CSV Errors">
+  <meta name="twitter:description" content="Validate and auto-fix Shopify product CSV files directly in your browser without uploading data.">
+
+  <link rel="stylesheet" href="../assets/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Shopify CSV Product Import Validator",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "url": "https://andystark752.github.io/seller-tools/shopify-csv-validator/",
+    "description": "Free client-side Shopify CSV product import validator that detects missing required headers, duplicate Variant SKUs, missing Handles, non-numeric Variant Prices, and non-UTF-8 encoding issues with one-click auto-fix export.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why does Shopify reject my product CSV with 'Missing required headers'?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Shopify requires exact case-sensitive column names such as Handle, Title, Variant Price, and Variant SKU. Extra trailing spaces, lowercase header names like 'handle', or localized headers exported from other platforms trigger import failures."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can multiple Shopify product rows share the same Handle?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. In Shopify's CSV schema, additional variants or extra product images belong to the same Handle as the primary product row, while the Title column can remain blank on secondary variant rows. However, every single row must still contain a Handle."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why do dollar signs in Variant Price break Shopify CSV imports?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Shopify expects plain decimal numbers in the Variant Price column (for example, 24.99). Including currency symbols like $, £, or €, thousands commas, or text placeholders such as TBD causes row rejection or zero-dollar pricing bugs."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I fix UTF-8 encoding errors in a Shopify product CSV?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Microsoft Excel on Windows often saves CSV files in ANSI or Windows-1252 encoding, which corrupts accented characters and smart quotes. Running your file through the Auto-Fix & Export Clean UTF-8 CSV button re-encodes every row as strict RFC 4180 UTF-8."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is my Shopify product catalog uploaded to a server when validated?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. This validator runs 100% client-side inside your browser using local FileReader and JavaScript parsing. Your SKUs, pricing, and supplier data never leave your device."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../" class="brand">
+        <span class="brand-mark" aria-hidden="true">SS</span>
+        <span>SellerSheet Tools</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="../">All Tools</a>
+        <a href="./" class="active">Shopify CSV Validator</a>
+        <a href="../etsy-profit-calculator/">Etsy Profit Calculator</a>
+        <a href="../csv-excel-cleaner/">CSV Excel Cleaner</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="../">Home</a> / Shopify CSV Validator</div>
+      <h1>Shopify CSV Product Import Validator</h1>
+      <p class="hero-subtitle">Check your Shopify product CSV for missing headers, duplicate SKUs, blank Handles, invalid prices, and UTF-8 encoding errors—then auto-fix and export a clean file in one click.</p>
+      <div class="privacy-badge">
+        <span class="privacy-dot" aria-hidden="true"></span>
+        <span>100% Client-Side: Your files never leave your browser.</span>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Shopify CSV Upload Workspace">
+      <div id="shopify-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop Shopify CSV file here or click to browse">
+        <p class="dropzone-title">Drag &amp; drop your Shopify <code>.csv</code> file here, or click to select</p>
+        <p class="dropzone-hint">RFC 4180 compliant parser · Validates UTF-8 bytes, headers, Handles, SKUs, and Variant Prices locally</p>
+        <input id="shopify-file-input" type="file" accept=".csv,text/csv" class="visually-hidden">
+      </div>
+
+      <div class="btn-row" style="margin-top:16px;">
+        <button id="btn-load-sample" type="button" class="btn btn-secondary">Load Sample CSV (With Errors)</button>
+        <button id="btn-download-sample" type="button" class="btn btn-secondary">Download Sample Shopify CSV</button>
+        <button id="btn-autofix-export" type="button" class="btn btn-primary" disabled>Auto-Fix Common Issues &amp; Export Clean UTF-8 CSV</button>
+        <button id="btn-clear-shopify" type="button" class="btn btn-ghost">Reset</button>
+      </div>
+    </section>
+
+    <section id="shopify-results" class="card hidden" aria-live="polite">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <h2 class="card-title" style="margin:0;">Validation Diagnostics</h2>
+        <span id="shopify-file-label" class="mono" style="color:var(--text-muted);"></span>
+      </div>
+
+      <div id="shopify-fix-log" class="notice-box notice-ok hidden"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Data Rows</div>
+          <div id="kpi-total-rows" class="kpi-value">0</div>
+        </div>
+        <div id="kpi-card-errors" class="kpi-card">
+          <div class="kpi-label">Blocking Errors</div>
+          <div id="kpi-error-count" class="kpi-value">0</div>
+        </div>
+        <div id="kpi-card-warnings" class="kpi-card">
+          <div class="kpi-label">Warnings</div>
+          <div id="kpi-warning-count" class="kpi-value">0</div>
+        </div>
+        <div id="kpi-card-status" class="kpi-card">
+          <div class="kpi-label">Import Status</div>
+          <div id="kpi-status" class="kpi-value">—</div>
+        </div>
+      </div>
+
+      <div id="shopify-filter-tabs" class="filter-tabs" role="tablist" aria-label="Filter diagnostics">
+        <button type="button" class="tab-btn active" data-filter="all">All Issues</button>
+        <button type="button" class="tab-btn" data-filter="error">Errors Only (Red)</button>
+        <button type="button" class="tab-btn" data-filter="warning">Warnings Only (Yellow)</button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Severity</th>
+              <th>Row #</th>
+              <th>Column</th>
+              <th>Diagnostic Reason</th>
+            </tr>
+          </thead>
+          <tbody id="shopify-issues-body"></tbody>
+        </table>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <h3>Need custom invoice/data automation?</h3>
+          <p>Migrating 10,000+ SKUs from ERP, WooCommerce, or supplier feeds? Get custom CSV pipelines or ready-to-use reconciliation templates.</p>
+        </div>
+        <div class="btn-row">
+          <a href="#" data-cta="fiverr" class="btn btn-primary btn-sm">Custom Fiverr Service</a>
+          <a href="#" data-cta="gumroad" class="btn btn-secondary btn-sm">Gumroad Pro Bundle</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Google AdSense Slot: Below Tool / Above Guide (Responsive)
+    <div class="ad-slot-placeholder">
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+    -->
+
+    <article class="seo-content" id="guide-content">
+      <h2>How to Fix Shopify CSV Product Import Errors Before Uploading</h2>
+      <p>Importing a bulk product catalog into Shopify Admin saves hours of manual data entry, yet a single malformed cell can halt an entire upload or silently overwrite live inventory. Unlike forgiving spreadsheet apps, Shopify's importer enforces strict schema, data-type, and character-encoding rules. Validating your spreadsheet locally before uploading eliminates failed imports, broken variant groupings, and corrupted product descriptions.</p>
+
+      <h3>1. Verify Official Shopify Required Headers</h3>
+      <p>Shopify maps every column by its exact case-sensitive header name on row one. At a minimum, a reliable product catalog should include <strong>Handle</strong>, <strong>Title</strong>, <strong>Variant Price</strong>, and <strong>Variant SKU</strong>, alongside recommended fields such as <strong>Body (HTML)</strong>, <strong>Vendor</strong>, <strong>Option1 Name</strong>, <strong>Option1 Value</strong>, and <strong>Status</strong>. When sellers export supplier catalogs from ERP systems or edit files in third-party spreadsheet tools, subtle typos—such as lowercase <code>handle</code> or trailing spaces after <code>Variant Price </code>—cause Shopify to ignore the entire column.</p>
+
+      <h3>2. Prevent Missing Handles and Broken Variant Grouping</h3>
+      <p>The <strong>Handle</strong> acts as the unique URL slug and parent key that ties product variants and extra image rows together. Every single data row must contain a valid Handle made of lowercase letters, numbers, and hyphens. While secondary variant rows can safely leave the <strong>Title</strong> blank, leaving the Handle blank detaches the variant from its parent product and triggers an immediate import failure. Our validator checks both missing Handles and malformed Handle syntax on every row.</p>
+
+      <h3>3. Eliminate Duplicate Variant SKUs and Formatted Prices</h3>
+      <p>Duplicate <strong>Variant SKU</strong> entries rarely block a basic upload on their own, but they create severe downstream accounting, 3PL warehouse routing, and inventory-sync headaches across Shopify, Amazon, and QuickBooks. Similarly, pasting formatted prices from Excel or Google Sheets often leaves currency symbols (<code>$24.99</code>), thousands separators (<code>1,250.00</code>), or placeholder notes (<code>TBD</code>) inside <strong>Variant Price</strong>. Shopify requires clean positive decimal numbers without symbols. Clicking <strong>Auto-Fix Common Issues &amp; Export Clean UTF-8 CSV</strong> strips currency formatting, normalizes Handles, removes blank rows, and appends sequential suffixes to duplicate SKUs so you can review and upload safely.</p>
+
+      <h3>4. Enforce Strict UTF-8 Encoding</h3>
+      <p>If your product titles or HTML descriptions include curly quotes, em-dashes, trademark symbols, or European and Asian characters, saving as default CSV in older Excel versions writes Windows-1252 bytes instead of UTF-8. Shopify rejects non-UTF-8 files with an <em>Invalid byte sequence in UTF-8</em> error. Because this tool inspects raw file bytes directly in your browser using <code>TextDecoder</code>, it flags non-UTF-8 encoding immediately and outputs a clean RFC 4180 UTF-8 CSV ready for Shopify Admin.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Why does Shopify reject my product CSV with "Missing required headers"?</summary>
+          <p>Shopify requires exact case-sensitive column names such as Handle, Title, Variant Price, and Variant SKU. Extra trailing spaces, lowercase header names like <code>handle</code>, or localized headers exported from other platforms trigger import failures.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can multiple Shopify product rows share the same Handle?</summary>
+          <p>Yes. In Shopify's CSV schema, additional variants or extra product images belong to the same Handle as the primary product row, while the Title column can remain blank on secondary variant rows. However, every single row must still contain a Handle.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why do dollar signs in Variant Price break Shopify CSV imports?</summary>
+          <p>Shopify expects plain decimal numbers in the Variant Price column (for example, <code>24.99</code>). Including currency symbols like $, £, or €, thousands commas, or text placeholders such as TBD causes row rejection or zero-dollar pricing bugs.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I fix UTF-8 encoding errors in a Shopify product CSV?</summary>
+          <p>Microsoft Excel on Windows often saves CSV files in ANSI or Windows-1252 encoding, which corrupts accented characters and smart quotes. Running your file through the Auto-Fix &amp; Export Clean UTF-8 CSV button re-encodes every row as strict RFC 4180 UTF-8.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Is my Shopify product catalog uploaded to a server when validated?</summary>
+          <p>No. This validator runs 100% client-side inside your browser using local FileReader and JavaScript parsing. Your SKUs, pricing, and supplier data never leave your device.</p>
+        </details>
+      </div>
+    </article>
+
+    <section class="cta-card" aria-label="Custom Automation Services">
+      <div>
+        <h3>Need custom invoice/data automation?</h3>
+        <p>Need recurring supplier-to-Shopify CSV mapping, multi-channel inventory reconciliation, or automated bookkeeping spreadsheets?</p>
+      </div>
+      <div class="btn-row">
+        <a href="#" data-cta="fiverr" class="btn btn-primary btn-sm">Hire on Fiverr</a>
+        <a href="#" data-cta="gumroad" class="btn btn-secondary btn-sm">Get Gumroad Templates</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; 2026 SellerSheet Tools. 100% Client-Side Browser Utilities.</div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="../etsy-profit-calculator/">Etsy Profit Calculator</a>
+        <a href="../csv-excel-cleaner/">CSV Excel Cleaner</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/config.js"></script>
+  <script src="../assets/csv-core.js"></script>
+  <script src="../assets/shopify-validator.js"></script>
+</body>
+</html>

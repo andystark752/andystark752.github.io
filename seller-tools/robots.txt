@@ -1,0 +1,7 @@
+# SITE_BASE_URL = https://andystark752.github.io/seller-tools
+# Replace https://andystark752.github.io/seller-tools with your production domain before deploying.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://andystark752.github.io/seller-tools/sitemap.xml
