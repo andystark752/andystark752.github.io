@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price-Drop &amp; Warranty Expiration Tracker — Free Price-Protection Refund Calculator</title>
+<meta name="description" content="Free price-protection and warranty tracker. Enter what you paid, today's price, price-protection days and warranty months to see the exact refundable price drop, the warranty end date, expiring-soon flags and .ics reminders. Runs 100% in your browser.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://andystark752.github.io/life-tools/price-protection-warranty-tracker.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Life Tools">
+<meta property="og:title" content="Price-Drop &amp; Warranty Expiration Tracker — Free Calculator">
+<meta property="og:description" content="See exactly what price-protection refund you can still claim and when each warranty ends. Multi-currency, .ics reminder export.">
+<meta property="og:url" content="https://andystark752.github.io/life-tools/price-protection-warranty-tracker.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Price-Drop &amp; Warranty Expiration Tracker">
+<meta name="twitter:description" content="Price-protection refund calculator, warranty end dates and .ics reminders — free in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M20 20h24v6H27v7h14v6H27v11h-7z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f7fb;--surface:#ffffff;--surface-2:#f0f3f9;--ink:#111827;--ink-2:#374151;--muted:#6b7280;--line:#e2e8f0;--accent:#4f46e5;--accent-2:#0f766e;--accent-soft:#eef2ff;--ok:#047857;--ok-bg:#d1fae5;--warn:#b45309;--warn-bg:#fef3c7;--danger:#b91c1c;--danger-bg:#fee2e2;--shadow:0 10px 30px rgba(15,23,42,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--surface:#131a2e;--surface-2:#1b2440;--ink:#e8ecf8;--ink-2:#c2cadf;--muted:#94a0bf;--line:#27324f;--accent:#7c8cff;--accent-2:#2dd4bf;--accent-soft:#1c2545;--ok:#34d399;--ok-bg:#0d2e24;--warn:#fbbf24;--warn-bg:#3a2a08;--danger:#f87171;--danger-bg:#3b1414;--shadow:0 10px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.site-head{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.brand .mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:13px;font-weight:800}
+.site-nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.site-nav a{color:var(--ink-2);font-weight:600;padding:4px 2px}
+.site-nav a[aria-current="page"]{color:var(--accent);border-bottom:2px solid var(--accent)}
+main{padding:28px 0 60px}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 8px}
+h1{font-size:clamp(1.65rem,3.4vw,2.35rem);line-height:1.15;letter-spacing:-.025em;margin:0 0 12px}
+.lede{font-size:1.06rem;color:var(--ink-2);max-width:70ch;margin:0 0 22px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
+.panel h2{font-size:1.15rem;margin:0 0 14px}
+.panel h3{font-size:1rem;margin:0 0 10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label,.label{font-size:.8rem;font-weight:700;color:var(--ink-2);letter-spacing:.01em}
+.hint{font-size:.78rem;color:var(--muted);font-weight:400}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);min-height:40px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:10px 16px;font-weight:700;font-size:.92rem;cursor:pointer;background:var(--accent);color:#fff;text-decoration:none!important}
+.btn:hover{filter:brightness(1.06)}
+.btn.secondary{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+.btn.ghost{background:transparent;color:var(--accent);border-color:var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:.8rem;border-radius:8px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .k{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.stat .v{display:block;font-size:1.3rem;font-weight:800;letter-spacing:-.02em;margin-top:3px;font-variant-numeric:tabular-nums}
+.stat .s{display:block;font-size:.78rem;color:var(--muted)}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:760px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.danger{background:var(--danger-bg);color:var(--danger)}
+.badge.muted{background:var(--surface-2);color:var(--muted)}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:.92rem}
+.prose{max-width:75ch}
+.block{margin-top:34px}
+.block h2{font-size:1.35rem;letter-spacing:-.015em;margin:0 0 12px}
+.prose h3{font-size:1.05rem;margin:20px 0 6px}
+.prose p{margin:0 0 12px;color:var(--ink-2)}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent);font-weight:800}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:0 0 12px;color:var(--ink-2)}
+.cta{background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;margin:28px 0 8px}
+.cta h2{margin:0;font-size:1.2rem}
+.cta p{margin:0;color:var(--ink-2);max-width:70ch}
+.cta .fine{font-size:.8rem;color:var(--muted)}
+.cta-links{display:flex;flex-wrap:wrap;gap:10px}
+.src-list{font-size:.88rem;color:var(--ink-2);padding-left:18px}
+.src-list li{margin-bottom:6px}
+.disclaimer{font-size:.82rem;color:var(--muted);margin-top:14px}
+.list-plain{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.list-plain li{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row-actions{display:flex;gap:6px;flex-wrap:nowrap}
+.site-foot{border-top:1px solid var(--line);background:var(--surface);padding:22px 0;font-size:.85rem;color:var(--muted)}
+.site-foot .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.foot-links{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:720px){.panel{padding:16px}.grid{grid-template-columns:1fr 1fr}.stat .v{font-size:1.15rem}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+@media print{.site-head,.cta,.site-foot{display:none}body{background:#fff}}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"SoftwareApplication",
+  "name":"Price-Drop & Warranty Expiration Tracker",
+  "url":"https://andystark752.github.io/life-tools/price-protection-warranty-tracker.html",
+  "description":"Free browser-based tracker for big-ticket purchases: computes the refundable price drop inside a price-protection window, calculates warranty end dates from purchase date and warranty months, flags expiring windows and exports .ics calendar reminders.",
+  "applicationCategory":"FinanceApplication",
+  "operatingSystem":"Any",
+  "isAccessibleForFree":true,
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+  "publisher":{"@type":"Person","name":"Andy Neo"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"FAQPage",
+  "mainEntity":[
+    {"@type":"Question","name":"How is the refundable price drop calculated?","acceptedAnswer":{"@type":"Answer","text":"Refundable price drop equals the price you paid minus today's price, when the difference is positive and the price-protection window is still open. If today's price is the same or higher, the refund is zero. Items whose window has expired show no refund, even if the price has fallen since."}},
+    {"@type":"Question","name":"What if I do not know today's price yet?","acceptedAnswer":{"@type":"Answer","text":"Leave the current-price field blank. The item is still tracked and its price-protection deadline and warranty end date are calculated; the status reads active, no price yet until you fill in the current price."}},
+    {"@type":"Question","name":"How is the warranty end date calculated?","acceptedAnswer":{"@type":"Answer","text":"The tool adds the warranty months you enter to the purchase date, aligning month-end dates (for example 31 January plus one month becomes 28 or 29 February). Manufacturer or retailer warranty terms and the invoice date always override this estimate."}},
+    {"@type":"Question","name":"Does the tracker convert between currencies?","acceptedAnswer":{"@type":"Answer","text":"No. Each item keeps its own currency and refund totals are shown separately per currency, so nothing is distorted by an exchange-rate guess."}},
+    {"@type":"Question","name":"Are my purchases uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Everything runs in your browser and the list is stored only in your browser's local storage. Nothing is uploaded and the page makes no network requests after loading."}}
+  ]
+}
+</script>
+</head>
+<body>
+<a href="#main" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">LT</span> Life Tools</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="./">All tools</a>
+      <a href="./subscription-burn-calculator.html">Subscription burn</a>
+      <a href="./return-window-calculator.html">Return deadlines</a>
+      <a href="./price-protection-warranty-tracker.html" aria-current="page">Price &amp; warranty</a>
+      <a href="./travel-free-cancel-planner.html">Travel cancellations</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="crumb"><a href="./">Life Tools</a> / Price-drop &amp; warranty tracker</p>
+    <h1>Price-Drop &amp; Warranty Expiration Tracker</h1>
+    <p class="lede">Bought something expensive and the price fell? Enter the purchase date, what you paid, today’s price, the price-protection window and the warranty length. You get the exact refundable difference, the price-protection deadline, the warranty end date, expiring-soon flags and .ics calendar reminders.</p>
+
+    <section class="panel" aria-labelledby="add-title">
+      <h2 id="add-title">Add a purchase</h2>
+      <form id="item-form" novalidate>
+        <div class="grid">
+          <div class="field" style="grid-column:span 2">
+            <label for="f-item">Item</label>
+            <input type="text" id="f-item" placeholder="e.g. Sony WH-1000XM5 headphones" autocomplete="off" maxlength="90">
+          </div>
+          <div class="field">
+            <label for="f-platform">Store / platform <span class="hint">(optional)</span></label>
+            <input type="text" id="f-platform" placeholder="e.g. Amazon, Best Buy, JD" autocomplete="off" maxlength="60">
+          </div>
+          <div class="field">
+            <label for="f-purchase">Purchase date</label>
+            <input type="date" id="f-purchase">
+          </div>
+          <div class="field">
+            <label for="f-paid">Price paid</label>
+            <input type="number" id="f-paid" step="0.01" min="0" placeholder="399.00" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="f-current">Today’s price <span class="hint">(optional)</span></label>
+            <input type="number" id="f-current" step="0.01" min="0" placeholder="349.00" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="f-currency">Currency</label>
+            <select id="f-currency"></select>
+          </div>
+          <div class="field">
+            <label for="f-pp">Price-protection window (days)</label>
+            <input type="number" id="f-pp" min="0" max="365" step="1" value="30">
+          </div>
+          <div class="field">
+            <label for="f-warranty">Warranty (months)</label>
+            <input type="number" id="f-warranty" min="0" max="240" step="1" placeholder="e.g. 24">
+          </div>
+        </div>
+        <p class="hint" style="margin:10px 0 0">Price-protection days are set by the store or card policy — enter 0 if none applies. Warranty months: 24 = 2 years; leave blank if unknown.</p>
+        <div class="btn-row" style="margin-top:14px">
+          <button type="submit" class="btn" id="save-btn">Add purchase</button>
+          <button type="button" class="btn secondary" id="cancel-edit" hidden>Cancel edit</button>
+          <button type="button" class="btn ghost" id="load-sample">Load sample data</button>
+          <button type="button" class="btn danger" id="clear-all">Clear all</button>
+        </div>
+        <p class="hint" id="form-msg" role="status" style="margin:8px 0 0"></p>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="res-title">
+      <div class="btn-row" style="justify-content:space-between;margin-bottom:14px">
+        <h2 id="res-title" style="margin:0">Your radar</h2>
+        <div class="btn-row">
+          <label class="hint" for="asof" style="display:flex;align-items:center;gap:6px">As of <input type="date" id="asof" style="width:auto;min-height:34px;padding:4px 8px"></label>
+          <button type="button" class="btn secondary small" id="export-ics">Export .ics reminders</button>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <h3>Act now — urgent windows &amp; expiring warranties</h3>
+      <div id="alerts" style="margin-bottom:20px"></div>
+
+      <h3>All purchases</h3>
+      <div id="table-wrap"></div>
+    </section>
+
+    <!-- CTA:START -->
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Want invoices and ready-to-send messages too? Price &amp; Warranty Radar — Offline Pro Pack ($4.99)</h2>
+      <p>The free tracker covers price drops and warranties. The offline pro pack adds a standalone HTML pro tool, a Python CLI script (<code>warranty_radar.py</code>) that batch-processes JSON / CSV purchase lists, flags missing and pending invoices, and generates ready-to-send <strong>English &amp; Chinese price-match and invoice-request messages</strong> plus .ics reminders — one-time $4.99.</p>
+      <div class="cta-links">
+        <a class="btn" href="https://neomark7.gumroad.com/l/price-warranty-radar" rel="sponsored noopener" target="_blank">Get the $4.99 Offline Pro Pack →</a>
+        <a class="btn secondary" href="https://www.fiverr.com/andystrat" rel="sponsored noopener" target="_blank">Need custom automation? Hire me on Fiverr →</a>
+      </div>
+      <span class="fine">Free tools stay free. The pro pack is a one-time download from Gumroad.</span>
+    </section>
+    <!-- CTA:END -->
+
+    <section class="block">
+      <div class="prose">
+        <h2>Two windows that quietly close: price protection and warranty</h2>
+        <p>After a big purchase, two things start counting down that most people never write down: the <strong>price-protection window</strong> (if the store or your card offers one) and the <strong>warranty period</strong>. Miss the first and the price difference is gone; miss the second and a repair you thought was covered becomes a bill. This tracker keeps both in one place and turns them into calendar alerts.</p>
+        <h3>How the price-protection refund is calculated</h3>
+        <p>The refundable amount is simple arithmetic: <strong>price paid − today’s price</strong>, counted only while the price-protection window is still open and only when today’s price is lower. If today’s price is the same or higher, the refund is zero. The deadline is the purchase date plus the number of price-protection days you enter (for example 7, 15 or 30 — it varies by retailer, membership tier and item category). Items whose window already closed are marked expired so you know not to chase them.</p>
+        <h3>How warranty end dates are calculated</h3>
+        <p>The tracker adds the warranty months to the purchase date and aligns month-end dates properly — 31 January plus one month becomes 28 February (or 29 in a leap year). Warranties ending within 30 days are flagged as expiring so you can test the product, back up receipts and serial numbers, or book a repair before the coverage stops. Remember that manufacturer warranties sit on top of statutory consumer rights: in the EU many goods carry a minimum two-year legal guarantee, and in the UK the Consumer Rights Act 2015 gives similar protections.</p>
+        <h3>What counts as proof</h3>
+        <p>Keep the invoice or order confirmation, a screenshot of the product page showing the price you paid, the serial number and the model number, and — for a price match — a screenshot of today’s price with the date and time visible. Stores routinely refuse price-match claims without a dated screenshot.</p>
+        <h3>Multi-currency without an exchange-rate guess</h3>
+        <p>Each purchase keeps its own currency and the potential refund total is grouped by currency. That avoids the false precision of converting at an estimated rate.</p>
+        <h3>Turn the deadlines into reminders</h3>
+        <p>Click <em>Export .ics reminders</em> to download a calendar file with an event for every price-protection deadline (alerts 3 days before, 1 day before and on the day) and every warranty expiry (alerts 30, 7 and 1 days before). Import it into Apple Calendar, Google Calendar or Outlook.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Common questions</h2>
+      <div class="faq">
+        <details><summary>How is the refundable price drop calculated?</summary><p>Refundable price drop equals the price you paid minus today's price, when the difference is positive and the price-protection window is still open. If today's price is the same or higher, the refund is zero. Items whose window has expired show no refund, even if the price has fallen since.</p></details>
+        <details><summary>What if I do not know today's price yet?</summary><p>Leave the current-price field blank. The item is still tracked and its price-protection deadline and warranty end date are calculated; the status reads active, no price yet until you fill in the current price.</p></details>
+        <details><summary>How is the warranty end date calculated?</summary><p>The tool adds the warranty months you enter to the purchase date, aligning month-end dates (for example 31 January plus one month becomes 28 or 29 February). Manufacturer or retailer warranty terms and the invoice date always override this estimate.</p></details>
+        <details><summary>Does the tracker convert between currencies?</summary><p>No. Each item keeps its own currency and refund totals are shown separately per currency, so nothing is distorted by an exchange-rate guess.</p></details>
+        <details><summary>Are my purchases uploaded anywhere?</summary><p>No. Everything runs in your browser and the list is stored only in your browser's local storage. Nothing is uploaded and the page makes no network requests after loading.</p></details>
+      </div>
+    </section>
+
+    <!-- SOURCES:START -->
+    <section class="block">
+      <h2>Sources &amp; notes</h2>
+      <ul class="src-list">
+        <li>EUR-Lex — <a href="https://eur-lex.europa.eu/eli/dir/2019/771/oj" rel="noopener" target="_blank">Directive (EU) 2019/771 on certain aspects concerning contracts for the sale of goods</a> (EU legal guarantee of conformity, typically two years from delivery).</li>
+        <li>GOV.UK — <a href="https://www.gov.uk/government/publications/consumer-rights-act-2015" rel="noopener" target="_blank">Consumer Rights Act 2015</a> (UK statutory rights on goods).</li>
+        <li>U.S. Code — <a href="https://uscode.house.gov/us/usc/t15/chapter50.html" rel="noopener" target="_blank">Title 15, Chapter 50: Consumer Product Warranties (Magnuson–Moss Warranty Act)</a>.</li>
+        <li>Your Europe — <a href="https://europa.eu/youreurope/citizens/consumers/shopping/warranties-guarantees/index_en.htm" rel="noopener" target="_blank">Warranties and guarantees</a> (EU consumer rights on faulty products).</li>
+        <li>Price-protection policies are set by each retailer or card issuer and change often — confirm the window and rules on the store’s policy page or with your issuer.</li>
+      </ul>
+      <p class="disclaimer">This tracker is an organizational aid, not legal or financial advice. Refunds, price protection and warranty coverage depend on the retailer’s or card issuer’s terms and on consumer law in your country. Warranty end dates are estimates from the purchase date and months you enter.</p>
+    </section>
+    <!-- SOURCES:END -->
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p style="margin:0">Life Tools — free single-purpose calculators. Built by Andy Neo.</p>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="./">All tools</a>
+      <a href="./subscription-burn-calculator.html">Subscription burn</a>
+      <a href="./return-window-calculator.html">Return deadlines</a>
+      <a href="./travel-free-cancel-planner.html">Travel cancellations</a>
+      <a href="https://www.fiverr.com/andystrat" rel="sponsored noopener">Fiverr</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var STORE_KEY="lifetools.priceradar.v1";
+var CURRENCIES=["USD","EUR","GBP","CNY","JPY","CAD","AUD","HKD","SGD","INR"];
+
+function $(id){return document.getElementById(id);}
+function pad(n){return String(n).padStart(2,"0");}
+function toISO(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function parseDate(s){if(!s)return null;var p=String(s).split("-");if(p.length!==3)return null;var d=new Date(+p[0],+p[1]-1,+p[2]);if(isNaN(d.getTime()))return null;return d;}
+function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x;}
+function addMonths(d,m){var day=d.getDate();var nd=new Date(d.getFullYear(),d.getMonth()+m,1);var last=new Date(nd.getFullYear(),nd.getMonth()+1,0).getDate();nd.setDate(Math.min(day,last));return nd;}
+function dayDiff(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);}
+function todayStr(){return toISO(new Date());}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function money(v,cur){try{var dec=(cur==="JPY")?0:2;return new Intl.NumberFormat("en-US",{style:"currency",currency:cur,maximumFractionDigits:dec}).format(v);}catch(e){return cur+" "+Number(v).toFixed(2);}}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+
+var state={rows:[],editingId:null};
+function asOfDate(){var d=parseDate($("asof").value);return d||parseDate(todayStr());}
+function uid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({rows:state.rows}));}catch(e){}}
+function load(){try{var raw=localStorage.getItem(STORE_KEY);if(!raw)return false;var o=JSON.parse(raw);if(!o||!Array.isArray(o.rows))return false;state.rows=o.rows;return true;}catch(e){return false;}}
+
+function sampleRows(){
+  var t=asOfDate();
+  function mk(item,platform,offset,paid,current,currency,pp,months){
+    return {id:uid(),item:item,platform:platform,purchase:toISO(addDays(t,offset)),paid:paid,current:(current===null?"":current),currency:currency,ppDays:pp,warrantyMonths:(months===null?"":months)};
+  }
+  return [
+    mk("Sony WH-1000XM5 headphones","Amazon",-9,399,348,"USD",30,24),
+    mk("55\" 4K TV","Best Buy",-27,799.99,699.99,"USD",30,12),
+    mk("Robot vacuum","JD.com",-5,3299,2999,"CNY",7,24),
+    mk("Espresso machine","Official store",-60,899,749,"EUR",30,24),
+    mk("Laptop stand","Amazon",-300,79,"", "USD",15,12),
+    mk("Air purifier","JD.com",-14,1499,"", "CNY",15,24),
+    mk("Standing desk","Direct",-40,499,449,"USD",0,36)
+  ];
+}
+
+function ppInfo(row,asOf){
+  var bought=parseDate(row.purchase);
+  var days=parseInt(row.ppDays,10);
+  if(!bought)return {status:"none",badge:'<span class="badge muted">—</span>',label:"",refund:0,date:null,left:null};
+  if(!isFinite(days)||days<=0)return {status:"none",badge:'<span class="badge muted">No protection</span>',label:"No price protection set",refund:0,date:null,left:null};
+  var dl=addDays(bought,days);
+  var left=dayDiff(asOf,dl);
+  var paid=num(row.paid),cur=num(row.current);
+  var hasPrice=row.current!=="";
+  var drop=hasPrice?Math.max(0,paid-cur):0;
+  if(left<0){
+    return {status:"expired",badge:'<span class="badge muted">Expired '+Math.abs(left)+'d ago</span>',label:"Expired "+toISO(dl),refund:0,date:toISO(dl),left:left,missed:drop};
+  }
+  var badge,status;
+  if(left===0){badge='<span class="badge danger">Last day</span>';status="urgent";}
+  else if(left<=3){badge='<span class="badge danger">Urgent · '+left+'d</span>';status="urgent";}
+  else if(left<=7){badge='<span class="badge warn">Soon · '+left+'d</span>';status="soon";}
+  else{badge='<span class="badge ok">Active · '+left+'d</span>';status="active";}
+  if(!hasPrice){badge+=' <span class="badge muted">no price yet</span>';}
+  return {status:status,badge:badge,label:"Ends "+toISO(dl)+" ("+left+"d left)",refund:drop,date:toISO(dl),left:left};
+}
+function warrantyInfo(row,asOf){
+  var bought=parseDate(row.purchase);
+  var months=parseInt(row.warrantyMonths,10);
+  if(!bought||!isFinite(months)||months<=0)return {badge:'<span class="badge muted">—</span>',date:null,left:null,label:""};
+  var end=addMonths(bought,months);
+  var left=dayDiff(asOf,end);
+  var badge,status;
+  if(left<0){badge='<span class="badge muted">Expired '+Math.abs(left)+'d ago</span>';status="expired";}
+  else if(left<=30){badge='<span class="badge danger">Expires in '+left+'d</span>';status="expiring";}
+  else if(left<=90){badge='<span class="badge warn">'+left+'d left</span>';status="ok";}
+  else{badge='<span class="badge ok">'+left+'d left</span>';status="ok";}
+  return {badge:badge,date:toISO(end),left:left,status:status,label:"Ends "+toISO(end)};
+}
+
+function render(){
+  var asOf=asOfDate();
+  var refundByCur={},activeCount=0,urgentCount=0,expiringCount=0,noPriceCount=0;
+  var alerts=[];
+  state.rows.forEach(function(r){
+    var p=ppInfo(r,asOf),w=warrantyInfo(r,asOf);
+    if(p.status==="active"||p.status==="soon"||p.status==="urgent"){
+      activeCount++;
+      if(!(r.current!==""))noPriceCount++;
+      if(p.status==="urgent"||p.status==="soon"){alerts.push({r:r,kind:"pp",p:p,w:w});}
+      if(p.refund>0)refundByCur[r.currency]=(refundByCur[r.currency]||0)+p.refund;
+    }
+    if(w.status==="expiring"){expiringCount++;}
+    if(w.status==="expiring"&&(p.status!=="urgent"&&p.status!=="soon")){alerts.push({r:r,kind:"warranty",p:p,w:w});}
+  });
+  var curKeys=Object.keys(refundByCur).filter(function(k){return refundByCur[k]>0;});
+  var refundTxt=curKeys.length?curKeys.map(function(k){return money(refundByCur[k],k);}).join(" · "):"$0.00";
+  urgentCount=state.rows.filter(function(r){var p=ppInfo(r,asOf);return p.status==="urgent";}).length;
+
+  $("stats").innerHTML=
+    '<div class="stat"><span class="k">Refundable now</span><span class="v" id="stat-refund">'+esc(refundTxt)+'</span><span class="s">price drops inside open windows</span></div>'+
+    '<div class="stat"><span class="k">Open price windows</span><span class="v" id="stat-active">'+activeCount+'</span><span class="s">'+urgentCount+' urgent · '+noPriceCount+' missing price</span></div>'+
+    '<div class="stat"><span class="k">Warranties expiring ≤30d</span><span class="v" id="stat-expiring">'+expiringCount+'</span><span class="s">back up receipts now</span></div>'+
+    '<div class="stat"><span class="k">Tracked purchases</span><span class="v" id="stat-total">'+state.rows.length+'</span><span class="s">stored in this browser</span></div>';
+
+  if(!alerts.length){
+    $("alerts").innerHTML='<div class="empty">Nothing urgent right now. Price-protection windows and warranties with more than 7 / 30 days left are listed below.</div>';
+  }else{
+    alerts.sort(function(a,b){
+      var ka=a.kind==="pp"?(a.p.left<=3?0:1):2;
+      var kb=b.kind==="pp"?(b.p.left<=3?0:1):2;
+      return ka-kb;
+    });
+    $("alerts").innerHTML='<ul class="list-plain">'+alerts.map(function(x){
+      var r=x.r;
+      if(x.kind==="pp"){
+        var dropTxt=x.p.refund>0?("refund due: <strong>"+esc(money(x.p.refund,r.currency))+"</strong>"):"price drop is 0 or today’s price is missing";
+        return '<li><span><strong>'+esc(r.item)+'</strong> — price-protection '+esc(x.p.label)+' · '+dropTxt+'</span>'+x.p.badge+'</li>';
+      }
+      return '<li><span><strong>'+esc(r.item)+'</strong> — warranty '+esc(x.w.label)+' · test it and back up the invoice + serial number</span>'+x.w.badge+'</li>';
+    }).join("")+'</ul>';
+  }
+
+  if(!state.rows.length){
+    $("table-wrap").innerHTML='<div class="empty">No purchases tracked yet. Add one above or click “Load sample data”.</div>';
+  }else{
+    var rows=state.rows.slice().sort(function(a,b){
+      var da=parseDate(a.purchase),db=parseDate(b.purchase);
+      if(!da&&!db)return 0;if(!da)return 1;if(!db)return -1;return db-da;
+    });
+    var html='<div class="table-wrap"><table><thead><tr><th>Item</th><th class="num">Paid</th><th class="num">Today</th><th>Price-protection deadline</th><th class="num">Refund due</th><th>Warranty ends</th><th></th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      var p=ppInfo(r,asOf),w=warrantyInfo(r,asOf);
+      var refundCell=(p.status==="expired")?'<span class="hint">window closed</span>':(p.refund>0?esc(money(p.refund,r.currency)):'<span class="hint">—</span>');
+      html+='<tr data-id="'+esc(r.id)+'">'+
+        '<td><strong>'+esc(r.item)+'</strong>'+(r.platform?'<br><span class="hint">'+esc(r.platform)+' · bought '+esc(r.purchase)+'</span>':'<br><span class="hint">bought '+esc(r.purchase)+'</span>')+'</td>'+
+        '<td class="num">'+esc(money(num(r.paid),r.currency))+'</td>'+
+        '<td class="num">'+(r.current!==""?esc(money(num(r.current),r.currency)):'<span class="hint">—</span>')+'</td>'+
+        '<td>'+(p.date?esc(p.date)+' '+p.badge:'<span class="badge muted">—</span>')+'</td>'+
+        '<td class="num">'+refundCell+'</td>'+
+        '<td>'+(w.date?esc(w.date)+' '+w.badge:'<span class="badge muted">—</span>')+'</td>'+
+        '<td><div class="row-actions"><button type="button" class="btn ghost small" data-edit="'+esc(r.id)+'">Edit</button><button type="button" class="btn danger small" data-del="'+esc(r.id)+'">Delete</button></div></td>'+
+        '</tr>';
+    });
+    html+='</tbody></table></div>';
+    $("table-wrap").innerHTML=html;
+  }
+  bind();
+}
+
+function bind(){
+  document.querySelectorAll("[data-del]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var id=btn.dataset.del;
+      state.rows=state.rows.filter(function(r){return r.id!==id;});
+      if(state.editingId===id)resetForm();
+      save();render();
+    });
+  });
+  document.querySelectorAll("[data-edit]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var r=state.rows.filter(function(x){return x.id===btn.dataset.edit;})[0];
+      if(!r)return;
+      state.editingId=r.id;
+      $("f-item").value=r.item||"";
+      $("f-platform").value=r.platform||"";
+      $("f-purchase").value=r.purchase||"";
+      $("f-paid").value=r.paid!=null?r.paid:"";
+      $("f-current").value=r.current!=null?r.current:"";
+      $("f-currency").value=r.currency||"USD";
+      $("f-pp").value=r.ppDays!=null?r.ppDays:30;
+      $("f-warranty").value=r.warrantyMonths!=null?r.warrantyMonths:"";
+      $("save-btn").textContent="Save changes";
+      $("cancel-edit").hidden=false;
+      $("form-msg").textContent="Editing “"+r.item+"” — change the fields and click Save changes.";
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+  });
+}
+
+function resetForm(){
+  state.editingId=null;
+  $("item-form").reset();
+  $("f-pp").value="30";
+  $("save-btn").textContent="Add purchase";
+  $("cancel-edit").hidden=true;
+  $("form-msg").textContent="";
+}
+
+$("item-form").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var item=$("f-item").value.trim();
+  var purchase=$("f-purchase").value;
+  var paid=parseFloat($("f-paid").value);
+  var curRaw=$("f-current").value;
+  var cur=curRaw===""?null:parseFloat(curRaw);
+  var pp=parseInt($("f-pp").value,10);
+  var warrRaw=$("f-warranty").value;
+  var warr=warrRaw===""?"":parseInt(warrRaw,10);
+  if(!item){$("form-msg").textContent="Please enter the item name.";$("f-item").focus();return;}
+  if(!parseDate(purchase)){$("form-msg").textContent="Please enter the purchase date.";$("f-purchase").focus();return;}
+  if(!isFinite(paid)||paid<0){$("form-msg").textContent="Please enter the price you paid (0 or more).";$("f-paid").focus();return;}
+  if(cur!==null&&(!isFinite(cur)||cur<0)){$("form-msg").textContent="Today’s price must be a number of 0 or more, or blank.";$("f-current").focus();return;}
+  if(!isFinite(pp)||pp<0)pp=0;
+  if(warr!==""&&(!isFinite(warr)||warr<0))warr="";
+  var row={
+    id:state.editingId||uid(),
+    item:item,
+    platform:$("f-platform").value.trim(),
+    purchase:purchase,
+    paid:Math.round(paid*100)/100,
+    current:cur===null?"":Math.round(cur*100)/100,
+    currency:$("f-currency").value,
+    ppDays:pp,
+    warrantyMonths:warr
+  };
+  if(state.editingId){
+    state.rows=state.rows.map(function(r){return r.id===state.editingId?row:r;});
+  }else{
+    state.rows.push(row);
+  }
+  save();resetForm();render();
+});
+$("cancel-edit").addEventListener("click",resetForm);
+$("load-sample").addEventListener("click",function(){state.rows=sampleRows();save();resetForm();render();});
+$("clear-all").addEventListener("click",function(){state.rows=[];save();resetForm();render();});
+$("asof").addEventListener("change",render);
+
+function icsEsc(s){return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");}
+function icsTs(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";}
+function icsFoldAll(text){return text.split("\r\n").map(function(l){if(l.length<=74)return l;var out=[],s=l;while(s.length>74){out.push(s.slice(0,74));s=" "+s.slice(74);}out.push(s);return out.join("\r\n");}).join("\r\n");}
+function addEvent(lines,stamp,uid,date,summary,description,alarms){
+  var d=parseDate(date);
+  if(!d)return;
+  var start=new Date(d.getFullYear(),d.getMonth(),d.getDate(),9,0,0);
+  var end=new Date(start.getTime()+30*60000);
+  lines.push("BEGIN:VEVENT");
+  lines.push("UID:"+uid+"@life-tools");
+  lines.push("DTSTAMP:"+stamp);
+  lines.push("DTSTART:"+icsTs(start));
+  lines.push("DTEND:"+icsTs(end));
+  lines.push("SUMMARY:"+icsEsc(summary));
+  lines.push("DESCRIPTION:"+icsEsc(description));
+  alarms.forEach(function(a){
+    lines.push("BEGIN:VALARM");lines.push("ACTION:DISPLAY");lines.push("DESCRIPTION:"+icsEsc(a.text+": "+summary));lines.push("TRIGGER:"+a.trigger);lines.push("END:VALARM");
+  });
+  lines.push("END:VEVENT");
+}
+
+$("export-ics").addEventListener("click",function(){
+  var stamp=icsTs(new Date());
+  var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Life Tools//Price and Warranty Tracker//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  var count=0;
+  state.rows.forEach(function(r){
+    var p=ppInfo(r,new Date()),w=warrantyInfo(r,new Date());
+    if(p.date&&p.status!=="none"){
+      addEvent(lines,stamp,"pp-"+r.id,p.date,"Price-protection deadline: "+r.item,"Last day to claim a price-match refund for "+r.item+(r.platform?" ("+r.platform+")":"")+". Ends "+p.date+". Paid "+money(num(r.paid),r.currency)+".",[
+        {trigger:"-P3D",text:"In 3 days"},{trigger:"-P1D",text:"Tomorrow"},{trigger:"PT0S",text:"Today"}
+      ]);
+      count++;
+    }
+    if(w.date){
+      addEvent(lines,stamp,"war-"+r.id,w.date,"Warranty ends: "+r.item,"Warranty for "+r.item+(r.platform?" ("+r.platform+")":"")+" ends "+w.date+". Test the item and keep the invoice and serial number.",[
+        {trigger:"-P30D",text:"30 days before"},{trigger:"-P7D",text:"7 days before"},{trigger:"-P1D",text:"Tomorrow"}
+      ]);
+      count++;
+    }
+  });
+  lines.push("END:VCALENDAR");
+  if(!count){$("form-msg").textContent="No dated windows to export yet.";return;}
+  var ics=icsFoldAll(lines.join("\r\n"))+"\r\n";
+  var blob=new Blob([ics],{type:"text/calendar;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download="price-warranty-reminders.ics";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
+});
+
+function init(){
+  $("f-currency").innerHTML=CURRENCIES.map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join("");
+  $("asof").value=todayStr();
+  var had=load();
+  if(!had)state.rows=sampleRows();
+  render();
+}
+init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight &amp; Hotel Free-Cancellation Planner — Free Countdown, Check-In Window &amp; Transfer Check</title>
+<meta name="description" content="Free travel planner for flights, hotels, trains and car rentals: 48-hour and 7-day free-cancellation countdowns, check-in window status, tight-transfer and double-booking warnings, an itinerary and .ics export. 100% in your browser.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://andystark752.github.io/life-tools/travel-free-cancel-planner.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Life Tools">
+<meta property="og:title" content="Flight &amp; Hotel Free-Cancellation Planner — Free">
+<meta property="og:description" content="One desk for every booking: free-cancellation deadlines, check-in windows, tight transfers, double bookings and .ics reminders.">
+<meta property="og:url" content="https://andystark752.github.io/life-tools/travel-free-cancel-planner.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Flight &amp; Hotel Free-Cancellation Planner">
+<meta name="twitter:description" content="Track free-cancellation deadlines, check-in windows and booking conflicts before your trip.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M20 20h24v6H27v7h14v6H27v11h-7z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f7fb;--surface:#ffffff;--surface-2:#f0f3f9;--ink:#111827;--ink-2:#374151;--muted:#6b7280;--line:#e2e8f0;--accent:#4f46e5;--accent-2:#0f766e;--accent-soft:#eef2ff;--ok:#047857;--ok-bg:#d1fae5;--warn:#b45309;--warn-bg:#fef3c7;--danger:#b91c1c;--danger-bg:#fee2e2;--shadow:0 10px 30px rgba(15,23,42,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--surface:#131a2e;--surface-2:#1b2440;--ink:#e8ecf8;--ink-2:#c2cadf;--muted:#94a0bf;--line:#27324f;--accent:#7c8cff;--accent-2:#2dd4bf;--accent-soft:#1c2545;--ok:#34d399;--ok-bg:#0d2e24;--warn:#fbbf24;--warn-bg:#3a2a08;--danger:#f87171;--danger-bg:#3b1414;--shadow:0 10px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.site-head{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.brand .mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:13px;font-weight:800}
+.site-nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.site-nav a{color:var(--ink-2);font-weight:600;padding:4px 2px}
+.site-nav a[aria-current="page"]{color:var(--accent);border-bottom:2px solid var(--accent)}
+main{padding:28px 0 60px}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 8px}
+h1{font-size:clamp(1.65rem,3.4vw,2.35rem);line-height:1.15;letter-spacing:-.025em;margin:0 0 12px}
+.lede{font-size:1.06rem;color:var(--ink-2);max-width:70ch;margin:0 0 22px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
+.panel h2{font-size:1.15rem;margin:0 0 14px}
+.panel h3{font-size:1rem;margin:0 0 10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label,.label{font-size:.8rem;font-weight:700;color:var(--ink-2);letter-spacing:.01em}
+.hint{font-size:.78rem;color:var(--muted);font-weight:400}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);min-height:40px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:10px 16px;font-weight:700;font-size:.92rem;cursor:pointer;background:var(--accent);color:#fff;text-decoration:none!important}
+.btn:hover{filter:brightness(1.06)}
+.btn.secondary{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+.btn.ghost{background:transparent;color:var(--accent);border-color:var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:.8rem;border-radius:8px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .k{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.stat .v{display:block;font-size:1.45rem;font-weight:800;letter-spacing:-.02em;margin-top:3px;font-variant-numeric:tabular-nums}
+.stat .s{display:block;font-size:.78rem;color:var(--muted)}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:760px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.danger{background:var(--danger-bg);color:var(--danger)}
+.badge.muted{background:var(--surface-2);color:var(--muted)}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:.92rem}
+.prose{max-width:75ch}
+.block{margin-top:34px}
+.block h2{font-size:1.35rem;letter-spacing:-.015em;margin:0 0 12px}
+.prose h3{font-size:1.05rem;margin:20px 0 6px}
+.prose p{margin:0 0 12px;color:var(--ink-2)}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent);font-weight:800}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:0 0 12px;color:var(--ink-2)}
+.cta{background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;margin:28px 0 8px}
+.cta h2{margin:0;font-size:1.2rem}
+.cta p{margin:0;color:var(--ink-2);max-width:70ch}
+.cta .fine{font-size:.8rem;color:var(--muted)}
+.cta-links{display:flex;flex-wrap:wrap;gap:10px}
+.src-list{font-size:.88rem;color:var(--ink-2);padding-left:18px}
+.src-list li{margin-bottom:6px}
+.disclaimer{font-size:.82rem;color:var(--muted);margin-top:14px}
+.list-plain{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.list-plain li{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.list-plain li.alert{border-left:3px solid var(--danger)}
+.list-plain li.warn{border-left:3px solid var(--warn)}
+.row-actions{display:flex;gap:6px;flex-wrap:nowrap}
+.site-foot{border-top:1px solid var(--line);background:var(--surface);padding:22px 0;font-size:.85rem;color:var(--muted)}
+.site-foot .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.foot-links{display:flex;flex-wrap:wrap;gap:12px}
+.day-group{margin-bottom:14px}
+.day-head{font-weight:800;font-size:.86rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+@media(max-width:720px){.panel{padding:16px}.grid{grid-template-columns:1fr 1fr}.stat .v{font-size:1.25rem}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+@media print{.site-head,.cta,.site-foot{display:none}body{background:#fff}}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"SoftwareApplication",
+  "name":"Flight & Hotel Free-Cancellation Planner",
+  "url":"https://andystark752.github.io/life-tools/travel-free-cancel-planner.html",
+  "description":"Free browser-based travel planner for flights, hotels, trains and car rentals: free-cancellation countdowns (48 hours and 7 days), check-in window status, tight-transfer and double-booking warnings, day-by-day itinerary and .ics calendar export.",
+  "applicationCategory":"TravelApplication",
+  "operatingSystem":"Any",
+  "isAccessibleForFree":true,
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+  "publisher":{"@type":"Person","name":"Andy Neo"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"FAQPage",
+  "mainEntity":[
+    {"@type":"Question","name":"What counts as a tight transfer in this planner?","acceptedAnswer":{"@type":"Answer","text":"Two transport bookings (flight, train or car rental) count as a tight transfer when the next one starts less than 90 minutes after the previous one ends. The threshold is 90 minutes by default; international connections and airport changes usually need more time, so treat the warning as a prompt to check the airport and terminal."}},
+    {"@type":"Question","name":"My booking shows 'No deadline' for free cancellation — what does that mean?","acceptedAnswer":{"@type":"Answer","text":"It means you did not enter a free-cancellation deadline for that booking. The fare may be non-refundable, or the deadline may simply be missing from your list. Check the booking confirmation or the provider's policy page before assuming you can cancel for free."}},
+    {"@type":"Question","name":"What if my free-cancellation deadline has already passed?","acceptedAnswer":{"@type":"Answer","text":"The booking is marked Locked when the deadline is in the past but the trip has not started yet. Cancelling now may incur a fee. Check the fare rules for partial refunds or change options; this planner only reminds you and never cancels a booking by itself."}},
+    {"@type":"Question","name":"Does the planner convert times between time zones?","acceptedAnswer":{"@type":"Answer","text":"No. It compares the local wall-clock times you enter. For flights across time zones, enter the local departure and arrival times shown on your ticket, and set the free-cancellation deadline in the same local time as the provider shows it."}},
+    {"@type":"Question","name":"Are my bookings uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Everything runs in your browser and the list is stored only in your browser's local storage. Nothing is uploaded and the page makes no network requests after loading."}}
+  ]
+}
+</script>
+</head>
+<body>
+<a href="#main" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">LT</span> Life Tools</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="./">All tools</a>
+      <a href="./subscription-burn-calculator.html">Subscription burn</a>
+      <a href="./return-window-calculator.html">Return deadlines</a>
+      <a href="./price-protection-warranty-tracker.html">Price &amp; warranty</a>
+      <a href="./travel-free-cancel-planner.html" aria-current="page">Travel cancellations</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="crumb"><a href="./">Life Tools</a> / Flight &amp; hotel free-cancellation planner</p>
+    <h1>Flight &amp; Hotel Free-Cancellation Planner</h1>
+    <p class="lede">Put every flight, hotel, train and car rental in one place. See which free-cancellation deadlines fall inside the next 48 hours or 7 days, when online check-in opens, whether two hotels overlap or a transfer is too tight — and export the whole trip to your calendar as .ics.</p>
+
+    <section class="panel" aria-labelledby="add-title">
+      <h2 id="add-title">Add a booking</h2>
+      <form id="booking-form" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="f-type">Type</label>
+            <select id="f-type">
+              <option value="flight">Flight</option>
+              <option value="hotel">Hotel</option>
+              <option value="train">Train</option>
+              <option value="car_rental">Car rental</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-ref">Booking reference / PNR</label>
+            <input type="text" id="f-ref" placeholder="e.g. CA-8H2K9P" autocomplete="off" maxlength="40">
+          </div>
+          <div class="field" style="grid-column:span 2">
+            <label for="f-provider">Provider / flight / hotel name</label>
+            <input type="text" id="f-provider" placeholder="e.g. Air China CA167" autocomplete="off" maxlength="90">
+          </div>
+          <div class="field">
+            <label for="f-start">Start (departure / check-in / pickup)</label>
+            <input type="datetime-local" id="f-start">
+          </div>
+          <div class="field">
+            <label for="f-end">End (arrival / check-out / drop-off)</label>
+            <input type="datetime-local" id="f-end">
+          </div>
+          <div class="field">
+            <label for="f-amount">Amount <span class="hint">(optional)</span></label>
+            <input type="number" id="f-amount" step="0.01" min="0" placeholder="2480" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="f-currency">Currency</label>
+            <select id="f-currency"></select>
+          </div>
+          <div class="field">
+            <label for="f-deadline">Free-cancellation deadline <span class="hint">(optional)</span></label>
+            <input type="datetime-local" id="f-deadline">
+          </div>
+          <div class="field">
+            <label for="f-checkin">Check-in opens <span class="hint">(optional)</span></label>
+            <input type="datetime-local" id="f-checkin">
+          </div>
+          <div class="field">
+            <label for="f-checkout">Check-in closes <span class="hint">(optional)</span></label>
+            <input type="datetime-local" id="f-checkout">
+          </div>
+          <div class="field" style="grid-column:span 2">
+            <label for="f-location">Route / city / location <span class="hint">(optional)</span></label>
+            <input type="text" id="f-location" placeholder="e.g. Shanghai PVG → Tokyo HND" autocomplete="off" maxlength="90">
+          </div>
+        </div>
+        <p class="hint" id="default-note" style="margin:10px 0 0"></p>
+        <div class="btn-row" style="margin-top:14px">
+          <button type="submit" class="btn" id="save-btn">Add booking</button>
+          <button type="button" class="btn secondary" id="cancel-edit" hidden>Cancel edit</button>
+          <button type="button" class="btn ghost" id="load-sample">Load sample trip</button>
+          <button type="button" class="btn danger" id="clear-all">Clear all</button>
+        </div>
+        <p class="hint" id="form-msg" role="status" style="margin:8px 0 0"></p>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="res-title">
+      <div class="btn-row" style="justify-content:space-between;margin-bottom:14px">
+        <h2 id="res-title" style="margin:0">Your trip desk</h2>
+        <div class="btn-row">
+          <label class="hint" for="now" style="display:flex;align-items:center;gap:6px">Now <input type="datetime-local" id="now" style="width:auto;min-height:34px;padding:4px 8px"></label>
+          <button type="button" class="btn secondary small" id="export-ics">Export .ics itinerary</button>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <h3>Do now — free cancellation &amp; conflicts</h3>
+      <div id="actions" style="margin-bottom:20px"></div>
+
+      <h3>Check-in &amp; check-out windows</h3>
+      <div id="checkins" style="margin-bottom:20px"></div>
+
+      <h3>Day-by-day itinerary</h3>
+      <div id="timeline" style="margin-bottom:20px"></div>
+
+      <h3>All bookings</h3>
+      <div id="table-wrap"></div>
+    </section>
+
+    <!-- CTA:START -->
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Planning a bigger trip? Trip Cancel Desk — Offline Pro Pack ($4.99)</h2>
+      <p>The free planner covers one screen of bookings. The offline pro pack adds a standalone HTML pro tool, a Python CLI script (<code>trip_desk.py</code>) that parses JSON / CSV booking lists, builds a full report and dynamic pre-trip checklist, and exports .ics reminders with <strong>English &amp; Chinese checklists</strong> — a one-time $4.99 download.</p>
+      <div class="cta-links">
+        <a class="btn" href="https://neomark7.gumroad.com/l/trip-cancel-desk" rel="sponsored noopener" target="_blank">Get the $4.99 Offline Pro Pack →</a>
+        <a class="btn secondary" href="https://www.fiverr.com/andystrat" rel="sponsored noopener" target="_blank">Need custom automation? Hire me on Fiverr →</a>
+      </div>
+      <span class="fine">Free tools stay free. The pro pack is a one-time download from Gumroad.</span>
+    </section>
+    <!-- CTA:END -->
+
+    <section class="block">
+      <div class="prose">
+        <h2>The most expensive mistake in a trip is missing a free-cancellation deadline</h2>
+        <p>A trip is rarely one booking. It is a flight, a hotel, a train, a rental car and maybe a second hotel — each with its own free-cancellation deadline, its own check-in opening time and its own time zone. The deadline is the one that hurts: cancel an hour late and a “free cancellation” booking can become a full charge. This planner gathers every reservation into one countdown desk and exports the whole trip to your calendar.</p>
+        <h3>How the free-cancellation countdown works</h3>
+        <p>Each booking is compared against the current time you set. Deadlines within 48 hours are marked <strong>urgent</strong>; deadlines within 7 days are marked <strong>soon</strong>; anything further out is planned. If the free-cancellation time has already passed but the trip has not started, the booking is marked <strong>locked</strong> — you may still be able to change it for a fee, but the free window is gone. A booking with no deadline entered shows “No deadline”, which does not mean it is free to cancel: check the fare rules.</p>
+        <h3>Check-in windows</h3>
+        <p>If you leave the check-in fields blank the planner assumes sensible defaults: flights and trains open check-in 24 hours before departure and close at departure time; hotels open at check-in time and close at check-out; car rentals open at pickup and close two hours later. Enter your own times wherever the provider says otherwise. Bookings whose check-in is open right now, or opens within 48 hours, are surfaced at the top.</p>
+        <h3>Conflicts worth catching before you leave</h3>
+        <p>Three checks run on every change. Two hotels with overlapping dates are flagged as a double booking. Two transport bookings (flight, train or car rental) that overlap in time are flagged as a conflict. And consecutive transport bookings with less than 90 minutes between arrival and the next departure are flagged as a tight transfer — international connections and airport changes usually need more. Duplicate booking references and suspicious times (like a midnight timestamp that looks date-only) also raise a warning.</p>
+        <h3>One desk, one calendar</h3>
+        <p>All times are local wall-clock times exactly as you enter them, so for a cross-time-zone flight enter the local departure and arrival times from your ticket. Click <em>Export .ics itinerary</em> to download every booking, free-cancellation deadline and check-in opening with built-in alerts, then import it into Apple Calendar, Google Calendar or Outlook.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Common questions</h2>
+      <div class="faq">
+        <details><summary>What counts as a tight transfer in this planner?</summary><p>Two transport bookings (flight, train or car rental) count as a tight transfer when the next one starts less than 90 minutes after the previous one ends. The threshold is 90 minutes by default; international connections and airport changes usually need more time, so treat the warning as a prompt to check the airport and terminal.</p></details>
+        <details><summary>My booking shows 'No deadline' for free cancellation — what does that mean?</summary><p>It means you did not enter a free-cancellation deadline for that booking. The fare may be non-refundable, or the deadline may simply be missing from your list. Check the booking confirmation or the provider's policy page before assuming you can cancel for free.</p></details>
+        <details><summary>What if my free-cancellation deadline has already passed?</summary><p>The booking is marked Locked when the deadline is in the past but the trip has not started yet. Cancelling now may incur a fee. Check the fare rules for partial refunds or change options; this planner only reminds you and never cancels a booking by itself.</p></details>
+        <details><summary>Does the planner convert times between time zones?</summary><p>No. It compares the local wall-clock times you enter. For flights across time zones, enter the local departure and arrival times shown on your ticket, and set the free-cancellation deadline in the same local time as the provider shows it.</p></details>
+        <details><summary>Are my bookings uploaded anywhere?</summary><p>No. Everything runs in your browser and the list is stored only in your browser's local storage. Nothing is uploaded and the page makes no network requests after loading.</p></details>
+      </div>
+    </section>
+
+    <!-- SOURCES:START -->
+    <section class="block">
+      <h2>Sources &amp; notes</h2>
+      <ul class="src-list">
+        <li>European Commission — <a href="https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm" rel="noopener" target="_blank">Your Europe: Air passenger rights</a> (EU rules on flight cancellation, refunds and re-routing).</li>
+        <li>EUR-Lex — <a href="https://eur-lex.europa.eu/eli/reg/2004/261/oj" rel="noopener" target="_blank">Regulation (EC) No 261/2004</a> (EU air passenger rights on cancellation and re-routing).</li>
+        <li>Free-cancellation deadlines, check-in opening times and change fees are set by each provider’s fare rules — the booking confirmation is the authoritative source.</li>
+      </ul>
+      <p class="disclaimer">This planner is an organizational aid, not legal or travel advice. It does not cancel, change or check in for any booking, and it does not fetch live flight status. Free-cancellation terms and check-in deadlines always follow the airline, rail operator, hotel or rental company’s own rules.</p>
+    </section>
+    <!-- SOURCES:END -->
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p style="margin:0">Life Tools — free single-purpose calculators. Built by Andy Neo.</p>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="./">All tools</a>
+      <a href="./subscription-burn-calculator.html">Subscription burn</a>
+      <a href="./return-window-calculator.html">Return deadlines</a>
+      <a href="./price-protection-warranty-tracker.html">Price &amp; warranty</a>
+      <a href="https://www.fiverr.com/andystrat" rel="sponsored noopener">Fiverr</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var STORE_KEY="lifetools.tripdesk.v1";
+var CURRENCIES=["CNY","USD","EUR","GBP","JPY","HKD","SGD","KRW","AUD","CAD","THB"];
+var TYPE_LABEL={flight:"Flight",hotel:"Hotel",train:"Train",car_rental:"Car rental"};
+var TYPE_ICON={flight:"✈",hotel:"⌂",train:"⇄",car_rental:"⚿"};
+var TRANSPORT={flight:1,train:1,car_rental:1};
+
+function $(id){return document.getElementById(id);}
+function pad(n){return String(n).padStart(2,"0");}
+function toISO(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function toLocalInput(d){return toISO(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes());}
+function parseDT(s){if(!s)return null;var parts=String(s).split("T");var dp=parts[0].split("-");var tp=(parts[1]||"00:00").split(":");if(dp.length!==3)return null;var d=new Date(+dp[0],+dp[1]-1,+dp[2],+tp[0]||0,+tp[1]||0);return isNaN(d.getTime())?null:d;}
+function fmtDT(d){return toISO(d)+" "+pad(d.getHours())+":"+pad(d.getMinutes());}
+function fmtDate(d){return toISO(d);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function money(v,cur){try{return new Intl.NumberFormat("en-US",{style:"currency",currency:cur,maximumFractionDigits:2}).format(v);}catch(e){return cur+" "+Number(v).toFixed(2);}}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+function fmtDur(hours){var h=Math.abs(hours);if(h>=48){var d=Math.floor(h/24);var hh=Math.round(h-d*24);if(hh===24){d++;hh=0;}return d+"d "+hh+"h";}var hh=Math.floor(h);var mm=Math.round((h-hh)*60);if(mm===60){hh++;mm=0;}return hh+"h "+mm+"m";}
+
+var state={rows:[],editingId:null};
+function uid(){return "b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({rows:state.rows}));}catch(e){}}
+function load(){try{var raw=localStorage.getItem(STORE_KEY);if(!raw)return false;var o=JSON.parse(raw);if(!o||!Array.isArray(o.rows))return false;state.rows=o.rows;return true;}catch(e){return false;}}
+function refNow(){var d=parseDT($("now").value);return d||new Date();}
+
+function defaultsFor(type,start,end){
+  var o={opens:start,closes:end};
+  if(!start||!end)return o;
+  if(type==="flight"||type==="train"){o.opens=new Date(start.getTime()-24*3600000);o.closes=new Date(start.getTime());}
+  else if(type==="hotel"){o.opens=new Date(start.getTime());o.closes=new Date(end.getTime());}
+  else if(type==="car_rental"){o.opens=new Date(start.getTime());o.closes=new Date(start.getTime()+2*3600000);}
+  return o;
+}
+
+function cancelInfo(r,now){
+  var start=parseDT(r.start),end=parseDT(r.end),dl=parseDT(r.cancelDeadline);
+  if(!start||!end)return {status:"none",badge:'<span class="badge muted">—</span>',text:"No dates"};
+  if(end<=now)return {status:"past",badge:'<span class="badge muted">Past trip</span>',text:"Trip finished"};
+  if(!dl)return {status:"none",badge:'<span class="badge muted">No deadline</span>',text:"No free-cancel deadline entered"};
+  var hours=(dl-now)/3600000;
+  if(hours<0)return {status:"locked",badge:'<span class="badge danger">Locked</span>',text:"Free-cancel window closed "+fmtDur(hours)+" ago"};
+  if(hours<=48)return {status:"urgent",badge:'<span class="badge danger">Urgent · '+fmtDur(hours)+'</span>',text:fmtDur(hours)+" left (until "+fmtDT(dl)+")"};
+  if(hours<=168)return {status:"soon",badge:'<span class="badge warn">Soon · '+fmtDur(hours)+'</span>',text:fmtDur(hours)+" left (until "+fmtDT(dl)+")"};
+  return {status:"planned",badge:'<span class="badge ok">'+fmtDur(hours)+' left</span>',text:"Free cancel until "+fmtDT(dl)};
+}
+function checkinInfo(r,now){
+  var start=parseDT(r.start),end=parseDT(r.end);
+  if(!start||!end)return {status:"none",badge:'<span class="badge muted">—</span>',text:""};
+  var def=defaultsFor(r.type,start,end);
+  var opens=parseDT(r.checkinOpens)||def.opens;
+  var closes=parseDT(r.checkinCloses)||def.closes;
+  var hours=(opens-now)/3600000;
+  if(now>closes)return {status:"closed",badge:'<span class="badge muted">Closed</span>',text:"Window closed "+fmtDT(closes)};
+  if(now>=opens)return {status:"open",badge:'<span class="badge ok">Open now</span>',text:"Open until "+fmtDT(closes)};
+  if(hours<=48)return {status:"soon",badge:'<span class="badge warn">Opens in '+fmtDur(hours)+'</span>',text:"Opens "+fmtDT(opens)+" · closes "+fmtDT(closes)};
+  return {status:"upcoming",badge:'<span class="badge muted">Upcoming</span>',text:"Opens "+fmtDT(opens)+" · closes "+fmtDT(closes)};
+}
+
+function analyze(now){
+  var rows=state.rows.map(function(r){
+    var start=parseDT(r.start),end=parseDT(r.end);
+    return {r:r,start:start,end:end,cancel:cancelInfo(r,now),checkin:checkinInfo(r,now)};
+  }).filter(function(x){return x.start&&x.end;});
+  var conflicts=[];
+  function label(x){return (TYPE_LABEL[x.r.type]||"Booking")+" — "+x.r.provider+(x.r.ref?" ("+x.r.ref+")":"")+" ";}
+  for(var i=0;i<rows.length;i++){
+    for(var j=i+1;j<rows.length;j++){
+      var a=rows[i],b=rows[j];
+      var overlap=a.start<b.end&&b.start<a.end;
+      if(overlap&&a.r.type==="hotel"&&b.r.type==="hotel"){
+        conflicts.push({level:"danger",code:"HOTEL_OVERLAP",text:"Hotel double-booking: “"+a.r.provider+"” ("+fmtDT(a.start)+" → "+fmtDT(a.end)+") overlaps “"+b.r.provider+"” ("+fmtDT(b.start)+" → "+fmtDT(b.end)+")."});
+      }else if(overlap&&TRANSPORT[a.r.type]&&TRANSPORT[b.r.type]){
+        conflicts.push({level:"danger",code:"TRANSPORT_OVERLAP",text:"Transport overlap: “"+a.r.provider+"” ("+fmtDT(a.start)+" → "+fmtDT(a.end)+") overlaps “"+b.r.provider+"” ("+fmtDT(b.start)+" → "+fmtDT(b.end)+")."});
+      }
+    }
+  }
+  var trans=rows.filter(function(x){return TRANSPORT[x.r.type];}).sort(function(a,b){return a.start-b.start;});
+  for(var k=0;k<trans.length-1;k++){
+    var prev=trans[k],next=trans[k+1];
+    var gapMin=(next.start-prev.end)/60000;
+    if(gapMin>=0&&gapMin<90){
+      conflicts.push({level:"warn",code:"TIGHT_TRANSFER",text:"Tight transfer: “"+prev.r.provider+"” arrives "+fmtDT(prev.end)+", “"+next.r.provider+"” leaves "+fmtDT(next.start)+" — only "+Math.round(gapMin)+" minutes."});
+    }
+  }
+  var refCount={};
+  rows.forEach(function(x){var key=(x.r.ref||"").trim().toLowerCase();if(key){refCount[key]=(refCount[key]||0)+1;}});
+  Object.keys(refCount).forEach(function(key){
+    if(refCount[key]>1){
+      var names=rows.filter(function(x){return (x.r.ref||"").trim().toLowerCase()===key;}).map(function(x){return x.r.provider;}).join(", ");
+      conflicts.push({level:"warn",code:"DUPLICATE_REF",text:"Duplicate booking reference “"+key+"” on: "+names+"."});
+    }
+  });
+  rows.forEach(function(x){
+    if(x.start.getHours()===0&&x.start.getMinutes()===0){
+      conflicts.push({level:"warn",code:"DATA_WARNING",text:"“"+x.r.provider+"” starts at 00:00 — did you enter only a date? Check the departure/check-in time."});
+    }
+    var dl=parseDT(x.r.cancelDeadline);
+    if(dl&&dl>x.start){
+      conflicts.push({level:"warn",code:"DATA_WARNING",text:"“"+x.r.provider+"” has a free-cancellation deadline after the trip starts — check the date."});
+    }
+  });
+  return {rows:rows,conflicts:conflicts};
+}
+
+function render(){
+  var now=refNow();
+  var res=analyze(now);
+  var rows=res.rows;
+  var urgent=rows.filter(function(x){return x.cancel.status==="urgent";});
+  var soon=rows.filter(function(x){return x.cancel.status==="soon";});
+  var locked=rows.filter(function(x){return x.cancel.status==="locked";});
+  var openCheckin=rows.filter(function(x){return x.checkin.status==="open";});
+  var soonCheckin=rows.filter(function(x){return x.checkin.status==="soon";});
+  var conflictItems=res.conflicts;
+
+  $("stats").innerHTML=
+    '<div class="stat"><span class="k">Free cancel ≤48h</span><span class="v" id="stat-urgent">'+urgent.length+'</span><span class="s">'+soon.length+' more within 7 days</span></div>'+
+    '<div class="stat"><span class="k">Locked windows</span><span class="v" id="stat-locked">'+locked.length+'</span><span class="s">deadline passed, trip not started</span></div>'+
+    '<div class="stat"><span class="k">Check-in open now</span><span class="v" id="stat-checkin">'+openCheckin.length+'</span><span class="s">'+soonCheckin.length+' opening within 48h</span></div>'+
+    '<div class="stat"><span class="k">Conflicts &amp; warnings</span><span class="v" id="stat-conflicts">'+conflictItems.length+'</span><span class="s">overlaps, tight transfers, duplicates</span></div>';
+
+  var actionHtml="";
+  if(!urgent.length&&!locked.length&&!conflictItems.length&&!soon.length){
+    actionHtml='<div class="empty">Nothing needs action in the next 7 days.</div>';
+  }else{
+    actionHtml+='<ul class="list-plain">';
+    urgent.forEach(function(x){
+      actionHtml+='<li class="alert"><span><strong>'+esc(x.r.provider)+'</strong> <span class="hint">'+esc(x.r.ref||"")+' · '+esc(x.r.location||"")+'</span><br>Free cancellation ends '+esc(fmtDT(parseDT(x.r.cancelDeadline)))+' — '+esc(x.cancel.text)+'</span>'+x.cancel.badge+'</li>';
+    });
+    locked.forEach(function(x){
+      actionHtml+='<li class="alert"><span><strong>'+esc(x.r.provider)+'</strong> <span class="hint">'+esc(x.r.ref||"")+'</span><br>'+esc(x.cancel.text)+' — check the fare rules for change fees.</span>'+x.cancel.badge+'</li>';
+    });
+    soon.forEach(function(x){
+      actionHtml+='<li class="warn"><span><strong>'+esc(x.r.provider)+'</strong> <span class="hint">'+esc(x.r.ref||"")+'</span><br>Free cancellation '+esc(x.cancel.text)+'</span>'+x.cancel.badge+'</li>';
+    });
+    conflictItems.forEach(function(c){
+      actionHtml+='<li class="'+(c.level==="danger"?"alert":"warn")+'"><span>'+esc(c.text)+'</span><span class="badge '+(c.level==="danger"?"danger":"warn")+'">'+esc(c.code.replace("_"," "))+'</span></li>';
+    });
+    actionHtml+='</ul>';
+  }
+  $("actions").innerHTML=actionHtml;
+
+  var ci=rows.filter(function(x){return x.checkin.status==="open"||x.checkin.status==="soon"||x.checkin.status==="upcoming";}).sort(function(a,b){
+    var order={open:0,soon:1,upcoming:2};
+    return order[a.checkin.status]-order[b.checkin.status];
+  });
+  if(!ci.length){
+    $("checkins").innerHTML='<div class="empty">No upcoming check-in windows.</div>';
+  }else{
+    $("checkins").innerHTML='<ul class="list-plain">'+ci.map(function(x){
+      return '<li><span><strong>'+esc(x.r.provider)+'</strong> <span class="hint">'+esc(TYPE_LABEL[x.r.type])+' · '+esc(x.r.ref||"")+'</span><br>'+esc(x.checkin.text)+'</span>'+x.checkin.badge+'</li>';
+    }).join("")+'</ul>';
+  }
+
+  var days={};
+  rows.slice().sort(function(a,b){return a.start-b.start;}).forEach(function(x){
+    var key=toISO(x.start);
+    if(!days[key])days[key]=[];
+    days[key].push(x);
+  });
+  var dayKeys=Object.keys(days).sort();
+  if(!dayKeys.length){
+    $("timeline").innerHTML='<div class="empty">Add a flight, hotel, train or car rental to build the itinerary.</div>';
+  }else{
+    $("timeline").innerHTML=dayKeys.map(function(k){
+      return '<div class="day-group"><p class="day-head">'+esc(k)+'</p><ul class="list-plain">'+days[k].map(function(x){
+        var amt=num(x.r.amount)>0?(" · "+money(num(x.r.amount),x.r.currency||"USD")):"";
+        return '<li><span><strong>'+esc(x.r.provider)+'</strong> <span class="badge muted">'+esc(TYPE_LABEL[x.r.type])+'</span>'+(x.r.location?' <span class="hint">'+esc(x.r.location)+'</span>':'')+'<br><span class="hint">'+esc(fmtDT(x.start))+' → '+esc(fmtDT(x.end))+'</span>'+esc(amt)+'</span>'+(x.r.ref?'<span class="hint">'+esc(x.r.ref)+'</span>':'')+'</li>';
+      }).join("")+'</ul></div>';
+    }).join("");
+  }
+
+  if(!state.rows.length){
+    $("table-wrap").innerHTML='<div class="empty">No bookings yet. Add one above or click “Load sample trip”.</div>';
+  }else{
+    var html='<div class="table-wrap"><table><thead><tr><th>Booking</th><th>Start → End</th><th class="num">Amount</th><th>Free cancellation</th><th>Check-in window</th><th></th></tr></thead><tbody>';
+    rows.forEach(function(x){
+      var r=x.r;
+      html+='<tr data-id="'+esc(r.id)+'">'+
+        '<td><span class="badge muted">'+esc(TYPE_LABEL[r.type]||r.type)+'</span> <strong>'+esc(r.provider)+'</strong>'+(r.ref?'<br><span class="hint">'+esc(r.ref)+'</span>':'')+(r.location?'<br><span class="hint">'+esc(r.location)+'</span>':'')+'</td>'+
+        '<td>'+esc(fmtDT(x.start))+'<br><span class="hint">→ '+esc(fmtDT(x.end))+'</span></td>'+
+        '<td class="num">'+(num(r.amount)>0?esc(money(num(r.amount),r.currency||"USD")):'<span class="hint">—</span>')+'</td>'+
+        '<td>'+(r.cancelDeadline?esc(fmtDT(parseDT(r.cancelDeadline)))+'<br>'+x.cancel.badge:'<span class="badge muted">No deadline</span>')+'</td>'+
+        '<td>'+x.checkin.badge+'<br><span class="hint">'+esc(x.checkin.text)+'</span></td>'+
+        '<td><div class="row-actions"><button type="button" class="btn ghost small" data-edit="'+esc(r.id)+'">Edit</button><button type="button" class="btn danger small" data-del="'+esc(r.id)+'">Delete</button></div></td>'+
+        '</tr>';
+    });
+    html+='</tbody></table></div>';
+    $("table-wrap").innerHTML=html;
+  }
+  bind();
+  updateDefaultNote();
+}
+
+function bind(){
+  document.querySelectorAll("[data-del]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var id=btn.dataset.del;
+      state.rows=state.rows.filter(function(r){return r.id!==id;});
+      if(state.editingId===id)resetForm();
+      save();render();
+    });
+  });
+  document.querySelectorAll("[data-edit]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var r=state.rows.filter(function(x){return x.id===btn.dataset.edit;})[0];
+      if(!r)return;
+      state.editingId=r.id;
+      $("f-type").value=r.type||"flight";
+      $("f-ref").value=r.ref||"";
+      $("f-provider").value=r.provider||"";
+      $("f-start").value=r.start||"";
+      $("f-end").value=r.end||"";
+      $("f-amount").value=r.amount!=null?r.amount:"";
+      $("f-currency").value=r.currency||"USD";
+      $("f-deadline").value=r.cancelDeadline||"";
+      $("f-checkin").value=r.checkinOpens||"";
+      $("f-checkout").value=r.checkinCloses||"";
+      $("f-location").value=r.location||"";
+      $("save-btn").textContent="Save changes";
+      $("cancel-edit").hidden=false;
+      $("form-msg").textContent="Editing “"+r.provider+"” — change the fields and click Save changes.";
+      updateDefaultNote();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+  });
+}
+
+function updateDefaultNote(){
+  var t=$("f-type").value;
+  var txt;
+  if(t==="flight"||t==="train")txt="Check-in opens 24 hours before departure and closes at departure if you leave those fields blank.";
+  else if(t==="hotel")txt="Check-in window defaults to check-in time → check-out time if you leave those fields blank.";
+  else txt="Car-rental pick-up window defaults to pick-up time → 2 hours later if you leave those fields blank.";
+  $("default-note").textContent=txt;
+}
+
+function resetForm(){
+  state.editingId=null;
+  $("booking-form").reset();
+  $("f-currency").value="USD";
+  $("save-btn").textContent="Add booking";
+  $("cancel-edit").hidden=true;
+  $("form-msg").textContent="";
+  updateDefaultNote();
+}
+
+$("f-type").addEventListener("change",updateDefaultNote);
+
+$("booking-form").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var type=$("f-type").value;
+  var provider=$("f-provider").value.trim();
+  var start=$("f-start").value, end=$("f-end").value;
+  var s=parseDT(start), e=parseDT(end);
+  if(!provider){$("form-msg").textContent="Please enter the airline, hotel, train or rental company.";$("f-provider").focus();return;}
+  if(!s){$("form-msg").textContent="Please enter the start date and time.";$("f-start").focus();return;}
+  if(!e){$("form-msg").textContent="Please enter the end date and time.";$("f-end").focus();return;}
+  if(e<=s){$("form-msg").textContent="End must be later than start.";$("f-end").focus();return;}
+  var amount=$("f-amount").value===""?"":parseFloat($("f-amount").value);
+  if(amount!==""&&(!isFinite(amount)||amount<0))amount="";
+  var row={
+    id:state.editingId||uid(),
+    type:type,
+    ref:$("f-ref").value.trim(),
+    provider:provider,
+    start:start,
+    end:end,
+    amount:amount===""?"":Math.round(amount*100)/100,
+    currency:$("f-currency").value,
+    cancelDeadline:$("f-deadline").value||"",
+    checkinOpens:$("f-checkin").value||"",
+    checkinCloses:$("f-checkout").value||"",
+    location:$("f-location").value.trim()
+  };
+  if(state.editingId){
+    state.rows=state.rows.map(function(r){return r.id===state.editingId?row:r;});
+  }else{
+    state.rows.push(row);
+  }
+  save();resetForm();render();
+});
+$("cancel-edit").addEventListener("click",resetForm);
+
+function sampleRows(){
+  var base=new Date(); base.setSeconds(0,0); base.setMinutes(0);
+  function at(h){return new Date(base.getTime()+Math.round(h*3600000));}
+  function iv(d){return toLocalInput(d);}
+  return [
+    {id:uid(),type:"flight",ref:"CA-8H2K9P",provider:"Air China CA167",start:iv(at(38)),end:iv(at(41)),amount:2480,currency:"CNY",cancelDeadline:iv(at(20)),checkinOpens:"",checkinCloses:"",location:"Shanghai PVG → Tokyo HND"},
+    {id:uid(),type:"flight",ref:"NH-7KQF2M",provider:"ANA NH 17",start:iv(at(41.5)),end:iv(at(42.5)),amount:590,currency:"USD",cancelDeadline:iv(at(30)),checkinOpens:"",checkinCloses:"",location:"Tokyo HND → Osaka ITM"},
+    {id:uid(),type:"hotel",ref:"HTL-8842",provider:"Hotel Gracery Shinjuku",start:iv(at(43)),end:iv(at(91)),amount:48000,currency:"JPY",cancelDeadline:iv(at(36)),checkinOpens:"",checkinCloses:"",location:"Tokyo, Shinjuku"},
+    {id:uid(),type:"hotel",ref:"HTL-9917",provider:"Kyoto Onyado Ryokan",start:iv(at(70)),end:iv(at(118)),amount:36000,currency:"JPY",cancelDeadline:iv(at(50)),checkinOpens:"",checkinCloses:"",location:"Kyoto, Gion"},
+    {id:uid(),type:"train",ref:"JR-NOZ23",provider:"Nozomi 23 Tokyo → Kyoto",start:iv(at(68)),end:iv(at(70.5)),amount:14000,currency:"JPY",cancelDeadline:iv(at(-5)),checkinOpens:iv(at(-1)),checkinCloses:"",location:"Tokyo Sta. → Kyoto Sta."},
+    {id:uid(),type:"car_rental",ref:"CAR-5521",provider:"Toyota Rent a Car Kyoto Sta.",start:iv(at(72)),end:iv(at(120)),amount:18000,currency:"JPY",cancelDeadline:iv(at(90)),checkinOpens:"",checkinCloses:"",location:"Kyoto Station pickup"},
+    {id:uid(),type:"flight",ref:"JL-82PR",provider:"Japan Airlines JL82",start:iv(at(120)),end:iv(at(124)),amount:2650,currency:"CNY",cancelDeadline:"",checkinOpens:"",checkinCloses:"",location:"Osaka ITM → Shanghai PVG"}
+  ];
+}
+$("load-sample").addEventListener("click",function(){state.rows=sampleRows();save();resetForm();render();});
+$("clear-all").addEventListener("click",function(){state.rows=[];save();resetForm();render();});
+$("now").addEventListener("change",render);
+
+function icsEsc(s){return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");}
+function icsTs(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";}
+function icsFoldAll(text){return text.split("\r\n").map(function(l){if(l.length<=74)return l;var out=[],s=l;while(s.length>74){out.push(s.slice(0,74));s=" "+s.slice(74);}out.push(s);return out.join("\r\n");}).join("\r\n");}
+function pushEvent(lines,uid,start,end,summary,description,alarms){
+  lines.push("BEGIN:VEVENT");
+  lines.push("UID:"+uid+"@life-tools");
+  lines.push("DTSTAMP:"+icsTs(new Date()));
+  lines.push("DTSTART:"+icsTs(start));
+  lines.push("DTEND:"+icsTs(end));
+  lines.push("SUMMARY:"+icsEsc(summary));
+  lines.push("DESCRIPTION:"+icsEsc(description));
+  (alarms||[]).forEach(function(a){
+    lines.push("BEGIN:VALARM");lines.push("ACTION:DISPLAY");lines.push("DESCRIPTION:"+icsEsc(a.text+": "+summary));lines.push("TRIGGER:"+a.trigger);lines.push("END:VALARM");
+  });
+  lines.push("END:VEVENT");
+}
+
+$("export-ics").addEventListener("click",function(){
+  var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Life Tools//Trip Cancel Desk//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  var count=0;
+  state.rows.forEach(function(r){
+    var s=parseDT(r.start),e=parseDT(r.end);
+    if(!s||!e)return;
+    var amt=num(r.amount)>0?(money(num(r.amount),r.currency||"USD")):"";
+    pushEvent(lines,"trip-"+r.id,s,e,(TYPE_LABEL[r.type]||"Booking")+": "+r.provider,(r.ref?("Ref "+r.ref+". "):"")+(r.location||"")+(amt?(" · "+amt):"")+" · "+fmtDT(s)+" → "+fmtDT(e)+" · "+fmtDT(s),[ {trigger:"-P1D",text:"Tomorrow"} ]);
+    count++;
+    var dl=parseDT(r.cancelDeadline);
+    if(dl){
+      pushEvent(lines,"cancel-"+r.id,dl,new Date(dl.getTime()+30*60000),"Free-cancellation deadline: "+r.provider,(r.ref?("Ref "+r.ref+". "):"")+"Free cancellation ends "+fmtDT(dl)+". Cancel or change before this time.",[ {trigger:"-P3D",text:"3 days before"},{trigger:"-P1D",text:"1 day before"},{trigger:"-PT2H",text:"2 hours before"} ]);
+      count++;
+    }
+    var def=defaultsFor(r.type,s,e);
+    var opens=parseDT(r.checkinOpens)||def.opens;
+    var closes=parseDT(r.checkinCloses)||def.closes;
+    pushEvent(lines,"checkin-"+r.id,opens,new Date(opens.getTime()+15*60000),"Check-in opens: "+r.provider,(r.ref?("Ref "+r.ref+". "):"")+"Check-in / pick-up opens "+fmtDT(opens)+" and closes "+fmtDT(closes)+".",[ {trigger:"PT0S",text:"Open now"} ]);
+    count++;
+  });
+  lines.push("END:VCALENDAR");
+  if(!count){$("form-msg").textContent="No bookings to export yet.";return;}
+  var ics=icsFoldAll(lines.join("\r\n"))+"\r\n";
+  var blob=new Blob([ics],{type:"text/calendar;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download="trip-itinerary.ics";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
+});
+
+function init(){
+  $("f-currency").innerHTML=CURRENCIES.map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join("");
+  $("now").value=toLocalInput(new Date());
+  var had=load();
+  if(!had)state.rows=sampleRows();
+  updateDefaultNote();
+  render();
+}
+init();
+})();
+</script>
+</body>
+</html>

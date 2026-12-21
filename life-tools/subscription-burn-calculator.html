@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscription Burn Rate &amp; Zombie Audit Calculator — Free, Multi-Currency, .ics Reminders</title>
+<meta name="description" content="Free subscription burn rate calculator: see monthly and annual spend in any currency, flag renewals due in 3 or 7 days, rank unused 'zombie' subscriptions by yearly waste, and export .ics calendar reminders. Runs 100% in your browser.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://andystark752.github.io/life-tools/subscription-burn-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Life Tools">
+<meta property="og:title" content="Subscription Burn Rate &amp; Zombie Audit Calculator — Free">
+<meta property="og:description" content="Monthly &amp; annual subscription burn in any currency, 3/7-day renewal flags, zombie ranking and .ics reminders. 100% in your browser.">
+<meta property="og:url" content="https://andystark752.github.io/life-tools/subscription-burn-calculator.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Subscription Burn Rate &amp; Zombie Audit Calculator">
+<meta name="twitter:description" content="See what your subscriptions cost per month and per year, spot zombie renewals and export .ics reminders.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M20 20h24v6H27v7h14v6H27v11h-7z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f7fb;--surface:#ffffff;--surface-2:#f0f3f9;--ink:#111827;--ink-2:#374151;--muted:#6b7280;--line:#e2e8f0;--accent:#4f46e5;--accent-2:#0f766e;--accent-soft:#eef2ff;--ok:#047857;--ok-bg:#d1fae5;--warn:#b45309;--warn-bg:#fef3c7;--danger:#b91c1c;--danger-bg:#fee2e2;--shadow:0 10px 30px rgba(15,23,42,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--surface:#131a2e;--surface-2:#1b2440;--ink:#e8ecf8;--ink-2:#c2cadf;--muted:#94a0bf;--line:#27324f;--accent:#7c8cff;--accent-2:#2dd4bf;--accent-soft:#1c2545;--ok:#34d399;--ok-bg:#0d2e24;--warn:#fbbf24;--warn-bg:#3a2a08;--danger:#f87171;--danger-bg:#3b1414;--shadow:0 10px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.site-head{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.brand .mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:13px;font-weight:800}
+.site-nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.site-nav a{color:var(--ink-2);font-weight:600;padding:4px 2px}
+.site-nav a[aria-current="page"]{color:var(--accent);border-bottom:2px solid var(--accent)}
+main{padding:28px 0 60px}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 8px}
+h1{font-size:clamp(1.65rem,3.4vw,2.35rem);line-height:1.15;letter-spacing:-.025em;margin:0 0 12px}
+.lede{font-size:1.06rem;color:var(--ink-2);max-width:70ch;margin:0 0 22px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
+.panel h2{font-size:1.15rem;margin:0 0 14px}
+.panel h3{font-size:1rem;margin:0 0 10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label,.label{font-size:.8rem;font-weight:700;color:var(--ink-2);letter-spacing:.01em}
+.hint{font-size:.78rem;color:var(--muted);font-weight:400}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);min-height:40px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:10px 16px;font-weight:700;font-size:.92rem;cursor:pointer;background:var(--accent);color:#fff;text-decoration:none!important}
+.btn:hover{filter:brightness(1.06)}
+.btn.secondary{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+.btn.ghost{background:transparent;color:var(--accent);border-color:var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:.8rem;border-radius:8px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .k{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.stat .v{display:block;font-size:1.45rem;font-weight:800;letter-spacing:-.02em;margin-top:3px;font-variant-numeric:tabular-nums}
+.stat .s{display:block;font-size:.78rem;color:var(--muted)}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:680px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.danger{background:var(--danger-bg);color:var(--danger)}
+.badge.muted{background:var(--surface-2);color:var(--muted)}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:.92rem}
+.prose{max-width:75ch}
+.block{margin-top:34px}
+.block h2{font-size:1.35rem;letter-spacing:-.015em;margin:0 0 12px}
+.prose h3{font-size:1.05rem;margin:20px 0 6px}
+.prose p{margin:0 0 12px;color:var(--ink-2)}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent);font-weight:800}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:0 0 12px;color:var(--ink-2)}
+.cta{background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;margin:28px 0 8px}
+.cta h2{margin:0;font-size:1.2rem}
+.cta p{margin:0;color:var(--ink-2);max-width:70ch}
+.cta .fine{font-size:.8rem;color:var(--muted)}
+.cta-links{display:flex;flex-wrap:wrap;gap:10px}
+.src-list{font-size:.88rem;color:var(--ink-2);padding-left:18px}
+.src-list li{margin-bottom:6px}
+.disclaimer{font-size:.82rem;color:var(--muted);margin-top:14px}
+.callout{border-left:3px solid var(--accent);padding:8px 12px;background:var(--surface-2);border-radius:0 8px 8px 0;font-size:.88rem;color:var(--ink-2);margin:10px 0}
+.list-plain{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.list-plain li{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row-actions{display:flex;gap:6px;flex-wrap:nowrap}
+.site-foot{border-top:1px solid var(--line);background:var(--surface);padding:22px 0;font-size:.85rem;color:var(--muted)}
+.site-foot .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.foot-links{display:flex;flex-wrap:wrap;gap:12px}
+details.rates{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;background:var(--surface-2)}
+details.rates summary{cursor:pointer;font-weight:700;font-size:.86rem;color:var(--ink-2)}
+.rate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.rate-grid label{font-size:.72rem;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.rate-grid input{min-height:34px;padding:5px 8px;font-size:.82rem}
+@media(max-width:720px){.panel{padding:16px}.grid{grid-template-columns:1fr 1fr}.stat .v{font-size:1.25rem}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+@media print{.site-head,.cta,.site-foot{display:none}body{background:#fff}}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"SoftwareApplication",
+  "name":"Subscription Burn Rate & Zombie Audit Calculator",
+  "url":"https://andystark752.github.io/life-tools/subscription-burn-calculator.html",
+  "description":"Free browser-based calculator that converts recurring subscriptions into monthly and annual burn rate across currencies, flags renewals due within 3 or 7 days, ranks unused zombie subscriptions by annual cost, and exports .ics calendar reminders.",
+  "applicationCategory":"FinanceApplication",
+  "operatingSystem":"Any",
+  "isAccessibleForFree":true,
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+  "publisher":{"@type":"Person","name":"Andy Neo"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"FAQPage",
+  "mainEntity":[
+    {"@type":"Question","name":"How do I calculate the monthly cost of an annual subscription?","acceptedAnswer":{"@type":"Answer","text":"Divide the yearly price by 12. This calculator converts every billing cycle to a monthly equivalent: weekly × 52 ÷ 12, quarterly ÷ 3, yearly ÷ 12, daily × 365 ÷ 12. The annual figure (weekly × 52, monthly × 12, quarterly × 4) is the one to use when deciding whether to keep a subscription."}},
+    {"@type":"Question","name":"What counts as a zombie subscription in this audit?","acceptedAnswer":{"@type":"Answer","text":"A subscription is flagged as a zombie when you mark its status as zombie, or when its last-used date is 30 or more days before the reference date. You can change the 30-day threshold in the settings. Zombie subscriptions are ranked by annual cost so you can see the biggest yearly waste first."}},
+    {"@type":"Question","name":"Why do converted totals differ from my bank statement?","acceptedAnswer":{"@type":"Answer","text":"The built-in exchange rates are approximate estimates you can edit. Banks and card networks add their own spread and use the rate at settlement. Use the totals to rank and budget, not as an accounting record."}},
+    {"@type":"Question","name":"How do I import the .ics reminders into my calendar?","acceptedAnswer":{"@type":"Answer","text":"Click Export .ics reminders and open the downloaded file. Apple Calendar, Google Calendar and Outlook all import it. Each renewal becomes an event at 09:00 on the billing date with alerts 3 days before, 1 day before and on the day."}},
+    {"@type":"Question","name":"Is my subscription list sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Everything runs in your browser and the list is saved only in your browser's local storage. Nothing is uploaded, and the page makes no network requests after loading."}}
+  ]
+}
+</script>
+</head>
+<body>
+<a href="#main" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">LT</span> Life Tools</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="./">All tools</a>
+      <a href="./subscription-burn-calculator.html" aria-current="page">Subscription burn</a>
+      <a href="./return-window-calculator.html">Return deadlines</a>
+      <a href="./price-protection-warranty-tracker.html">Price &amp; warranty</a>
+      <a href="./travel-free-cancel-planner.html">Travel cancellations</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="crumb"><a href="./">Life Tools</a> / Subscription burn calculator</p>
+    <h1>Subscription Burn Rate &amp; Zombie Audit Calculator</h1>
+    <p class="lede">Add your subscriptions once and see what they really cost per month and per year in your own currency. Renewals due within 3 or 7 days get flagged, subscriptions you have not used in 30+ days get ranked by annual waste, and one click exports .ics calendar reminders. Nothing leaves your browser.</p>
+
+    <section class="panel" aria-labelledby="add-title">
+      <h2 id="add-title">Add a subscription</h2>
+      <form id="sub-form" novalidate>
+        <div class="grid">
+          <div class="field" style="grid-column:span 2">
+            <label for="f-name">Subscription name</label>
+            <input type="text" id="f-name" placeholder="e.g. Netflix Premium" autocomplete="off" maxlength="80">
+          </div>
+          <div class="field">
+            <label for="f-amount">Amount per cycle</label>
+            <input type="number" id="f-amount" step="0.01" min="0" placeholder="15.99" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="f-currency">Currency</label>
+            <select id="f-currency"></select>
+          </div>
+          <div class="field">
+            <label for="f-cycle">Billing cycle</label>
+            <select id="f-cycle">
+              <option value="monthly">Monthly (×12 / year)</option>
+              <option value="yearly">Yearly (×1 / year)</option>
+              <option value="weekly">Weekly (×52 / year)</option>
+              <option value="quarterly">Quarterly (×4 / year)</option>
+              <option value="daily">Daily (×365 / year)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-next">Next billing date</label>
+            <input type="date" id="f-next">
+          </div>
+          <div class="field">
+            <label for="f-lastused">Last used <span class="hint">(optional)</span></label>
+            <input type="date" id="f-lastused">
+          </div>
+          <div class="field">
+            <label for="f-status">Status</label>
+            <select id="f-status">
+              <option value="active">Active</option>
+              <option value="trial">Free trial (will bill)</option>
+              <option value="zombie">Zombie / not used</option>
+              <option value="paused">Paused (not billing)</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <button type="submit" class="btn" id="save-btn">Add subscription</button>
+          <button type="button" class="btn secondary" id="cancel-edit" hidden>Cancel edit</button>
+          <button type="button" class="btn ghost" id="load-sample">Load sample data</button>
+          <button type="button" class="btn danger" id="clear-all">Clear all</button>
+        </div>
+        <p class="hint" id="form-msg" role="status" style="margin:8px 0 0"></p>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="res-title">
+      <div class="btn-row" style="justify-content:space-between;margin-bottom:14px">
+        <h2 id="res-title" style="margin:0">Your burn rate</h2>
+        <div class="btn-row">
+          <label class="hint" for="asof" style="display:flex;align-items:center;gap:6px">As of <input type="date" id="asof" style="width:auto;min-height:34px;padding:4px 8px"></label>
+          <button type="button" class="btn secondary small" id="export-ics">Export .ics reminders</button>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <h3>Renewals in the next 7 days &amp; overdue</h3>
+      <div id="upcoming" style="margin-bottom:20px"></div>
+
+      <h3>All subscriptions</h3>
+      <div id="table-wrap"></div>
+
+      <h3 style="margin-top:20px">Zombie ranking — yearly cost of unused subscriptions</h3>
+      <div id="zombies"></div>
+
+      <details class="rates" id="settings">
+        <summary>Settings — base currency, exchange rates &amp; zombie threshold</summary>
+        <div class="grid" style="margin-top:12px">
+          <div class="field">
+            <label for="base">Base currency (totals shown in)</label>
+            <select id="base"></select>
+          </div>
+          <div class="field">
+            <label for="zombie-days">Zombie threshold (days unused)</label>
+            <input type="number" id="zombie-days" min="1" max="365" step="1" value="30">
+          </div>
+        </div>
+        <p class="hint" style="margin:10px 0 0">Exchange rates below are approximate estimates — edit them to match today's rate. Each shows what 1 unit of the currency is worth in USD.</p>
+        <div class="rate-grid" id="rate-grid"></div>
+      </details>
+    </section>
+
+    <!-- CTA:START -->
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Want the batch version? Subscription Assassin Guard — Offline Pro Pack ($4.99)</h2>
+      <p>This free calculator handles your list one screen at a time. The offline pro pack adds the same tool as a standalone HTML file you can keep anywhere, a Python CLI script (<code>sub_ledger.py</code>) that imports CSV / JSON / text lists, ranks zombies, and prints ready-to-send <strong>English &amp; Chinese cancellation and refund templates</strong> plus .ics reminders — one flat $4.99, no subscription.</p>
+      <div class="cta-links">
+        <a class="btn" href="https://neomark7.gumroad.com/l/sub-assassin-guard" rel="sponsored noopener" target="_blank">Get the $4.99 Offline Pro Pack →</a>
+        <a class="btn secondary" href="https://www.fiverr.com/andystrat" rel="sponsored noopener" target="_blank">Need custom automation? Hire me on Fiverr →</a>
+      </div>
+      <span class="fine">Free tools stay free. The pro pack is a one-time download from Gumroad.</span>
+    </section>
+    <!-- CTA:END -->
+
+    <section class="block">
+      <div class="prose">
+        <h2>How subscription burn adds up</h2>
+        <p>A subscription feels small when you sign up and invisible once it renews automatically. The trick is that the number that matters is not the monthly price — it is the <strong>annual cost of everything you still pay for</strong>. Ten services at $10–$25 a month is $1,200–$3,000 a year, and it is common to find two or three you have not opened in months.</p>
+        <h3>Normalize every cycle to monthly and yearly</h3>
+        <p>To compare a weekly plan, a quarterly plan and an annual plan on equal footing, convert each one to a yearly figure first: weekly × 52, monthly × 12, quarterly × 4, daily × 365, yearly × 1. Monthly equivalent is simply the yearly figure divided by 12. A "$5.99 a week" service is really about $25.96 a month and $311.48 a year — the weekly framing is designed to hide that.</p>
+        <h3>What makes a subscription a zombie</h3>
+        <p>This audit calls a subscription a zombie when you mark it as unused, or when its last-used date is 30 or more days before the reference date. You can raise or lower that threshold in Settings. The zombie ranking sorts those subscriptions by annual cost, so the first row is the one to cancel today. Cancelled and paused subscriptions are left out of the burn rate; trials are included because they bill at the end of the trial.</p>
+        <h3>Why the 3-day and 7-day renewal flags matter</h3>
+        <p>Most stores, app stores and payment processors let you cancel at any time before the renewal date, but some require notice 24 hours ahead, and a forgotten free trial usually converts silently. The calculator flags anything billing within 3 days as urgent and within 7 days as soon, and lists anything whose renewal date has already passed so you can check your statement for a charge you meant to stop.</p>
+        <h3>Multi-currency without guesswork</h3>
+        <p>If you pay in USD, EUR and CNY, each row keeps its own currency and converts into your chosen base currency using editable rates. The built-in rates are rough reference values only — your bank adds a spread and settles at its own rate, so use the totals for ranking and budgeting, not as an accounting record.</p>
+        <h3>Turn the audit into reminders</h3>
+        <p>Click <em>Export .ics reminders</em> to download a calendar file with one event per renewal at 09:00 on the billing date and alerts three days before, one day before and on the day. Import it into Apple Calendar, Google Calendar or Outlook, and next month you will get a nudge before the charge instead of after it.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Common questions</h2>
+      <div class="faq">
+        <details><summary>How do I calculate the monthly cost of an annual subscription?</summary><p>Divide the yearly price by 12. This calculator converts every billing cycle to a monthly equivalent: weekly × 52 ÷ 12, quarterly ÷ 3, yearly ÷ 12, daily × 365 ÷ 12. The annual figure (weekly × 52, monthly × 12, quarterly × 4) is the one to use when deciding whether to keep a subscription.</p></details>
+        <details><summary>What counts as a zombie subscription in this audit?</summary><p>A subscription is flagged as a zombie when you mark its status as zombie, or when its last-used date is 30 or more days before the reference date. You can change the 30-day threshold in the settings. Zombie subscriptions are ranked by annual cost so you can see the biggest yearly waste first.</p></details>
+        <details><summary>Why do converted totals differ from my bank statement?</summary><p>The built-in exchange rates are approximate estimates you can edit. Banks and card networks add their own spread and use the rate at settlement. Use the totals to rank and budget, not as an accounting record.</p></details>
+        <details><summary>How do I import the .ics reminders into my calendar?</summary><p>Click Export .ics reminders and open the downloaded file. Apple Calendar, Google Calendar and Outlook all import it. Each renewal becomes an event at 09:00 on the billing date with alerts 3 days before, 1 day before and on the day.</p></details>
+        <details><summary>Is my subscription list sent anywhere?</summary><p>No. Everything runs in your browser and the list is saved only in your browser's local storage. Nothing is uploaded, and the page makes no network requests after loading.</p></details>
+      </div>
+    </section>
+
+    <!-- SOURCES:START -->
+    <section class="block">
+      <h2>Sources &amp; notes</h2>
+      <ul class="src-list">
+        <li>Apple Support — <a href="https://support.apple.com/en-us/118428" rel="noopener" target="_blank">If you want to cancel a subscription from Apple</a> (how App Store subscriptions renew and cancel).</li>
+        <li>Google Play Help — <a href="https://support.google.com/googleplay/answer/7018481" rel="noopener" target="_blank">Cancel a subscription on Google Play</a>.</li>
+        <li>Cycle conversion formulas are arithmetic, not policy: weekly × 52, monthly × 12, quarterly × 4, daily × 365, yearly × 1.</li>
+      </ul>
+      <p class="disclaimer">This calculator is a budgeting aid, not financial or legal advice. Renewal dates, cancellation deadlines and refunds are governed by each provider's terms and your local consumer law. Exchange rates are editable estimates, not live market data.</p>
+    </section>
+    <!-- SOURCES:END -->
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p style="margin:0">Life Tools — free single-purpose calculators. Built by Andy Neo.</p>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="./">All tools</a>
+      <a href="./return-window-calculator.html">Return deadlines</a>
+      <a href="./price-protection-warranty-tracker.html">Price &amp; warranty</a>
+      <a href="./travel-free-cancel-planner.html">Travel cancellations</a>
+      <a href="https://www.fiverr.com/andystrat" rel="sponsored noopener">Fiverr</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var STORE_KEY="lifetools.subscriptions.v2";
+var CURRENCIES=["USD","EUR","GBP","CNY","JPY","CAD","AUD","HKD","SGD","INR","KRW","CHF","SEK","BRL","MXN"];
+var DEFAULT_RATES={USD:1,EUR:1.08,GBP:1.27,CNY:0.138,JPY:0.0064,CAD:0.72,AUD:0.65,HKD:0.128,SGD:0.74,INR:0.012,KRW:0.00072,CHF:1.12,SEK:0.095,BRL:0.18,MXN:0.055};
+var CYCLE_PER_YEAR={daily:365,weekly:52,monthly:12,quarterly:4,yearly:1};
+var CYCLE_LABEL={daily:"daily",weekly:"weekly",monthly:"monthly",quarterly:"quarterly",yearly:"yearly"};
+var state={rows:[],base:"USD",rates:Object.assign({},DEFAULT_RATES),zombieDays:30,editingId:null};
+
+function $(id){return document.getElementById(id);}
+function pad(n){return String(n).padStart(2,"0");}
+function toISO(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function parseDate(s){if(!s)return null;var p=String(s).split("-");if(p.length!==3)return null;var d=new Date(+p[0],+p[1]-1,+p[2]);if(isNaN(d.getTime()))return null;return d;}
+function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x;}
+function dayDiff(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);}
+function todayStr(){return toISO(new Date());}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function money(v,cur){try{return new Intl.NumberFormat("en-US",{style:"currency",currency:cur,maximumFractionDigits:2}).format(v);}catch(e){return cur+" "+Number(v).toFixed(2);}}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+function rateOf(cur){var r=parseFloat(state.rates[cur]);return isFinite(r)&&r>0?r:1;}
+function toBase(amount,cur){return amount*rateOf(cur)/rateOf(state.base);}
+function perYear(row){return num(row.amount)*(CYCLE_PER_YEAR[row.cycle]||12);}
+function monthlyBase(row){return toBase(perYear(row)/12,row.currency);}
+function annualBase(row){return toBase(perYear(row),row.currency);}
+function isBilling(row){return row.status==="active"||row.status==="trial"||row.status==="zombie";}
+function lastUsedDays(row,asOf){var d=parseDate(row.lastUsed);if(!d)return null;return dayDiff(d,asOf);}
+function isZombie(row,asOf){
+  if(row.status==="cancelled"||row.status==="paused")return false;
+  if(row.status==="zombie")return true;
+  var days=lastUsedDays(row,asOf);
+  return days!==null&&days>=state.zombieDays;
+}
+function renewalInfo(row,asOf){
+  var d=parseDate(row.next);
+  if(!d)return {days:null,badge:'<span class="badge muted">No date</span>',label:"No renewal date"};
+  var days=dayDiff(asOf,d);
+  var b;
+  if(days<0)b='<span class="badge danger">Overdue '+Math.abs(days)+'d</span>';
+  else if(days===0)b='<span class="badge danger">Due today</span>';
+  else if(days<=3)b='<span class="badge danger">Urgent · '+days+'d</span>';
+  else if(days<=7)b='<span class="badge warn">Soon · '+days+'d</span>';
+  else b='<span class="badge muted">In '+days+'d</span>';
+  return {days:days,badge:b,label:days<0?"Overdue":(days===0?"Due today":"In "+days+" days")};
+}
+function statusBadge(row,asOf){
+  if(row.status==="cancelled")return '<span class="badge muted">Cancelled</span>';
+  if(row.status==="paused")return '<span class="badge muted">Paused</span>';
+  if(row.status==="trial")return '<span class="badge warn">Trial</span>';
+  if(isZombie(row,asOf))return '<span class="badge danger">Zombie</span>';
+  return '<span class="badge ok">Active</span>';
+}
+
+function asOfDate(){var d=parseDate($("asof").value);return d||parseDate(todayStr());}
+
+function save(){
+  try{localStorage.setItem(STORE_KEY,JSON.stringify({rows:state.rows,base:state.base,rates:state.rates,zombieDays:state.zombieDays}));}catch(e){}
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(STORE_KEY);
+    if(!raw)return false;
+    var o=JSON.parse(raw);
+    if(!o||!Array.isArray(o.rows))return false;
+    state.rows=o.rows;
+    if(o.base&&CURRENCIES.indexOf(o.base)>=0)state.base=o.base;
+    if(o.rates&&typeof o.rates==="object")state.rates=Object.assign({},DEFAULT_RATES,o.rates);
+    if(o.zombieDays)state.zombieDays=+o.zombieDays||30;
+    return true;
+  }catch(e){return false;}
+}
+
+function fillSelect(el,list,val){el.innerHTML=list.map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join("");if(val)el.value=val;}
+
+function sampleRows(){
+  var t=asOfDate();
+  return [
+    {id:"s1",name:"Netflix Premium",amount:22.99,currency:"USD",cycle:"monthly",next:toISO(addDays(t,2)),lastUsed:toISO(addDays(t,-3)),status:"active"},
+    {id:"s2",name:"Adobe Creative Cloud",amount:59.99,currency:"USD",cycle:"monthly",next:toISO(addDays(t,6)),lastUsed:toISO(addDays(t,-45)),status:"active"},
+    {id:"s3",name:"ChatGPT Plus",amount:20,currency:"USD",cycle:"monthly",next:toISO(addDays(t,18)),lastUsed:toISO(addDays(t,-1)),status:"active"},
+    {id:"s4",name:"iCloud+ 200GB",amount:2.99,currency:"USD",cycle:"monthly",next:toISO(addDays(t,-2)),lastUsed:toISO(addDays(t,-2)),status:"active"},
+    {id:"s5",name:"Gym membership",amount:588,currency:"CNY",cycle:"yearly",next:toISO(addDays(t,40)),lastUsed:toISO(addDays(t,-70)),status:"active"},
+    {id:"s6",name:"Design tool Pro (trial)",amount:15,currency:"EUR",cycle:"monthly",next:toISO(addDays(t,1)),lastUsed:"",status:"trial"},
+    {id:"s7",name:"Notion Plus",amount:10,currency:"USD",cycle:"monthly",next:toISO(addDays(t,25)),lastUsed:toISO(addDays(t,-12)),status:"active"}
+  ];
+}
+
+function renderRates(){
+  var grid=$("rate-grid");
+  var html="";
+  CURRENCIES.forEach(function(c){
+    if(c===state.base)return;
+    html+='<label>'+c+' → USD<input type="number" step="0.00001" min="0" data-rate="'+c+'" value="'+state.rates[c]+'"></label>';
+  });
+  grid.innerHTML=html;
+  grid.querySelectorAll("input[data-rate]").forEach(function(inp){
+    inp.addEventListener("change",function(){
+      var v=parseFloat(inp.value);
+      if(isFinite(v)&&v>0){state.rates[inp.dataset.rate]=v;save();render();}
+    });
+  });
+}
+
+function render(){
+  var asOf=asOfDate();
+  var billable=state.rows.filter(isBilling);
+  var monthly=0,annual=0,zombieAnnual=0,due7=0,due7count=0;
+  billable.forEach(function(r){
+    monthly+=monthlyBase(r);
+    annual+=annualBase(r);
+    if(isZombie(r,asOf))zombieAnnual+=annualBase(r);
+    var info=renewalInfo(r,asOf);
+    if(info.days!==null&&info.days<=7){due7+=monthlyBase(r);due7count++;}
+  });
+
+  $("stats").innerHTML=
+    '<div class="stat"><span class="k">Monthly burn</span><span class="v" id="stat-monthly">'+esc(money(monthly,state.base))+'</span><span class="s">'+billable.length+' billing subscriptions</span></div>'+
+    '<div class="stat"><span class="k">Annual burn</span><span class="v" id="stat-annual">'+esc(money(annual,state.base))+'</span><span class="s">in '+esc(state.base)+'</span></div>'+
+    '<div class="stat"><span class="k">Zombie waste / yr</span><span class="v" id="stat-zombie">'+esc(money(zombieAnnual,state.base))+'</span><span class="s">unused '+state.zombieDays+'+ days</span></div>'+
+    '<div class="stat"><span class="k">Due within 7 days</span><span class="v" id="stat-due">'+due7count+'</span><span class="s">'+esc(money(due7,state.base))+' / mo equivalent</span></div>';
+
+  var up=billable.map(function(r){return {r:r,info:renewalInfo(r,asOf)};}).filter(function(x){return x.info.days!==null&&x.info.days<=7;}).sort(function(a,b){return a.info.days-b.info.days;});
+  if(!up.length){
+    $("upcoming").innerHTML='<div class="empty">Nothing renews in the next 7 days and nothing is overdue. 🎉</div>';
+  }else{
+    $("upcoming").innerHTML='<ul class="list-plain">'+up.map(function(x){
+      var r=x.r;
+      var when=x.info.days<0?"was due "+esc(r.next):(x.info.days===0?"due today":("due "+esc(r.next)));
+      return '<li><span><strong>'+esc(r.name)+'</strong> — '+esc(money(num(r.amount),r.currency))+' '+CYCLE_LABEL[r.cycle]+' · '+when+'</span>'+x.info.badge+'</li>';
+    }).join("")+'</ul>';
+  }
+
+  if(!state.rows.length){
+    $("table-wrap").innerHTML='<div class="empty">No subscriptions yet. Add one above or click “Load sample data”.</div>';
+  }else{
+    var rows=state.rows.slice().sort(function(a,b){
+      var da=parseDate(a.next),db=parseDate(b.next);
+      if(!da&&!db)return 0;if(!da)return 1;if(!db)return -1;return da-db;
+    });
+    var html='<div class="table-wrap"><table><thead><tr><th>Subscription</th><th>Status</th><th class="num">Per cycle</th><th class="num">Monthly</th><th class="num">Yearly</th><th>Next renewal</th><th>Last used</th><th></th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      var info=renewalInfo(r,asOf);
+      var days=lastUsedDays(r,asOf);
+      var lastUsedTxt=days===null?'<span class="badge muted">—</span>':(isZombie(r,asOf)?'<span class="badge danger">'+days+'d ago</span>':'<span class="badge muted">'+days+'d ago</span>');
+      html+='<tr data-id="'+esc(r.id)+'">'+
+        '<td><strong>'+esc(r.name)+'</strong></td>'+
+        '<td>'+statusBadge(r,asOf)+'</td>'+
+        '<td class="num">'+esc(money(num(r.amount),r.currency))+' <span class="hint">'+CYCLE_LABEL[r.cycle]+'</span></td>'+
+        '<td class="num">'+(isBilling(r)?esc(money(monthlyBase(r),state.base)):"—")+'</td>'+
+        '<td class="num">'+(isBilling(r)?esc(money(annualBase(r),state.base)):"—")+'</td>'+
+        '<td>'+(r.next?esc(r.next)+' '+info.badge:'<span class="badge muted">—</span>')+'</td>'+
+        '<td>'+lastUsedTxt+'</td>'+
+        '<td><div class="row-actions"><button type="button" class="btn ghost small" data-edit="'+esc(r.id)+'">Edit</button><button type="button" class="btn danger small" data-del="'+esc(r.id)+'">Delete</button></div></td>'+
+        '</tr>';
+    });
+    html+='</tbody></table></div>';
+    $("table-wrap").innerHTML=html;
+  }
+
+  var zs=billable.filter(function(r){return isZombie(r,asOf);}).map(function(r){return {r:r,a:annualBase(r)};}).sort(function(x,y){return y.a-x.a;});
+  if(!zs.length){
+    $("zombies").innerHTML='<div class="empty">No zombie subscriptions — every billing service was used within '+state.zombieDays+' days.</div>';
+  }else{
+    var zhtml='<div class="table-wrap"><table style="min-width:520px"><thead><tr><th>#</th><th>Subscription</th><th>Last used</th><th class="num">Yearly cost</th><th class="num">Monthly cost</th></tr></thead><tbody>';
+    zs.forEach(function(x,i){
+      var d=lastUsedDays(x.r,asOf);
+      zhtml+='<tr><td>'+(i+1)+'</td><td><strong>'+esc(x.r.name)+'</strong> '+(x.r.status==="zombie"?'<span class="badge danger">marked zombie</span>':'')+'</td><td>'+(d===null?'—':d+' days ago')+'</td><td class="num">'+esc(money(x.a,state.base))+'</td><td class="num">'+esc(money(x.a/12,state.base))+'</td></tr>';
+    });
+    zhtml+='</tbody></table></div>';
+    $("zombies").innerHTML=zhtml;
+  }
+
+  bindRowButtons();
+}
+
+function bindRowButtons(){
+  document.querySelectorAll("[data-del]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var id=btn.dataset.del;
+      state.rows=state.rows.filter(function(r){return r.id!==id;});
+      if(state.editingId===id)resetForm();
+      save();render();
+    });
+  });
+  document.querySelectorAll("[data-edit]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var id=btn.dataset.edit;
+      var r=state.rows.filter(function(x){return x.id===id;})[0];
+      if(!r)return;
+      state.editingId=id;
+      $("f-name").value=r.name;
+      $("f-amount").value=r.amount;
+      $("f-currency").value=r.currency;
+      $("f-cycle").value=r.cycle;
+      $("f-next").value=r.next||"";
+      $("f-lastused").value=r.lastUsed||"";
+      $("f-status").value=r.status;
+      $("save-btn").textContent="Save changes";
+      $("cancel-edit").hidden=false;
+      $("form-msg").textContent="Editing “"+r.name+"” — change the fields and click Save changes.";
+      $("f-name").focus();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+  });
+}
+
+function resetForm(){
+  state.editingId=null;
+  $("sub-form").reset();
+  $("save-btn").textContent="Add subscription";
+  $("cancel-edit").hidden=true;
+  $("form-msg").textContent="";
+}
+
+function uid(){return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+$("sub-form").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var name=$("f-name").value.trim();
+  var amount=parseFloat($("f-amount").value);
+  if(!name){$("form-msg").textContent="Please enter a subscription name.";$("f-name").focus();return;}
+  if(!isFinite(amount)||amount<0){$("form-msg").textContent="Please enter a valid amount (0 or more).";$("f-amount").focus();return;}
+  var row={
+    id:state.editingId||uid(),
+    name:name,
+    amount:Math.round(amount*100)/100,
+    currency:$("f-currency").value,
+    cycle:$("f-cycle").value,
+    next:$("f-next").value||"",
+    lastUsed:$("f-lastused").value||"",
+    status:$("f-status").value
+  };
+  if(state.editingId){
+    state.rows=state.rows.map(function(r){return r.id===state.editingId?row:r;});
+  }else{
+    state.rows.push(row);
+  }
+  save();
+  resetForm();
+  render();
+});
+
+$("cancel-edit").addEventListener("click",resetForm);
+$("load-sample").addEventListener("click",function(){
+  state.rows=sampleRows();
+  save();resetForm();render();
+});
+$("clear-all").addEventListener("click",function(){
+  state.rows=[];
+  save();resetForm();render();
+});
+
+$("base").addEventListener("change",function(){
+  state.base=$("base").value;
+  save();renderRates();render();
+});
+$("zombie-days").addEventListener("change",function(){
+  var v=parseInt($("zombie-days").value,10);
+  state.zombieDays=(isFinite(v)&&v>0)?v:30;
+  save();render();
+});
+$("asof").addEventListener("change",render);
+
+function icsEsc(s){return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");}
+function icsTs(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";}
+function icsFoldAll(text){return text.split("\r\n").map(function(l){if(l.length<=74)return l;var out=[],s=l;while(s.length>74){out.push(s.slice(0,74));s=" "+s.slice(74);}out.push(s);return out.join("\r\n");}).join("\r\n");}
+
+$("export-ics").addEventListener("click",function(){
+  var asOf=asOfDate();
+  var stamp=icsTs(new Date());
+  var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Life Tools//Subscription Burn Calculator//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  var count=0;
+  state.rows.filter(isBilling).forEach(function(r){
+    var d=parseDate(r.next);
+    if(!d)return;
+    var start=new Date(d.getFullYear(),d.getMonth(),d.getDate(),9,0,0);
+    var end=new Date(start.getTime()+30*60000);
+    var amt=money(num(r.amount),r.currency)+" "+CYCLE_LABEL[r.cycle];
+    lines.push("BEGIN:VEVENT");
+    lines.push("UID:sub-"+r.id+"@life-tools");
+    lines.push("DTSTAMP:"+stamp);
+    lines.push("DTSTART:"+icsTs(start));
+    lines.push("DTEND:"+icsTs(end));
+    lines.push("SUMMARY:"+icsEsc("Renewal: "+r.name+" — "+amt));
+    lines.push("DESCRIPTION:"+icsEsc("Next charge: "+amt+" on "+r.next+"."+(isZombie(r,asOf)?" Flagged as a zombie subscription (unused "+state.zombieDays+"+ days).":"")+" Cancel before this date if you do not want it."));
+    lines.push("BEGIN:VALARM");lines.push("ACTION:DISPLAY");lines.push("DESCRIPTION:"+icsEsc("Renewal in 3 days: "+r.name+" ("+amt+")"));lines.push("TRIGGER:-P3D");lines.push("END:VALARM");
+    lines.push("BEGIN:VALARM");lines.push("ACTION:DISPLAY");lines.push("DESCRIPTION:"+icsEsc("Renewal tomorrow: "+r.name+" ("+amt+")"));lines.push("TRIGGER:-P1D");lines.push("END:VALARM");
+    lines.push("BEGIN:VALARM");lines.push("ACTION:DISPLAY");lines.push("DESCRIPTION:"+icsEsc("Charged today: "+r.name+" ("+amt+")"));lines.push("TRIGGER:PT0S");lines.push("END:VALARM");
+    lines.push("END:VEVENT");
+    count++;
+  });
+  lines.push("END:VCALENDAR");
+  if(!count){$("form-msg").textContent="No dated subscriptions to export yet.";return;}
+  var ics=icsFoldAll(lines.join("\r\n"))+"\r\n";
+  var blob=new Blob([ics],{type:"text/calendar;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download="subscription-reminders.ics";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
+});
+
+function init(){
+  fillSelect($("f-currency"),CURRENCIES,"USD");
+  fillSelect($("base"),CURRENCIES,"USD");
+  $("asof").value=todayStr();
+  var had=load();
+  $("base").value=state.base;
+  $("zombie-days").value=state.zombieDays;
+  if(!had){state.rows=sampleRows();}
+  renderRates();
+  render();
+}
+init();
+})();
+</script>
+</body>
+</html>

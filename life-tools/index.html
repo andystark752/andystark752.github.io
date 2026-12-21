@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life Tools — Free Subscription, Return, Price-Drop &amp; Travel Deadline Calculators</title>
+<meta name="description" content="Four free, private, browser-based life-admin calculators: subscription burn rate &amp; zombie audit, e-commerce return &amp; dispute deadlines, price-drop &amp; warranty tracker, and flight/hotel free-cancellation planner. No sign-up, no upload.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://andystark752.github.io/life-tools/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Life Tools">
+<meta property="og:title" content="Life Tools — Free Deadline &amp; Money-Leak Calculators">
+<meta property="og:description" content="Stop subscription creep, missed return windows, forgotten price drops and expensive cancellation cut-offs. Four free browser tools with .ics calendar export.">
+<meta property="og:url" content="https://andystark752.github.io/life-tools/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Life Tools — Free Deadline &amp; Money-Leak Calculators">
+<meta name="twitter:description" content="Subscription burn, return deadlines, price protections and free-cancellation travel planning — all free and 100% in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M20 20h24v6H27v7h14v6H27v11h-7z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f7fb;--surface:#ffffff;--surface-2:#f0f3f9;--ink:#111827;--ink-2:#374151;--muted:#6b7280;--line:#e2e8f0;--accent:#4f46e5;--accent-2:#0f766e;--accent-soft:#eef2ff;--ok:#047857;--ok-bg:#d1fae5;--warn:#b45309;--warn-bg:#fef3c7;--danger:#b91c1c;--danger-bg:#fee2e2;--shadow:0 10px 30px rgba(15,23,42,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--surface:#131a2e;--surface-2:#1b2440;--ink:#e8ecf8;--ink-2:#c2cadf;--muted:#94a0bf;--line:#27324f;--accent:#7c8cff;--accent-2:#2dd4bf;--accent-soft:#1c2545;--ok:#34d399;--ok-bg:#0d2e24;--warn:#fbbf24;--warn-bg:#3a2a08;--danger:#f87171;--danger-bg:#3b1414;--shadow:0 10px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.site-head{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.brand .mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:13px;font-weight:800}
+.site-nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.site-nav a{color:var(--ink-2);font-weight:600;padding:4px 2px}
+.site-nav a[aria-current="page"]{color:var(--accent);border-bottom:2px solid var(--accent)}
+main{padding:28px 0 60px}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 8px}
+h1{font-size:clamp(1.65rem,3.4vw,2.35rem);line-height:1.15;letter-spacing:-.025em;margin:0 0 12px}
+.lede{font-size:1.06rem;color:var(--ink-2);max-width:70ch;margin:0 0 22px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.tool-card{display:flex;flex-direction:column;justify-content:space-between;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;transition:transform .15s ease,border-color .15s ease}
+.tool-card:hover{transform:translateY(-2px);border-color:var(--accent);text-decoration:none}
+.tool-tag{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:999px;margin-bottom:8px}
+.tool-card h2{font-size:1.12rem;margin:0 0 6px;letter-spacing:-.01em}
+.tool-card h2 a{color:var(--ink)}
+.tool-card p{margin:0;color:var(--ink-2);font-size:.92rem}
+.tool-card ul{margin:10px 0 0;padding-left:18px;color:var(--ink-2);font-size:.86rem}
+.tool-card li{margin-bottom:3px}
+.tool-card .go{font-weight:700;font-size:.9rem;color:var(--accent)}
+.prose{max-width:75ch}
+.block{margin-top:34px}
+.block h2{font-size:1.35rem;letter-spacing:-.015em;margin:0 0 12px}
+.prose p{margin:0 0 12px;color:var(--ink-2)}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent);font-weight:800}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:0 0 12px;color:var(--ink-2)}
+.site-foot{border-top:1px solid var(--line);background:var(--surface);padding:22px 0;font-size:.85rem;color:var(--muted)}
+.site-foot .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.foot-links{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:720px){.panel{padding:16px}}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebSite",
+  "name":"Life Tools",
+  "url":"https://andystark752.github.io/life-tools/",
+  "description":"Four free, private, browser-based calculators for subscription burn, return and dispute deadlines, price protection and warranty expiry, and travel free-cancellation planning.",
+  "publisher":{"@type":"Person","name":"Andy Neo","url":"https://www.fiverr.com/andystrat"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"ItemList",
+  "name":"Life Tools — Free Deadline & Money-Leak Calculators",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Subscription Burn Rate & Zombie Audit Calculator","url":"https://andystark752.github.io/life-tools/subscription-burn-calculator.html"},
+    {"@type":"ListItem","position":2,"name":"E-Commerce Return & Dispute Deadline Calculator","url":"https://andystark752.github.io/life-tools/return-window-calculator.html"},
+    {"@type":"ListItem","position":3,"name":"Price-Drop & Warranty Expiration Tracker","url":"https://andystark752.github.io/life-tools/price-protection-warranty-tracker.html"},
+    {"@type":"ListItem","position":4,"name":"Flight & Hotel Free-Cancellation Planner","url":"https://andystark752.github.io/life-tools/travel-free-cancel-planner.html"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"FAQPage",
+  "mainEntity":[
+    {"@type":"Question","name":"Are these tools really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every calculator on Life Tools is free and fully usable without an account. Optional offline pro packs add a standalone HTML pro tool, a Python command-line script and bilingual templates for people who want batch processing and ready-to-send messages."}},
+    {"@type":"Question","name":"Is my data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Every calculator runs entirely in your browser with plain JavaScript. Entries are stored only in your own browser's local storage (unless you clear them) and nothing is sent to a server."}},
+    {"@type":"Question","name":"How do the .ics reminders work?","acceptedAnswer":{"@type":"Answer","text":"Each tool can export a standard .ics calendar file. Open the downloaded file in Apple Calendar, Google Calendar or Outlook and it creates events with built-in alerts (for example 3 days, 1 day and on the day)."}},
+    {"@type":"Question","name":"Do these tools guarantee a refund or a free cancellation?","acceptedAnswer":{"@type":"Answer","text":"No. They calculate deadlines from the dates and policy windows you enter so you do not miss them. The final terms always come from the retailer, marketplace, card issuer, airline or hotel and can differ by item, region and account."}}
+  ]
+}
+</script>
+</head>
+<body>
+<a href="#main" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">LT</span> Life Tools</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="./" aria-current="page">All tools</a>
+      <a href="./subscription-burn-calculator.html">Subscription burn</a>
+      <a href="./return-window-calculator.html">Return deadlines</a>
+      <a href="./price-protection-warranty-tracker.html">Price &amp; warranty</a>
+      <a href="./travel-free-cancel-planner.html">Travel cancellations</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="crumb">Life Tools</p>
+    <h1>Free calculators that stop life-admin money leaks</h1>
+    <p class="lede">Subscription creep, missed return windows, forgotten price drops and missed free-cancellation cut-offs all cost money quietly. These four tools turn your dates into countdowns and calendar reminders — free, 100% in your browser, nothing uploaded.</p>
+
+    <section aria-label="Tools">
+      <div class="grid">
+        <a class="tool-card" href="./subscription-burn-calculator.html">
+          <div>
+            <span class="tool-tag">Subscriptions</span>
+            <h2>Subscription Burn Rate &amp; Zombie Audit Calculator</h2>
+            <p>See what every renewal really costs per month and per year, in any currency.</p>
+            <ul>
+              <li>Multi-currency monthly &amp; annual burn rate</li>
+              <li>Renewal flags: 3 days, 7 days and overdue</li>
+              <li>“Zombie” ranking for subscriptions unused 30+ days</li>
+              <li>One-click .ics reminder export</li>
+            </ul>
+          </div>
+          <span class="go">Open calculator →</span>
+        </a>
+
+        <a class="tool-card" href="./return-window-calculator.html">
+          <div>
+            <span class="tool-tag">Returns &amp; disputes</span>
+            <h2>E-Commerce Return &amp; Dispute Deadline Calculator</h2>
+            <p>Never lose track of a return, refund or chargeback window after a delivery.</p>
+            <ul>
+              <li>Presets: Amazon 30d, Shopify 30d, EU 14d, chargeback 120d</li>
+              <li>48-hour and 7-day countdown badges</li>
+              <li>Platform-specific evidence checklist</li>
+              <li>.ics deadline reminders</li>
+            </ul>
+          </div>
+          <span class="go">Open calculator →</span>
+        </a>
+
+        <a class="tool-card" href="./price-protection-warranty-tracker.html">
+          <div>
+            <span class="tool-tag">Big-ticket purchases</span>
+            <h2>Price-Drop &amp; Warranty Expiration Tracker</h2>
+            <p>Claim the price difference before the window shuts and note when the warranty ends.</p>
+            <ul>
+              <li>Price-protection refund calculator</li>
+              <li>Warranty end date from purchase date + months</li>
+              <li>Expiring-soon flags and per-currency totals</li>
+              <li>.ics reminder export</li>
+            </ul>
+          </div>
+          <span class="go">Open calculator →</span>
+        </a>
+
+        <a class="tool-card" href="./travel-free-cancel-planner.html">
+          <div>
+            <span class="tool-tag">Travel</span>
+            <h2>Flight &amp; Hotel Free-Cancellation Planner</h2>
+            <p>Keep every booking’s free-cancellation deadline and check-in window on one screen.</p>
+            <ul>
+              <li>48-hour and 7-day free-cancel countdowns</li>
+              <li>Check-in / check-out window status</li>
+              <li>Tight-transfer and double-booking warnings</li>
+              <li>.ics itinerary export</li>
+            </ul>
+          </div>
+          <span class="go">Open planner →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="block prose">
+      <h2>Why these four small calculators exist</h2>
+      <p>Most personal-finance tools want your bank login. Most reminder apps want an account. But the questions that actually save money are narrow and date-driven: <em>What does my subscription list really cost per year? How many days do I have left to return this? Is the price-protection window still open? When does my free cancellation end?</em></p>
+      <p>Each Life Tool answers one of those questions with a single static page. There are no third-party scripts, no analytics, no fonts or libraries loaded from a CDN, and no network requests after the page loads. You can save the page to your device and use it on a plane. Your list of subscriptions, orders or bookings lives in your own browser’s local storage, and the exported <code>.ics</code> files open in Apple Calendar, Google Calendar and Outlook.</p>
+      <p>Deadlines are computed from the dates and policy windows you enter. Retailers, card issuers, airlines and hotels set the real rules — the tool is a safety net against forgetting, not a legal ruling. When a window is close, file the request first and gather evidence afterwards.</p>
+    </section>
+
+    <section class="block">
+      <h2>Common questions</h2>
+      <div class="faq">
+        <details><summary>Are these tools really free?</summary><p>Yes. Every calculator on Life Tools is free and fully usable without an account. Optional offline pro packs add a standalone HTML pro tool, a Python command-line script and bilingual templates for people who want batch processing and ready-to-send messages.</p></details>
+        <details><summary>Is my data uploaded anywhere?</summary><p>No. Every calculator runs entirely in your browser with plain JavaScript. Entries are stored only in your own browser’s local storage (unless you clear them) and nothing is sent to a server.</p></details>
+        <details><summary>How do the .ics reminders work?</summary><p>Each tool can export a standard .ics calendar file. Open the downloaded file in Apple Calendar, Google Calendar or Outlook and it creates events with built-in alerts (for example 3 days, 1 day and on the day).</p></details>
+        <details><summary>Do these tools guarantee a refund or a free cancellation?</summary><p>No. They calculate deadlines from the dates and policy windows you enter so you do not miss them. The final terms always come from the retailer, marketplace, card issuer, airline or hotel and can differ by item, region and account.</p></details>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="panel">
+        <h2>More from Andy Neo</h2>
+        <p style="margin:0 0 12px;color:var(--ink-2)">Free seller tools live at <a href="https://andystark752.github.io/seller-tools/">SellerSheet Tools</a> and <a href="https://andystark752.github.io/">Indie Toolkit</a>. If you need custom automation, reconciliation or a bespoke calculator for your business, <a href="https://www.fiverr.com/andystrat" rel="sponsored noopener">hire me on Fiverr</a>.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p style="margin:0">Life Tools — free single-purpose calculators. Built by Andy Neo.</p>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="./subscription-burn-calculator.html">Subscription burn</a>
+      <a href="./return-window-calculator.html">Return deadlines</a>
+      <a href="./price-protection-warranty-tracker.html">Price &amp; warranty</a>
+      <a href="./travel-free-cancel-planner.html">Travel cancellations</a>
+      <a href="https://www.fiverr.com/andystrat" rel="sponsored noopener">Fiverr</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

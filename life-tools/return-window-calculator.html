@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Return &amp; Chargeback Deadline Calculator — Amazon 30d, Shopify 30d, EU 14d, 120d Dispute</title>
+<meta name="description" content="Free e-commerce return and dispute deadline calculator. Pick Amazon (30 days), Shopify store (30 days), EU 14-day withdrawal or a 120-day chargeback window, enter the delivery date, and get countdowns, an evidence checklist and .ics reminders.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://andystark752.github.io/life-tools/return-window-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Life Tools">
+<meta property="og:title" content="Return &amp; Dispute Deadline Calculator — Free Countdown + .ics">
+<meta property="og:description" content="Amazon 30d, Shopify 30d, EU 14d, chargeback 120d — see exactly how many days are left to return or dispute, with an evidence checklist.">
+<meta property="og:url" content="https://andystark752.github.io/life-tools/return-window-calculator.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Return &amp; Dispute Deadline Calculator">
+<meta name="twitter:description" content="Countdown to your return, withdrawal and chargeback deadlines with .ics reminders.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M20 20h24v6H27v7h14v6H27v11h-7z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f7fb;--surface:#ffffff;--surface-2:#f0f3f9;--ink:#111827;--ink-2:#374151;--muted:#6b7280;--line:#e2e8f0;--accent:#4f46e5;--accent-2:#0f766e;--accent-soft:#eef2ff;--ok:#047857;--ok-bg:#d1fae5;--warn:#b45309;--warn-bg:#fef3c7;--danger:#b91c1c;--danger-bg:#fee2e2;--shadow:0 10px 30px rgba(15,23,42,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--surface:#131a2e;--surface-2:#1b2440;--ink:#e8ecf8;--ink-2:#c2cadf;--muted:#94a0bf;--line:#27324f;--accent:#7c8cff;--accent-2:#2dd4bf;--accent-soft:#1c2545;--ok:#34d399;--ok-bg:#0d2e24;--warn:#fbbf24;--warn-bg:#3a2a08;--danger:#f87171;--danger-bg:#3b1414;--shadow:0 10px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.site-head{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.brand .mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:13px;font-weight:800}
+.site-nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.site-nav a{color:var(--ink-2);font-weight:600;padding:4px 2px}
+.site-nav a[aria-current="page"]{color:var(--accent);border-bottom:2px solid var(--accent)}
+main{padding:28px 0 60px}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 8px}
+h1{font-size:clamp(1.65rem,3.4vw,2.35rem);line-height:1.15;letter-spacing:-.025em;margin:0 0 12px}
+.lede{font-size:1.06rem;color:var(--ink-2);max-width:70ch;margin:0 0 22px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
+.panel h2{font-size:1.15rem;margin:0 0 14px}
+.panel h3{font-size:1rem;margin:0 0 10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label,.label{font-size:.8rem;font-weight:700;color:var(--ink-2);letter-spacing:.01em}
+.hint{font-size:.78rem;color:var(--muted);font-weight:400}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);min-height:40px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:10px 16px;font-weight:700;font-size:.92rem;cursor:pointer;background:var(--accent);color:#fff;text-decoration:none!important}
+.btn:hover{filter:brightness(1.06)}
+.btn.secondary{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+.btn.ghost{background:transparent;color:var(--accent);border-color:var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:.8rem;border-radius:8px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .k{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.stat .v{display:block;font-size:1.45rem;font-weight:800;letter-spacing:-.02em;margin-top:3px;font-variant-numeric:tabular-nums}
+.stat .s{display:block;font-size:.78rem;color:var(--muted)}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:720px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.danger{background:var(--danger-bg);color:var(--danger)}
+.badge.muted{background:var(--surface-2);color:var(--muted)}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:.92rem}
+.prose{max-width:75ch}
+.block{margin-top:34px}
+.block h2{font-size:1.35rem;letter-spacing:-.015em;margin:0 0 12px}
+.prose h3{font-size:1.05rem;margin:20px 0 6px}
+.prose p{margin:0 0 12px;color:var(--ink-2)}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent);font-weight:800}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:0 0 12px;color:var(--ink-2)}
+.cta{background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;margin:28px 0 8px}
+.cta h2{margin:0;font-size:1.2rem}
+.cta p{margin:0;color:var(--ink-2);max-width:70ch}
+.cta .fine{font-size:.8rem;color:var(--muted)}
+.cta-links{display:flex;flex-wrap:wrap;gap:10px}
+.src-list{font-size:.88rem;color:var(--ink-2);padding-left:18px}
+.src-list li{margin-bottom:6px}
+.disclaimer{font-size:.82rem;color:var(--muted);margin-top:14px}
+.list-plain{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.list-plain li{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row-actions{display:flex;gap:6px;flex-wrap:nowrap}
+.site-foot{border-top:1px solid var(--line);background:var(--surface);padding:22px 0;font-size:.85rem;color:var(--muted)}
+.site-foot .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.foot-links{display:flex;flex-wrap:wrap;gap:12px}
+details.evidence{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-bottom:10px}
+details.evidence > summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+details.evidence > summary::-webkit-details-marker{display:none}
+details.evidence > summary::after{content:"+";color:var(--accent);font-weight:800}
+details.evidence[open] > summary::after{content:"–"}
+.check{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;font-size:.88rem;color:var(--ink-2);padding:4px 0;margin:0}
+.check input{margin-top:3px}
+@media(max-width:720px){.panel{padding:16px}.grid{grid-template-columns:1fr 1fr}.stat .v{font-size:1.25rem}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+@media print{.site-head,.cta,.site-foot{display:none}body{background:#fff}}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"SoftwareApplication",
+  "name":"E-Commerce Return & Dispute Deadline Calculator",
+  "url":"https://andystark752.github.io/life-tools/return-window-calculator.html",
+  "description":"Free browser-based calculator that turns a delivery date into return, EU withdrawal and chargeback dispute deadlines for Amazon, Shopify, EU purchases and card disputes, with 48-hour urgent flags, evidence checklists and .ics calendar reminders.",
+  "applicationCategory":"UtilitiesApplication",
+  "operatingSystem":"Any",
+  "isAccessibleForFree":true,
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+  "publisher":{"@type":"Person","name":"Andy Neo"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"FAQPage",
+  "mainEntity":[
+    {"@type":"Question","name":"Do return deadlines count from the order date or the delivery date?","acceptedAnswer":{"@type":"Answer","text":"For Amazon and most store policies the return window starts on the delivery date, so this calculator adds the window days to the date you received the item. The exact date shown on your order page always overrides any general rule. If you do not have a delivery date yet, wait for it before relying on the countdown."}},
+    {"@type":"Question","name":"What can I do if the return window has already expired?","acceptedAnswer":{"@type":"Answer","text":"You may still have a separate dispute window — card network chargebacks commonly run up to 120 days — or statutory rights under consumer law. File a written refund request with the merchant, keep the evidence listed for your platform, and if the merchant refuses, open a claim with your card issuer before the dispute deadline shown here."}},
+    {"@type":"Question","name":"Is the EU 14-day right the same as a store return policy?","acceptedAnswer":{"@type":"Answer","text":"No. The EU 14-day right of withdrawal is a statutory right for most distance purchases: you can cancel without giving a reason within 14 days of receiving the goods. A store's own return policy can be more generous but cannot take the statutory right away. Some items are excluded, such as personalised goods and sealed hygiene products."}},
+    {"@type":"Question","name":"How is the 48-hour urgent badge calculated?","acceptedAnswer":{"@type":"Answer","text":"Each deadline ends at 23:59 local time on the deadline date (delivery date plus window days). An order is marked urgent when the deadline is today, tomorrow or the day after, which is roughly 48 hours or less at the end of the deadline day. Orders with 3 to 7 calendar days left are marked soon."}},
+    {"@type":"Question","name":"Are my order details uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Everything runs in your browser and your order list is stored only in your browser's local storage. Nothing is uploaded and the page makes no network requests after loading."}}
+  ]
+}
+</script>
+</head>
+<body>
+<a href="#main" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">LT</span> Life Tools</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="./">All tools</a>
+      <a href="./subscription-burn-calculator.html">Subscription burn</a>
+      <a href="./return-window-calculator.html" aria-current="page">Return deadlines</a>
+      <a href="./price-protection-warranty-tracker.html">Price &amp; warranty</a>
+      <a href="./travel-free-cancel-planner.html">Travel cancellations</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <p class="crumb"><a href="./">Life Tools</a> / Return &amp; dispute deadline calculator</p>
+    <h1>E-Commerce Return &amp; Dispute Deadline Calculator</h1>
+    <p class="lede">Enter when a parcel arrived and pick the rule that applies — Amazon 30 days, a Shopify store’s 30-day policy, the EU 14-day right of withdrawal or a 120-day card chargeback window. You get a live countdown, an urgent flag inside 48 hours, the right evidence checklist and .ics reminders.</p>
+
+    <section class="panel" aria-labelledby="add-title">
+      <h2 id="add-title">Add an order</h2>
+      <form id="order-form" novalidate>
+        <div class="grid">
+          <div class="field" style="grid-column:span 2">
+            <label for="f-item">Item / order description</label>
+            <input type="text" id="f-item" placeholder="e.g. Wireless earbuds" autocomplete="off" maxlength="90">
+          </div>
+          <div class="field">
+            <label for="f-orderid">Order ID <span class="hint">(optional)</span></label>
+            <input type="text" id="f-orderid" placeholder="e.g. 112-3456789-1234567" autocomplete="off" maxlength="60">
+          </div>
+          <div class="field" style="grid-column:span 2">
+            <label for="f-policy">Policy / platform preset</label>
+            <select id="f-policy"></select>
+          </div>
+          <div class="field">
+            <label for="f-delivered">Delivery date</label>
+            <input type="date" id="f-delivered">
+          </div>
+          <div class="field">
+            <label for="f-window">Return / claim window (days)</label>
+            <input type="number" id="f-window" min="1" max="365" step="1">
+          </div>
+          <div class="field">
+            <label for="f-dispute">Dispute / chargeback window (days) <span class="hint">optional</span></label>
+            <input type="number" id="f-dispute" min="1" max="540" step="1">
+          </div>
+        </div>
+        <p class="hint" id="policy-note" style="margin:10px 0 0"></p>
+        <div class="btn-row" style="margin-top:14px">
+          <button type="submit" class="btn" id="save-btn">Add order</button>
+          <button type="button" class="btn secondary" id="cancel-edit" hidden>Cancel edit</button>
+          <button type="button" class="btn ghost" id="load-sample">Load sample data</button>
+          <button type="button" class="btn danger" id="clear-all">Clear all</button>
+        </div>
+        <p class="hint" id="form-msg" role="status" style="margin:8px 0 0"></p>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="res-title">
+      <div class="btn-row" style="justify-content:space-between;margin-bottom:14px">
+        <h2 id="res-title" style="margin:0">Your deadlines</h2>
+        <div class="btn-row">
+          <label class="hint" for="asof" style="display:flex;align-items:center;gap:6px">As of <input type="date" id="asof" style="width:auto;min-height:34px;padding:4px 8px"></label>
+          <button type="button" class="btn secondary small" id="export-ics">Export .ics reminders</button>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <h3>Act in the next 48 hours</h3>
+      <div id="urgent" style="margin-bottom:18px"></div>
+
+      <h3>Due within 7 days</h3>
+      <div id="soon" style="margin-bottom:20px"></div>
+
+      <h3>All orders</h3>
+      <div id="table-wrap"></div>
+
+      <h3 style="margin-top:20px">Evidence checklist by order</h3>
+      <p class="hint" style="margin:-4px 0 10px">Open an order to tick off the evidence you have already saved. Checklists are tailored to the selected policy.</p>
+      <div id="checklists"></div>
+    </section>
+
+    <!-- CTA:START -->
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Tracking a pile of parcels? Parcel Return Shield — Offline Pro Pack ($4.99)</h2>
+      <p>The free calculator handles one screen of orders. The offline pro pack adds the same tool as a standalone HTML file, a Python CLI script (<code>return_shield.py</code>) for batch CSV / JSON / text lists, a 22-column Excel-ready CSV, platform playbooks with <strong>English &amp; Chinese dispute scripts</strong>, and .ics reminders — a one-time $4.99 download.</p>
+      <div class="cta-links">
+        <a class="btn" href="https://neomark7.gumroad.com/l/parcel-return-shield" rel="sponsored noopener" target="_blank">Get the $4.99 Offline Pro Pack →</a>
+        <a class="btn secondary" href="https://www.fiverr.com/andystrat" rel="sponsored noopener" target="_blank">Need custom automation? Hire me on Fiverr →</a>
+      </div>
+      <span class="fine">Free tools stay free. The pro pack is a one-time download from Gumroad.</span>
+    </section>
+    <!-- CTA:END -->
+
+    <section class="block">
+      <div class="prose">
+        <h2>Why return and dispute deadlines are easy to miss</h2>
+        <p>A parcel arrives, the box goes on a shelf, and by the time you try the item the return window has quietly closed. Marketplaces and card issuers work to fixed calendar windows from the delivery date, and each one is different. Writing the deadline down on the day the parcel arrives — and having a calendar alert fire before it — is the whole game.</p>
+        <h3>How the deadlines are counted</h3>
+        <p>This calculator adds the window in days to your delivery date. The deadline ends at 23:59 local time on that date, which matches the common “delivered on the 1st, 30 days to return” reading of marketplace policies. Anything with two calendar days or less left gets an urgent badge (roughly the last 48 hours), and anything with three to seven days left is marked soon. If you type your own window days, the tool uses those instead of the preset.</p>
+        <h3>The four windows people mix up</h3>
+        <p><strong>Amazon (30 days):</strong> most Amazon items can be returned within 30 days of delivery; the order page shows the exact date for your item and category. <strong>Shopify stores (30 days):</strong> Shopify does not set a return policy itself — each merchant writes its own, and 30 days is the common default, so always screenshot the store’s policy page. <strong>EU (14 days):</strong> for most online purchases, consumers in the EU have a 14-day right of withdrawal from the day the goods arrive, without needing a reason (Directive 2011/83/EU), with exceptions such as personalised or sealed hygiene items. <strong>Card chargebacks (120 days):</strong> card-network dispute rules commonly allow a chargeback up to 120 days from the transaction or expected delivery date, depending on the dispute reason — your issuer’s written deadline is the one that binds.</p>
+        <h3>File first, gather evidence second</h3>
+        <p>If a deadline is close, submit the return or dispute request immediately to hold your place, then add the photos and documents. Most platforms let you attach evidence after the request is opened. Waiting until you have a perfect file is how people miss the window.</p>
+        <h3>What to keep as evidence</h3>
+        <p>The checklist below adapts to the policy you chose. In general: the order confirmation, proof of the delivery date, photos of the item and packaging, a screenshot of what was advertised, all messages with the seller inside the platform, and the return tracking receipt. For a chargeback, add the card statement line and a short written timeline of what you asked the merchant for and how they responded.</p>
+        <h3>Reminders beat memory</h3>
+        <p>Click <em>Export .ics reminders</em> to download a calendar file with events for every return and dispute deadline, each alerting three days before, one day before and on the morning of the deadline. Import it into Apple Calendar, Google Calendar or Outlook.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Common questions</h2>
+      <div class="faq">
+        <details><summary>Do return deadlines count from the order date or the delivery date?</summary><p>For Amazon and most store policies the return window starts on the delivery date, so this calculator adds the window days to the date you received the item. The exact date shown on your order page always overrides any general rule. If you do not have a delivery date yet, wait for it before relying on the countdown.</p></details>
+        <details><summary>What can I do if the return window has already expired?</summary><p>You may still have a separate dispute window — card network chargebacks commonly run up to 120 days — or statutory rights under consumer law. File a written refund request with the merchant, keep the evidence listed for your platform, and if the merchant refuses, open a claim with your card issuer before the dispute deadline shown here.</p></details>
+        <details><summary>Is the EU 14-day right the same as a store return policy?</summary><p>No. The EU 14-day right of withdrawal is a statutory right for most distance purchases: you can cancel without giving a reason within 14 days of receiving the goods. A store's own return policy can be more generous but cannot take the statutory right away. Some items are excluded, such as personalised goods and sealed hygiene products.</p></details>
+        <details><summary>How is the 48-hour urgent badge calculated?</summary><p>Each deadline ends at 23:59 local time on the deadline date (delivery date plus window days). An order is marked urgent when the deadline is today, tomorrow or the day after, which is roughly 48 hours or less at the end of the deadline day. Orders with 3 to 7 calendar days left are marked soon.</p></details>
+        <details><summary>Are my order details uploaded anywhere?</summary><p>No. Everything runs in your browser and your order list is stored only in your browser's local storage. Nothing is uploaded and the page makes no network requests after loading.</p></details>
+      </div>
+    </section>
+
+    <!-- SOURCES:START -->
+    <section class="block">
+      <h2>Sources &amp; notes</h2>
+      <ul class="src-list">
+        <li>Amazon — <a href="https://www.amazon.com/returns" rel="noopener" target="_blank">Returns &amp; Replacements</a> (30-day return window on most items, shown per order).</li>
+        <li>EUR-Lex — <a href="https://eur-lex.europa.eu/eli/dir/2011/83/oj" rel="noopener" target="_blank">Directive 2011/83/EU on consumer rights</a>, Article 9: 14-day right of withdrawal for distance contracts, with exceptions in Article 16.</li>
+        <li>U.S. CFPB — <a href="https://www.consumerfinance.gov/ask-cfpb/" rel="noopener" target="_blank">Ask CFPB: credit cards and billing disputes</a> (billing error notice window) and your card issuer’s dispute terms for chargeback deadlines.</li>
+        <li>Shopify — each store publishes its own return policy; check the store’s policy page rather than assuming a default.</li>
+      </ul>
+      <p class="disclaimer">This calculator is an organizational aid, not legal advice. Deadlines vary by marketplace, item category, region, card network and account status. Always confirm the date shown on your order page, the merchant’s policy or your card issuer’s written terms before relying on it.</p>
+    </section>
+    <!-- SOURCES:END -->
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p style="margin:0">Life Tools — free single-purpose calculators. Built by Andy Neo.</p>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="./">All tools</a>
+      <a href="./subscription-burn-calculator.html">Subscription burn</a>
+      <a href="./price-protection-warranty-tracker.html">Price &amp; warranty</a>
+      <a href="./travel-free-cancel-planner.html">Travel cancellations</a>
+      <a href="https://www.fiverr.com/andystrat" rel="sponsored noopener">Fiverr</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var STORE_KEY="lifetools.returns.v1";
+var PRESETS={
+  amazon:{label:"Amazon — 30-day return",days:30,dispute:120,note:"Amazon’s standard return window is 30 days from delivery for most items. The exact date on your order page overrides this. Dispute window defaults to 120 days (card chargeback)."},
+  shopify:{label:"Shopify / online store — 30-day return",days:30,dispute:120,note:"Shopify does not set a return policy — each store writes its own. 30 days is the common default; check the store’s policy page. Dispute window defaults to 120 days."},
+  eu:{label:"EU — 14-day right of withdrawal",days:14,dispute:120,note:"EU consumers can withdraw from most online purchases within 14 days of receiving the goods, no reason required (Directive 2011/83/EU). Some items are excluded."},
+  chargeback:{label:"Credit card chargeback — 120-day dispute window",days:120,dispute:0,note:"Card-network dispute rules commonly allow chargebacks up to 120 days. Your card issuer’s written deadline is the binding one."},
+  custom:{label:"Custom — set your own window",days:30,dispute:120,note:"Set any window in days. Use the dispute field for a separate chargeback deadline, or leave it blank."}
+};
+var EVIDENCE={
+  amazon:[
+    "Order confirmation / invoice (order ID, item, price)",
+    "Delivery date proof (order page “Delivered” date or tracking)",
+    "Photos of the item showing the defect or mismatch from several angles",
+    "Photos of packaging, labels, serial number or batch code",
+    "Screenshot of the product listing you ordered (size, colour, description)",
+    "All seller messages kept inside Amazon’s messaging system",
+    "Screenshot of the return request confirmation",
+    "Return drop-off receipt or return tracking number",
+    "Card statement showing the charge (if escalating to your issuer)"
+  ],
+  shopify:[
+    "Screenshot of the store’s return policy page, with the date visible",
+    "Order confirmation email / invoice",
+    "Delivery confirmation and tracking number",
+    "Unboxing and product photos showing the issue",
+    "Photos of packaging, tags and labels",
+    "Emails or chat messages with the store",
+    "Return authorisation (RMA) number and return tracking",
+    "Card statement or payment confirmation showing the charge"
+  ],
+  eu:[
+    "Written withdrawal notice sent before the deadline (email timestamp)",
+    "Order confirmation and proof of the delivery date",
+    "Screenshot of the store’s withdrawal / returns page",
+    "Return shipping receipt and tracking number",
+    "Photos of the item and packaging (unused, resalable condition)",
+    "Written refund request with your IBAN or payment method",
+    "Card statement or payment confirmation showing the charge"
+  ],
+  chargeback:[
+    "Card statement showing the transaction (date, merchant name, amount)",
+    "Receipt / invoice / order confirmation",
+    "Proof of what was promised (listing, description, contract)",
+    "Proof of delivery or non-delivery (tracking, carrier records)",
+    "All correspondence with the merchant, including your refund request and their reply",
+    "Evidence you tried to resolve it with the merchant first",
+    "Return shipping proof if you sent the item back",
+    "Short written timeline of the dispute and the amount claimed",
+    "Police report or fraud affidavit for unauthorised charges"
+  ],
+  custom:[
+    "Order confirmation / invoice",
+    "Delivery date proof (tracking or order page)",
+    "Photos of the item and packaging showing the issue",
+    "Screenshot of the advertised description or policy",
+    "Written messages with the seller",
+    "Return tracking receipt",
+    "Card statement showing the charge"
+  ]
+};
+
+function $(id){return document.getElementById(id);}
+function pad(n){return String(n).padStart(2,"0");}
+function toISO(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function parseDate(s){if(!s)return null;var p=String(s).split("-");if(p.length!==3)return null;var d=new Date(+p[0],+p[1]-1,+p[2]);if(isNaN(d.getTime()))return null;return d;}
+function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x;}
+function dayDiff(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);}
+function todayStr(){return toISO(new Date());}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+var state={rows:[],editingId:null};
+function asOfDate(){var d=parseDate($("asof").value);return d||parseDate(todayStr());}
+function uid(){return "r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({rows:state.rows}));}catch(e){}}
+function load(){try{var raw=localStorage.getItem(STORE_KEY);if(!raw)return false;var o=JSON.parse(raw);if(!o||!Array.isArray(o.rows))return false;state.rows=o.rows;return true;}catch(e){return false;}}
+
+function sampleRows(){
+  var t=asOfDate();
+  function mk(item,orderId,policy,delivOffset,extra){
+    var p=PRESETS[policy];
+    var r={id:uid(),item:item,orderId:orderId,policy:policy,delivered:toISO(addDays(t,delivOffset)),windowDays:extra&&extra.windowDays!=null?extra.windowDays:p.days,disputeDays:extra&&extra.disputeDays!=null?extra.disputeDays:p.dispute,checks:{}};
+    return r;
+  }
+  return [
+    mk("Wireless earbuds","112-8842013-5521104","amazon",-27),
+    mk("Running shoes","SHP-20481","shopify",-10),
+    mk("Wool coat","EU-2026-1183","eu",-13),
+    mk("Mechanical keyboard","CB-9920","chargeback",-40),
+    mk("Coffee machine","112-7719022-0093118","amazon",-31),
+    mk("Blender","SHP-20455","shopify",-29)
+  ];
+}
+
+function policyInfo(row){
+  return PRESETS[row.policy]||PRESETS.custom;
+}
+function deadlineInfo(row,asOf){
+  var base=parseDate(row.delivered);
+  if(!base)return null;
+  var days=parseInt(row.windowDays,10);
+  if(!isFinite(days)||days<=0)return null;
+  var dl=addDays(base,days);
+  var left=dayDiff(asOf,dl);
+  var badge,label;
+  if(left<0){badge='<span class="badge muted">Expired '+Math.abs(left)+'d ago</span>';label="Expired "+Math.abs(left)+" days ago";}
+  else if(left===0){badge='<span class="badge danger">Last day</span>';label="Last day (ends today 23:59)";}
+  else if(left<=2){badge='<span class="badge danger">Urgent · '+left+'d left</span>';label=left+" day(s) left — ends "+toISO(dl)+" 23:59";}
+  else if(left<=7){badge='<span class="badge warn">Soon · '+left+'d left</span>';label=left+" days left — ends "+toISO(dl)+" 23:59";}
+  else{badge='<span class="badge ok">'+left+'d left</span>';label=left+" days left — ends "+toISO(dl)+" 23:59";}
+  return {date:toISO(dl),left:left,badge:badge,label:label};
+}
+function disputeInfo(row,asOf){
+  var base=parseDate(row.delivered);
+  var days=parseInt(row.disputeDays,10);
+  if(!base||!isFinite(days)||days<=0)return null;
+  var dl=addDays(base,days);
+  var left=dayDiff(asOf,dl);
+  var badge;
+  if(left<0)badge='<span class="badge muted">Expired</span>';
+  else if(left<=2)badge='<span class="badge danger">'+left+'d left</span>';
+  else if(left<=7)badge='<span class="badge warn">'+left+'d left</span>';
+  else badge='<span class="badge ok">'+left+'d left</span>';
+  return {date:toISO(dl),left:left,badge:badge};
+}
+
+function render(){
+  var asOf=asOfDate();
+  var rows=state.rows.slice().sort(function(a,b){
+    var da=parseDate(a.delivered),db=parseDate(b.delivered);
+    if(!da&&!db)return 0;if(!da)return 1;if(!db)return -1;
+    var la=a.windowDays||0,lb=b.windowDays||0;
+    return (da.getTime()+la*86400000)-(db.getTime()+lb*86400000);
+  });
+  var urgent=[],soon=[],expired=0,active=0;
+  rows.forEach(function(r){
+    var d=deadlineInfo(r,asOf);
+    if(!d)return;
+    if(d.left<0)expired++;
+    else{active++;if(d.left<=2)urgent.push({r:r,d:d});else if(d.left<=7)soon.push({r:r,d:d});}
+  });
+
+  $("stats").innerHTML=
+    '<div class="stat"><span class="k">Active orders</span><span class="v" id="stat-active">'+active+'</span><span class="s">'+state.rows.length+' total tracked</span></div>'+
+    '<div class="stat"><span class="k">Urgent · 48h</span><span class="v" id="stat-urgent">'+urgent.length+'</span><span class="s">act today or tomorrow</span></div>'+
+    '<div class="stat"><span class="k">Due within 7 days</span><span class="v" id="stat-soon">'+soon.length+'</span><span class="s">after urgent</span></div>'+
+    '<div class="stat"><span class="k">Expired windows</span><span class="v" id="stat-expired">'+expired+'</span><span class="s">check dispute window</span></div>';
+
+  function listHtml(items,verb){
+    if(!items.length)return '<div class="empty">Nothing here right now.</div>';
+    return '<ul class="list-plain">'+items.map(function(x){
+      return '<li><span><strong>'+esc(x.r.item)+'</strong>'+(x.r.orderId?' · <span class="hint">'+esc(x.r.orderId)+'</span>':'')+' — '+esc(policyInfo(x.r).label.split(" — ")[0])+' · '+esc(verb)+' '+esc(x.d.date)+' ('+esc(x.d.label)+')</span>'+x.d.badge+'</li>';
+    }).join("")+'</ul>';
+  }
+  $("urgent").innerHTML=listHtml(urgent,"ends");
+  $("soon").innerHTML=listHtml(soon,"ends");
+
+  if(!state.rows.length){
+    $("table-wrap").innerHTML='<div class="empty">No orders tracked yet. Add one above or click “Load sample data”.</div>';
+  }else{
+    var html='<div class="table-wrap"><table><thead><tr><th>Item / order</th><th>Policy</th><th>Delivered</th><th>Return / claim deadline</th><th>Dispute deadline</th><th></th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      var d=deadlineInfo(r,asOf),di=disputeInfo(r,asOf),p=policyInfo(r);
+      html+='<tr data-id="'+esc(r.id)+'">'+
+        '<td><strong>'+esc(r.item)+'</strong>'+(r.orderId?'<br><span class="hint">'+esc(r.orderId)+'</span>':'')+'</td>'+
+        '<td>'+esc(p.label.split(" — ")[0])+'</td>'+
+        '<td>'+esc(r.delivered||"—")+'</td>'+
+        '<td>'+(d?esc(d.date)+' '+d.badge:'<span class="badge muted">—</span>')+'</td>'+
+        '<td>'+(di?esc(di.date)+' '+di.badge:'<span class="badge muted">—</span>')+'</td>'+
+        '<td><div class="row-actions"><button type="button" class="btn ghost small" data-edit="'+esc(r.id)+'">Edit</button><button type="button" class="btn danger small" data-del="'+esc(r.id)+'">Delete</button></div></td>'+
+        '</tr>';
+    });
+    html+='</tbody></table></div>';
+    $("table-wrap").innerHTML=html;
+  }
+
+  if(!state.rows.length){
+    $("checklists").innerHTML='<div class="empty">Add an order to see its evidence checklist.</div>';
+  }else{
+    var cl='';
+    rows.forEach(function(r){
+      var ev=EVIDENCE[r.policy]||EVIDENCE.custom;
+      var checked=r.checks||{};
+      var doneCount=ev.filter(function(_,i){return checked[i];}).length;
+      cl+='<details class="evidence" data-eid="'+esc(r.id)+'"><summary><span>'+esc(r.item)+(r.orderId?' <span class="hint">· '+esc(r.orderId)+'</span>':'')+' <span class="badge muted">'+doneCount+'/'+ev.length+' ready</span></span></summary><div>';
+      ev.forEach(function(item,i){
+        cl+='<label class="check"><input type="checkbox" data-check="'+esc(r.id)+'" data-idx="'+i+'"'+(checked[i]?' checked':'')+'><span>'+esc(item)+'</span></label>';
+      });
+      cl+='</div></details>';
+    });
+    $("checklists").innerHTML=cl;
+  }
+  bind();
+}
+
+function bind(){
+  document.querySelectorAll("[data-del]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var id=btn.dataset.del;
+      state.rows=state.rows.filter(function(r){return r.id!==id;});
+      if(state.editingId===id)resetForm();
+      save();render();
+    });
+  });
+  document.querySelectorAll("[data-edit]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var r=state.rows.filter(function(x){return x.id===btn.dataset.edit;})[0];
+      if(!r)return;
+      state.editingId=r.id;
+      $("f-item").value=r.item||"";
+      $("f-orderid").value=r.orderId||"";
+      $("f-policy").value=r.policy||"custom";
+      $("f-delivered").value=r.delivered||"";
+      $("f-window").value=r.windowDays||"";
+      $("f-dispute").value=r.disputeDays||"";
+      $("save-btn").textContent="Save changes";
+      $("cancel-edit").hidden=false;
+      $("form-msg").textContent="Editing “"+r.item+"” — change the fields and click Save changes.";
+      updatePolicyNote();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+  });
+  document.querySelectorAll("input[data-check]").forEach(function(cb){
+    cb.addEventListener("change",function(){
+      var row=state.rows.filter(function(r){return r.id===cb.dataset.check;})[0];
+      if(!row)return;
+      if(!row.checks)row.checks={};
+      row.checks[cb.dataset.idx]=cb.checked;
+      save();
+      var det=cb.closest("details");
+      if(det){
+        var ev=EVIDENCE[row.policy]||EVIDENCE.custom;
+        var done=ev.filter(function(_,i){return row.checks[i];}).length;
+        var badge=det.querySelector("summary .badge");
+        if(badge)badge.textContent=done+"/"+ev.length+" ready";
+      }
+    });
+  });
+}
+
+function updatePolicyNote(){
+  var p=PRESETS[$("f-policy").value]||PRESETS.custom;
+  $("policy-note").textContent=p.note;
+}
+function applyPolicy(){
+  var p=PRESETS[$("f-policy").value]||PRESETS.custom;
+  $("f-window").value=p.days;
+  $("f-dispute").value=p.dispute||"";
+  updatePolicyNote();
+}
+function resetForm(){
+  state.editingId=null;
+  $("order-form").reset();
+  $("f-policy").value="amazon";
+  applyPolicy();
+  $("save-btn").textContent="Add order";
+  $("cancel-edit").hidden=true;
+  $("form-msg").textContent="";
+}
+
+$("f-policy").addEventListener("change",applyPolicy);
+
+$("order-form").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var item=$("f-item").value.trim();
+  var deliv=$("f-delivered").value;
+  var win=parseInt($("f-window").value,10);
+  var disp=$("f-dispute").value===""?0:parseInt($("f-dispute").value,10);
+  if(!item){$("form-msg").textContent="Please enter the item or order description.";$("f-item").focus();return;}
+  if(!parseDate(deliv)){$("form-msg").textContent="Please enter the delivery date (the day the parcel arrived).";$("f-delivered").focus();return;}
+  if(!isFinite(win)||win<=0){$("form-msg").textContent="Please enter a window of at least 1 day.";$("f-window").focus();return;}
+  if(disp!==""&&(!isFinite(disp)||disp<0))disp=0;
+  var row={
+    id:state.editingId||uid(),
+    item:item,
+    orderId:$("f-orderid").value.trim(),
+    policy:$("f-policy").value,
+    delivered:deliv,
+    windowDays:win,
+    disputeDays:disp,
+    checks:(state.rows.filter(function(r){return r.id===state.editingId;})[0]||{}).checks||{}
+  };
+  if(state.editingId){
+    state.rows=state.rows.map(function(r){return r.id===state.editingId?row:r;});
+  }else{
+    state.rows.push(row);
+  }
+  save();resetForm();render();
+});
+$("cancel-edit").addEventListener("click",resetForm);
+$("load-sample").addEventListener("click",function(){state.rows=sampleRows();save();resetForm();render();});
+$("clear-all").addEventListener("click",function(){state.rows=[];save();resetForm();render();});
+$("asof").addEventListener("change",render);
+
+function icsEsc(s){return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");}
+function icsTs(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";}
+function icsFoldAll(text){return text.split("\r\n").map(function(l){if(l.length<=74)return l;var out=[],s=l;while(s.length>74){out.push(s.slice(0,74));s=" "+s.slice(74);}out.push(s);return out.join("\r\n");}).join("\r\n");}
+function addEvent(lines,stamp,uid,date,summary,description){
+  var d=parseDate(date);
+  if(!d)return;
+  var start=new Date(d.getFullYear(),d.getMonth(),d.getDate(),9,0,0);
+  var end=new Date(start.getTime()+30*60000);
+  lines.push("BEGIN:VEVENT");
+  lines.push("UID:"+uid+"@life-tools");
+  lines.push("DTSTAMP:"+stamp);
+  lines.push("DTSTART:"+icsTs(start));
+  lines.push("DTEND:"+icsTs(end));
+  lines.push("SUMMARY:"+icsEsc(summary));
+  lines.push("DESCRIPTION:"+icsEsc(description));
+  lines.push("BEGIN:VALARM");lines.push("ACTION:DISPLAY");lines.push("DESCRIPTION:"+icsEsc("In 3 days: "+summary));lines.push("TRIGGER:-P3D");lines.push("END:VALARM");
+  lines.push("BEGIN:VALARM");lines.push("ACTION:DISPLAY");lines.push("DESCRIPTION:"+icsEsc("Tomorrow: "+summary));lines.push("TRIGGER:-P1D");lines.push("END:VALARM");
+  lines.push("BEGIN:VALARM");lines.push("ACTION:DISPLAY");lines.push("DESCRIPTION:"+icsEsc("Deadline today: "+summary));lines.push("TRIGGER:PT0S");lines.push("END:VALARM");
+  lines.push("END:VEVENT");
+}
+
+$("export-ics").addEventListener("click",function(){
+  var stamp=icsTs(new Date());
+  var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Life Tools//Return Deadline Calculator//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  var count=0;
+  state.rows.forEach(function(r){
+    var d=deadlineInfo(r,new Date());
+    var di=disputeInfo(r,new Date());
+    if(d){
+      addEvent(lines,stamp,"ret-"+r.id,d.date,"Return deadline: "+r.item,"Deadline to return / withdraw for "+r.item+(r.orderId?" (order "+r.orderId+")":"")+". Window ends "+d.date+" 23:59. Policy: "+policyInfo(r).label+".");
+      count++;
+    }
+    if(di){
+      addEvent(lines,stamp,"disp-"+r.id,di.date,"Dispute deadline: "+r.item,"Chargeback / dispute deadline for "+r.item+(r.orderId?" (order "+r.orderId+")":"")+". Deadline "+di.date+".");
+      count++;
+    }
+  });
+  lines.push("END:VCALENDAR");
+  if(!count){$("form-msg").textContent="No dated orders to export yet.";return;}
+  var ics=icsFoldAll(lines.join("\r\n"))+"\r\n";
+  var blob=new Blob([ics],{type:"text/calendar;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download="return-deadlines.ics";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
+});
+
+function init(){
+  $("f-policy").innerHTML=Object.keys(PRESETS).map(function(k){return '<option value="'+k+'">'+PRESETS[k].label+'</option>';}).join("");
+  $("asof").value=todayStr();
+  var had=load();
+  if(!had)state.rows=sampleRows();
+  applyPolicy();
+  render();
+}
+init();
+})();
+</script>
+</body>
+</html>
