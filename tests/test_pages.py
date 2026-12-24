@@ -274,6 +274,21 @@ def main():
                     if f.lower().endswith((".glb", ".gltf", ".fbx", ".obj", ".zip"))]
         check(f"{rel} folder has no 3D binaries", not binaries, binaries)
 
+    # Static Telegram Mini App games: every asset resolves, no network calls, no keys.
+    for rel in ("games/sheep-merge/index.html", "games/christmas-fireworks/index.html"):
+        path = os.path.join(ROOT, rel)
+        check(f"{rel} exists", os.path.isfile(path))
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            page_html = fh.read()
+        for ref in sorted(set(re.findall(r"assets/[A-Za-z0-9_./-]+\.(?:jpg|jpeg|png|webp|svg|mp3|ogg|wav)", page_html))):
+            check(f"{rel} asset {ref}", os.path.isfile(os.path.join(ROOT, os.path.dirname(rel), ref)), "missing asset")
+        check(f"{rel} key art exists", os.path.isfile(os.path.join(ROOT, os.path.dirname(rel), "assets/key-art.jpg")), "missing key art")
+        check(f"{rel} no external urls", not re.search(r"https?://", page_html), "external url")
+        check(f"{rel} no network calls", not re.search(r"fetch\(|XMLHttpRequest|WebSocket|sendBeacon", page_html), "network call")
+        check(f"{rel} no secret-like keys", not re.search(r"sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]+|api[_-]?key\s*[:=]", page_html), "possible key")
+
     # sitemap
     with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as fh:
         sm = fh.read()
@@ -282,7 +297,10 @@ def main():
         if rel.endswith("/"):
             rel += "index.html"
         check(f"sitemap {loc}", os.path.isfile(os.path.join(ROOT, rel)), "missing page")
-    for url in CONTEST_URLS:
+    for url in CONTEST_URLS + [
+        "https://andystark752.github.io/games/sheep-merge/",
+        "https://andystark752.github.io/games/christmas-fireworks/",
+    ]:
         check(f"sitemap lists {url}", f"<loc>{url}</loc>" in sm, "missing from sitemap")
 
     # robots + .nojekyll

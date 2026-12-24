@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a1e4a">
+<title>Christmas Fireworks</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; background:#050d26; }
+  body {
+    display:flex; align-items:center; justify-content:center;
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    touch-action:none; overscroll-behavior:none;
+    -webkit-user-select:none; user-select:none;
+    -webkit-touch-callout:none;
+  }
+  #stage { position:relative; }
+  #game { display:block; width:100%; height:100%; touch-action:none; }
+  #panel {
+    position:absolute; inset:0; display:none;
+    align-items:flex-end; justify-content:center;
+    background:rgba(3,8,28,0.25); z-index:5;
+  }
+  #panel.open { display:flex; }
+  #card {
+    width:92%; margin-bottom:4.5%;
+    background:rgba(5,14,40,0.88);
+    border:1.5px solid rgba(255,205,110,0.55);
+    border-radius:22px; padding:16px 14px 14px;
+    color:#ffe9bd; text-align:center;
+    box-shadow:0 10px 34px rgba(0,0,0,0.5);
+  }
+  #card h2 { font-size:17px; font-weight:700; margin-bottom:12px; }
+  #chips { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:12px; }
+  .chip {
+    appearance:none; border:1.5px solid rgba(255,214,140,0.6);
+    background:rgba(255,255,255,0.13); color:#fff6e2;
+    border-radius:999px; padding:11px 6px;
+    font-size:14.5px; font-weight:700; cursor:pointer;
+    min-height:46px;
+  }
+  .chip.sel { background:rgba(176,44,64,0.92); }
+  .chip:active { transform:scale(0.97); }
+  #customRow { display:flex; gap:9px; }
+  #customText {
+    flex:1; min-width:0; border-radius:999px;
+    border:1.5px solid rgba(255,214,140,0.6);
+    background:rgba(255,255,255,0.1); color:#fff6e2;
+    padding:11px 16px; font-size:16px; outline:none;
+    -webkit-user-select:text; user-select:text;
+  }
+  #customText::placeholder { color:rgba(255,240,210,0.55); }
+  #launchCustom {
+    appearance:none; border:1.5px solid rgba(255,214,140,0.75);
+    background:rgba(150,62,16,0.9); color:#fff6e2;
+    border-radius:999px; padding:11px 18px;
+    font-size:15px; font-weight:800; cursor:pointer; min-height:46px;
+  }
+  #closePanel {
+    appearance:none; border:none; background:none; color:rgba(255,233,189,0.8);
+    font-size:14px; font-weight:600; cursor:pointer; margin-top:10px; padding:6px 14px;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="720" height="1280"></canvas>
+  <div id="panel">
+    <div id="card">
+      <h2>Pick a blessing to launch from the tree</h2>
+      <div id="chips"></div>
+      <div id="customRow">
+        <input id="customText" type="text" maxlength="8" placeholder="Type your own (max 8)" autocomplete="off" autocapitalize="words">
+        <button id="launchCustom" type="button">Launch it</button>
+      </div>
+      <button id="closePanel" type="button">Close</button>
+    </div>
+  </div>
+</div>
+<script>
+var W = 720, H = 1280;
+var STAR = { x: 360, y: 525 };
+var fontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+function setFont(f) { if (f) fontFamily = f; }
+function font(weight, size) { return weight + " " + Math.round(size) + "px " + fontFamily; }
+
+var safeBox = { left: 0, top: 0, right: 720, bottom: 1280 };
+var safeKind = "detail";
+function setSafeBox(box, kind) { if (box) safeBox = box; safeKind = kind || safeKind; }
+
+var audioUnlocked = false;
+var audioPool = {};
+var playingTotal = 0, playingBoom = 0;
+var VOL = { "boom-a": 0.5, "boom-b": 0.5, "boom-c": 0.5, "boom-grand": 0.8, launch: 0.25, charge: 0.5, chime: 0.6 };
+function playFile(name) {
+  if (!audioUnlocked) return;
+  var isBoom = name.indexOf("boom") === 0;
+  if (playingTotal >= 9) return;
+  if (isBoom && playingBoom >= 5) return;
+  try {
+    var pool = audioPool[name] || (audioPool[name] = []);
+    var a = null;
+    for (var i = 0; i < pool.length; i++) {
+      if (pool[i].ended || pool[i].paused) { a = pool[i]; break; }
+    }
+    if (!a) {
+      if (pool.length >= 4) return;
+      a = new Audio("assets/audio/" + name + ".mp3");
+      pool.push(a);
+    }
+    a.volume = VOL[name] !== undefined ? VOL[name] : 0.5;
+    if (typeof a.seek === "function") a.seek(0);
+    else { try { a.currentTime = 0; } catch (e) {} }
+    playingTotal++; if (isBoom) playingBoom++;
+    var done = false;
+    var onDone = function () {
+      if (done) return; done = true;
+      playingTotal = Math.max(0, playingTotal - 1);
+      if (isBoom) playingBoom = Math.max(0, playingBoom - 1);
+    };
+    if (a.addEventListener) a.addEventListener("ended", onDone, { once: true });
+    var p = a.play();
+    if (p && p.catch) p.catch(onDone);
+    setTimeout(onDone, 6000);
+  } catch (e) {}
+}
+var lastBoom = -1;
+function playBoom(grand) {
+  if (grand) { playFile("boom-grand"); return; }
+  var names = ["boom-a", "boom-b", "boom-c"];
+  var idx = Math.floor(Math.random() * 3);
+  if (idx === lastBoom) idx = (idx + 1) % 3;
+  lastBoom = idx;
+  playFile(names[idx]);
+}
+
+var timeNow = 0;
+var fireCount = 0;
+var unlocked = { cabin: false, snowman: false, aurora: false };
+var selectedBlessing = "Merry Christmas";
+var BLESSINGS = ["Merry Christmas", "Peace & Joy", "Prosperity 2027", "Happy Year of the Goat", "Wishes Come True", "All the Best"];
+var guideVisible = true;
+var toastMsg = "", toastUntil = 0;
+var panelOpen = false;
+var recordUntil = 0, recordNext = 0, recordTextDone = false;
+var saluteQueue = [];   // {at, tx, ty, power, text}
+var rockets = [], sparks = [], flashes = [], textSparks = [];
+var starFlash = 0;
+var pointer = { x: 360, y: 640, down: false, downAt: 0, downX: 0, downY: 0, moved: 0, lastBarrage: 0, charging: false, chargePlayed: false };
+var parallax = { x: 0, y: 0 };
+
+function toast(msg) { toastMsg = msg; toastUntil = timeNow + 2.6; }
+
+var keyArt = null, keyArtReady = false;
+try {
+  keyArt = new Image();
+  keyArt.onload = function () { keyArtReady = true; };
+  keyArt.src = "assets/key-art.jpg";
+} catch (e) {}
+
+function makeGlow(colorInner, colorOuter) {
+  var c = document.createElement("canvas");
+  c.width = 128; c.height = 128;
+  var g = c.getContext("2d");
+  var grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, colorInner);
+  grad.addColorStop(0.35, colorOuter);
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  return c;
+}
+var PALETTES = [
+  { name: "gold",   core: "#fff6dd", main: "#ffd27a", ember: "#8a4a1d", glow: null },
+  { name: "red",    core: "#ffe9e2", main: "#ff5347", ember: "#7d1a12", glow: null },
+  { name: "silver", core: "#ffffff", main: "#eef3ff", ember: "#7d8aa8", glow: null },
+  { name: "indigo", core: "#e6eaff", main: "#6a7cff", ember: "#232a6e", glow: null },
+  { name: "green",  core: "#eafff2", main: "#3fe08a", ember: "#14532d", glow: null }
+];
+var warmGlow = null, darkVeil = null, auroraGlow = null, glowsReady = false;
+function ensureGlows() {
+  if (glowsReady) return;
+  glowsReady = true;
+  PALETTES.forEach(function (p) { p.glow = makeGlow(p.main, "rgba(255,255,255,0)"); });
+  warmGlow = makeGlow("rgba(255,196,96,0.9)", "rgba(255,150,50,0.25)");
+  darkVeil = makeGlow("rgba(4,10,34,0.55)", "rgba(4,10,34,0.28)");
+  auroraGlow = makeGlow("rgba(80,255,200,0.55)", "rgba(90,120,255,0.18)");
+}
+
+var treeLights = [];
+(function () {
+  var seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  for (var i = 0; i < 90; i++) {
+    var t = rnd();
+    var y = 560 + t * 500;
+    var halfW = 24 + t * 150;
+    var x = 360 + (rnd() * 2 - 1) * halfW * 0.82;
+    treeLights.push({ x: x, y: y, r: 2 + rnd() * 2.6, phase: rnd() * 6.28, speed: 1.4 + rnd() * 2.2 });
+  }
+})();
+var snow = [];
+for (var si = 0; si < 110; si++) {
+  snow.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6, vy: 22 + Math.random() * 46, sway: Math.random() * 6.28 });
+}
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function launch(tx, ty, power, text) {
+  tx = clamp(tx, 50, W - 50);
+  ty = clamp(ty, 90, 560);
+  var dx = tx - STAR.x, dyv = ty - STAR.y;
+  var dist = Math.sqrt(dx * dx + dyv * dyv);
+  rockets.push({
+    x: STAR.x, y: STAR.y, sx: STAR.x, sy: STAR.y, tx: tx, ty: ty,
+    t: 0, dur: clamp(0.55 + dist / 900, 0.6, 1.15),
+    power: power || 1, text: text || null,
+    palette: PALETTES[Math.floor(Math.random() * PALETTES.length)],
+    trail: []
+  });
+  starFlash = 1;
+  fireCount++;
+  playFile("launch");
+  checkMilestones();
+}
+function launchTap(x, y) {
+  if (y > 500) {
+    launch(x + (Math.random() * 120 - 60), 150 + Math.random() * 230, 1, null);
+  } else {
+    launch(x, Math.max(y, 90), 1, null);
+  }
+}
+function checkMilestones() {
+  if (fireCount >= 15 && !unlocked.cabin) {
+    unlocked.cabin = true; playFile("chime");
+    toast("15 launched · Cabin lanterns lit!");
+    burstGlow(105, 950);
+  } else if (fireCount >= 35 && !unlocked.snowman) {
+    unlocked.snowman = true; playFile("chime");
+    toast("35 launched · Snowman scarf glowing, bells ringing!");
+    burstGlow(630, 1060);
+  } else if (fireCount >= 60 && !unlocked.aurora) {
+    unlocked.aurora = true; playFile("chime");
+    toast("60 launched · Aurora golden ring! Merry Christmas!");
+    burstGlow(STAR.x, STAR.y);
+  }
+}
+function burstGlow(x, y) {
+  flashes.push({ x: x, y: y, r: 190, alpha: 0.85, glow: warmGlow, life: 0, dur: 1.1 });
+}
+function explode(r) {
+  var p = r.palette;
+  var n = Math.round(70 * r.power) + 30;
+  if (sparks.length > 850) n = Math.round(n * 0.5);
+  for (var i = 0; i < n; i++) {
+    var ang = Math.random() * Math.PI * 2;
+    var sp = (60 + Math.random() * 260) * (0.75 + r.power * 0.3);
+    sparks.push({
+      x: r.tx, y: r.ty,
+      vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 26,
+      life: 0, dur: 1.1 + Math.random() * 1.3,
+      palette: Math.random() < 0.82 ? p : PALETTES[Math.floor(Math.random() * PALETTES.length)],
+      size: 1.6 + Math.random() * 2.4,
+      trail: []
+    });
+  }
+  flashes.push({ x: r.tx, y: r.ty, r: 150 + r.power * 70, alpha: 0.75, glow: p.glow, life: 0, dur: 0.55 });
+  playBoom(r.power >= 2.2);
+  if (r.text) spawnTextSparks(r.text, r.tx, r.ty);
+}
+function spawnTextSparks(text, cx, cy) {
+  try {
+    // Wrap long English blessings into up to two lines and fit the width.
+    var words = String(text).split(" ");
+    var lines = [""];
+    for (var wi = 0; wi < words.length; wi++) {
+      var trial = lines[lines.length - 1] ? lines[lines.length - 1] + " " + words[wi] : words[wi];
+      if (trial.length > 13 && lines.length < 2 && lines[lines.length - 1]) lines.push(words[wi]);
+      else lines[lines.length - 1] = trial;
+    }
+    var off = document.createElement("canvas");
+    off.width = 660; off.height = 130 * lines.length;
+    var g = off.getContext("2d");
+    var fs = 88;
+    g.textAlign = "center"; g.textBaseline = "middle";
+    function setF() { g.font = "700 " + fs + "px " + fontFamily; }
+    setF();
+    var widest = 0;
+    lines.forEach(function (ln) { widest = Math.max(widest, g.measureText(ln).width); });
+    while (widest > 630 && fs > 30) { fs -= 4; setF(); widest = 0; lines.forEach(function (ln) { widest = Math.max(widest, g.measureText(ln).width); }); }
+    g.fillStyle = "#fff";
+    lines.forEach(function (ln, li) { g.fillText(ln, 330, 65 + li * 130); });
+    var img = g.getImageData(0, 0, off.width, off.height).data;
+    var pts = [];
+    for (var y = 0; y < off.height; y += 5) {
+      for (var x = 0; x < off.width; x += 5) {
+        if (img[(y * off.width + x) * 4 + 3] > 120) pts.push({ x: x, y: y });
+      }
+    }
+    var scaleT = Math.min(1, 610 / Math.max(1, widest));
+    var cap = 640;
+    for (var i = 0; i < pts.length && i < cap; i++) {
+      var pt = pts[Math.floor(i * pts.length / Math.min(pts.length, cap))];
+      textSparks.push({
+        x: cx, y: cy,
+        tx: cx + (pt.x - 330) * scaleT, ty: cy + (pt.y - off.height / 2) * scaleT,
+        life: 0, dur: 2.6,
+        palette: PALETTES[i % PALETTES.length]
+      });
+    }
+  } catch (e) {}
+}
+function salute(count, power) {
+  for (var i = 0; i < count; i++) {
+    saluteQueue.push({
+      at: timeNow + i * 0.14,
+      tx: 90 + Math.random() * (W - 180),
+      ty: 130 + Math.random() * 330,
+      power: power || 1.3, text: null
+    });
+  }
+}
+
+function updateGame(dt, kind) {
+  ensureGlows();
+  timeNow += dt;
+  starFlash = Math.max(0, starFlash - dt * 2.4);
+  for (var i = saluteQueue.length - 1; i >= 0; i--) {
+    if (timeNow >= saluteQueue[i].at) {
+      var q = saluteQueue.splice(i, 1)[0];
+      launch(q.tx, q.ty, q.power, q.text);
+    }
+  }
+  if (recordUntil > timeNow) {
+    if (timeNow >= recordNext) {
+      recordNext = timeNow + 0.72;
+      launch(90 + Math.random() * (W - 180), 130 + Math.random() * 330, 1.25, null);
+    }
+    if (!recordTextDone && recordUntil - timeNow < 6) {
+      recordTextDone = true;
+      launch(360, 270, 1.5, selectedBlessing);
+    }
+  }
+  for (var ri = rockets.length - 1; ri >= 0; ri--) {
+    var r = rockets[ri];
+    r.t += dt / r.dur;
+    var e = 1 - Math.pow(1 - Math.min(1, r.t), 2.2);
+    var bend = Math.sin(Math.min(1, r.t) * Math.PI) * (r.tx - r.sx) * 0.06;
+    r.x = r.sx + (r.tx - r.sx) * e + bend;
+    r.y = r.sy + (r.ty - r.sy) * e;
+    r.trail.push({ x: r.x, y: r.y });
+    if (r.trail.length > 16) r.trail.shift();
+    if (Math.random() < 0.85 && sparks.length < 950) {
+      sparks.push({
+        x: r.x + (Math.random() - 0.5) * 5, y: r.y + 4,
+        vx: (Math.random() - 0.5) * 26, vy: 40 + Math.random() * 50,
+        life: 0, dur: 0.45 + Math.random() * 0.4,
+        palette: PALETTES[0], size: 1.3 + Math.random() * 1.6, trail: []
+      });
+    }
+    if (r.t >= 1) { rockets.splice(ri, 1); explode(r); }
+  }
+  for (var si2 = sparks.length - 1; si2 >= 0; si2--) {
+    var s = sparks[si2];
+    s.life += dt;
+    if (s.life >= s.dur) { sparks.splice(si2, 1); continue; }
+    s.trail.push({ x: s.x, y: s.y });
+    if (s.trail.length > 6) s.trail.shift();
+    s.vy += 128 * dt;
+    s.vx *= (1 - 0.9 * dt); s.vy *= (1 - 0.55 * dt);
+    s.x += s.vx * dt; s.y += s.vy * dt;
+  }
+  for (var ti = textSparks.length - 1; ti >= 0; ti--) {
+    var ts = textSparks[ti];
+    ts.life += dt;
+    if (ts.life >= ts.dur) { textSparks.splice(ti, 1); continue; }
+    var k = Math.min(1, dt * 5.2);
+    ts.x += (ts.tx - ts.x) * k;
+    ts.y += (ts.ty - ts.y) * k + (ts.life > 1.7 ? 14 * dt : 0);
+  }
+  for (var fi = flashes.length - 1; fi >= 0; fi--) {
+    flashes[fi].life += dt;
+    if (flashes[fi].life >= flashes[fi].dur) flashes.splice(fi, 1);
+  }
+  for (var ni = 0; ni < snow.length; ni++) {
+    var fl = snow[ni];
+    fl.y += fl.vy * dt;
+    fl.x += Math.sin(timeNow * 0.9 + fl.sway) * 14 * dt;
+    if (fl.y > H + 6) { fl.y = -6; fl.x = Math.random() * W; }
+  }
+  if (kind === "detail" && pointer.down && !pointer.charging &&
+      timeNow - pointer.downAt > 0.35 && pointer.moved < 26 && pointer.downY > 430) {
+    pointer.charging = true;
+    if (!pointer.chargePlayed) { pointer.chargePlayed = true; playFile("charge"); }
+  }
+}
+function chargeLevel() {
+  var held = timeNow - pointer.downAt;
+  if (held < 0.9) return 1;
+  if (held < 1.6) return 2;
+  return 3;
+}
+
+function buttons() {
+  var bx = W - 240;
+  return {
+    blessing: { x: bx, y: 692, w: 216, h: 98 },
+    salute: { x: bx, y: 806, w: 216, h: 98 },
+    record: { x: W - 56, y: 64, r: 31 }
+  };
+}
+function inRect(p, r) { return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h; }
+function chipRect(i) {
+  var col = i % 3, row = Math.floor(i / 3);
+  return { x: 66 + col * 202, y: 1002 + row * 94, w: 186, h: 90 };
+}
+function clearPointer() {
+  pointer.down = false; pointer.charging = false; pointer.chargePlayed = false;
+}
+function pointerGame(type, p, kind) {
+  parallax.x = clamp((p.x / W - 0.5) * 2, -1, 1);
+  parallax.y = clamp((p.y / H - 0.5) * 2, -1, 1);
+  if (type === "pointerdown") {
+    audioUnlocked = true;
+    guideVisible = false;
+    if (kind === "feed") {
+      launchTap(p.x, p.y);
+      return;
+    }
+    var b = buttons();
+    var dxr = p.x - b.record.x, dyr = p.y - b.record.y;
+    if (dxr * dxr + dyr * dyr <= (b.record.r + 14) * (b.record.r + 14)) {
+      if (recordUntil > timeNow) { recordUntil = 0; toast("Clean recording ended"); }
+      else {
+        recordUntil = timeNow + 10; recordNext = timeNow + 0.15; recordTextDone = false;
+        panelOpen = false;
+      }
+      return;
+    }
+    if (recordUntil > timeNow) return;
+    if (panelOpen) return;
+    if (inRect(p, b.blessing)) { panelOpen = true; if (window.__openBlessingPanel) window.__openBlessingPanel(); return; }
+    if (inRect(p, b.salute)) { salute(12, 1.35); toast("Grand Finale!"); return; }
+    pointer.down = true; pointer.downAt = timeNow;
+    pointer.downX = p.x; pointer.downY = p.y; pointer.moved = 0;
+    pointer.charging = false; pointer.chargePlayed = false; pointer.lastBarrage = 0;
+    pointer.x = p.x; pointer.y = p.y;
+  } else if (type === "pointermove") {
+    pointer.x = p.x; pointer.y = p.y;
+    if (kind !== "detail" || !pointer.down || recordUntil > timeNow) return;
+    var moved = Math.sqrt(Math.pow(p.x - pointer.downX, 2) + Math.pow(p.y - pointer.downY, 2));
+    pointer.moved = Math.max(pointer.moved, moved);
+    if (p.y < 620 && moved > 36 && timeNow - pointer.lastBarrage > 0.11) {
+      pointer.lastBarrage = timeNow;
+      pointer.charging = false;
+      launch(p.x, p.y, 0.95, null);
+    }
+  } else if (type === "pointerup" || type === "pointercancel") {
+    if (kind !== "detail" || !pointer.down) { clearPointer(); return; }
+    var wasCharging = pointer.charging;
+    var level = chargeLevel();
+    var downX = pointer.downX, downY = pointer.downY, moved2 = pointer.moved;
+    clearPointer();
+    if (type === "pointercancel") return;
+    if (wasCharging) {
+      for (var s2 = 0; s2 < level; s2++) {
+        saluteQueue.push({
+          at: timeNow + s2 * 0.32,
+          tx: 360 + (s2 - (level - 1) / 2) * 150,
+          ty: 230 + s2 * 40,
+          power: 1.5 + level * 0.45, text: null
+        });
+      }
+      toast(level >= 3 ? "Full charge · Triple super fireworks!" : "Charged firework!");
+    } else if (moved2 < 30) {
+      launchTap(downX, downY);
+    }
+  }
+}
+
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function drawGlow(ctx, img, x, y, r, alpha) {
+  if (!img) return;
+  ctx.globalAlpha = clamp(alpha, 0, 1);
+  ctx.drawImage(img, x - r, y - r, r * 2, r * 2);
+  ctx.globalAlpha = 1;
+}
+function nextMilestone() {
+  if (!unlocked.cabin) return { target: 15, label: "Cabin Lanterns" };
+  if (!unlocked.snowman) return { target: 35, label: "Snowman Bells" };
+  if (!unlocked.aurora) return { target: 60, label: "Aurora Ring" };
+  return null;
+}
+function renderGame(ctx, kind) {
+  ensureGlows();
+  var breathe = 1.012 + Math.sin(timeNow * 0.35) * 0.008;
+  var px = -parallax.x * 7, py = -parallax.y * 5;
+  if (keyArtReady && keyArt) {
+    var iw = W * breathe, ih = H * breathe;
+    ctx.drawImage(keyArt, (W - iw) / 2 + px, (H - ih) / 2 + py, iw, ih);
+  } else {
+    ctx.fillStyle = "#0a1e4a";
+    ctx.fillRect(0, 0, W, H);
+  }
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  drawGlow(ctx, auroraGlow, 480 + Math.sin(timeNow * 0.22) * 46, 210, 330, 0.34 + Math.sin(timeNow * 0.5) * 0.1);
+  drawGlow(ctx, auroraGlow, 190 + Math.cos(timeNow * 0.18) * 38, 330, 260, 0.26 + Math.cos(timeNow * 0.42) * 0.08);
+  ctx.restore();
+  if (!unlocked.cabin) drawGlow(ctx, darkVeil, 105, 950, 175, 0.85);
+  else drawGlow(ctx, warmGlow, 105, 950, 150, 0.5 + Math.sin(timeNow * 2.1) * 0.12);
+  if (!unlocked.snowman) drawGlow(ctx, darkVeil, 632, 1062, 150, 0.8);
+  else drawGlow(ctx, warmGlow, 632, 1062, 135, 0.55 + Math.sin(timeNow * 2.4) * 0.14);
+  if (unlocked.aurora) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.strokeStyle = "rgba(255,214,120,0.85)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(STAR.x, STAR.y, 92, 30, -0.32 + Math.sin(timeNow * 0.7) * 0.08, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(110,255,205,0.55)";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.ellipse(STAR.x, STAR.y, 104, 36, -0.32 + Math.cos(timeNow * 0.55) * 0.08, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (var li = 0; li < treeLights.length; li++) {
+    var L = treeLights[li];
+    var a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(timeNow * L.speed + L.phase));
+    drawGlow(ctx, warmGlow, L.x + px * 0.6, L.y + py * 0.6, L.r * 5.2, a * 0.75);
+  }
+  if (starFlash > 0) {
+    drawGlow(ctx, warmGlow, STAR.x, STAR.y, 60 + (1 - starFlash) * 90, starFlash * 0.95);
+    ctx.strokeStyle = "rgba(255,224,150," + (starFlash * 0.8) + ")";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(STAR.x, STAR.y, 26 + (1 - starFlash) * 74, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (pointer.charging) {
+    var lv = chargeLevel();
+    var pulse = 1 + Math.sin(timeNow * 9) * 0.08;
+    drawGlow(ctx, warmGlow, STAR.x, STAR.y, (52 + lv * 30) * pulse, 0.75);
+    ctx.strokeStyle = "rgba(255,210,110,0.9)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(STAR.x, STAR.y, (44 + lv * 22) * pulse, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp((timeNow - pointer.downAt) / 1.6, 0, 1));
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (var fi = 0; fi < flashes.length; fi++) {
+    var f = flashes[fi];
+    var fa = f.alpha * (1 - f.life / f.dur);
+    drawGlow(ctx, f.glow, f.x, f.y, f.r, fa);
+    drawGlow(ctx, f.glow, f.x, 1120, f.r * 1.25, fa * 0.4);
+  }
+  for (var ri = 0; ri < rockets.length; ri++) {
+    var r = rockets[ri];
+    if (r.trail.length > 1) {
+      ctx.strokeStyle = "rgba(255,205,110,0.75)";
+      ctx.lineWidth = 3.4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(r.trail[0].x, r.trail[0].y);
+      for (var tj = 1; tj < r.trail.length; tj++) ctx.lineTo(r.trail[tj].x, r.trail[tj].y);
+      ctx.stroke();
+    }
+    drawGlow(ctx, warmGlow, r.x, r.y, 30, 0.95);
+    ctx.fillStyle = "#fff8e6";
+    ctx.beginPath(); ctx.arc(r.x, r.y, 4.2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.lineCap = "round";
+  for (var si = 0; si < sparks.length; si++) {
+    var s = sparks[si];
+    var lt = s.life / s.dur;
+    var col = lt < 0.16 ? s.palette.core : (lt < 0.62 ? s.palette.main : s.palette.ember);
+    var alpha = lt < 0.75 ? 1 : 1 - (lt - 0.75) / 0.25;
+    if (s.trail.length > 1) {
+      ctx.globalAlpha = alpha * 0.4;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = s.size * 1.5;
+      ctx.beginPath();
+      ctx.moveTo(s.trail[0].x, s.trail[0].y);
+      for (var sj = 1; sj < s.trail.length; sj++) ctx.lineTo(s.trail[sj].x, s.trail[sj].y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for (var ti = 0; ti < textSparks.length; ti++) {
+    var ts = textSparks[ti];
+    var ta = ts.life < 1.9 ? 1 : Math.max(0, 1 - (ts.life - 1.9) / 0.7);
+    ctx.globalAlpha = ta;
+    ctx.fillStyle = ts.palette.main;
+    ctx.beginPath(); ctx.arc(ts.x, ts.y, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff8e6";
+    ctx.beginPath(); ctx.arc(ts.x, ts.y, 1.2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  for (var ni = 0; ni < snow.length; ni++) {
+    var fl = snow[ni];
+    ctx.globalAlpha = 0.35 + (fl.r / 3.6) * 0.55;
+    ctx.beginPath(); ctx.arc(fl.x, fl.y, fl.r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  var recording = recordUntil > timeNow;
+  if (!recording) drawHud(ctx, kind);
+  var next = nextMilestone();
+  var frac = pointer.charging
+    ? clamp((timeNow - pointer.downAt) / 1.6, 0, 1)
+    : (next ? clamp(fireCount / next.target, 0, 1) : 1);
+  ctx.fillStyle = "rgba(255,255,255,0.18)";
+  ctx.fillRect(0, H - 5, W, 5);
+  ctx.fillStyle = pointer.charging ? "#ffd76e" : "#ffb347";
+  ctx.fillRect(0, H - 5, W * frac, 5);
+  ctx.fillStyle = "rgba(255,190,90,0.35)";
+  ctx.fillRect(0, H - 9, W * frac, 4);
+}
+function pill(ctx, cx, cy, text, size, alpha) {
+  ctx.font = font(700, size);
+  while (ctx.measureText(text).width > W - 70 && size > 17) {
+    size -= 1;
+    ctx.font = font(700, size);
+  }
+  var w = ctx.measureText(text).width + 44;
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = "rgba(6,16,44,0.55)";
+  rr(ctx, cx - w / 2, cy - 26, w, 52, 26);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,205,110,0.5)";
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.fillStyle = "#fff3d6";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, cx, cy + 1);
+  ctx.globalAlpha = 1;
+}
+function drawHud(ctx, kind) {
+  var cx = 360;
+  ctx.save();
+  ctx.globalAlpha = 0.92;
+  ctx.font = font(800, 30);
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.shadowColor = "rgba(0,0,20,0.8)"; ctx.shadowBlur = 8;
+  ctx.fillStyle = "#ffe9bd";
+  ctx.fillText("🎄 Christmas Fireworks", 26, 46);
+  ctx.restore();
+  if (kind === "detail") {
+    var b = buttons();
+    var defs = [
+      { r: b.blessing, lines: ["✍ Blessing", "Fireworks"], fill: "rgba(122,32,52,0.82)" },
+      { r: b.salute, lines: ["🔥 Grand", "Finale"], fill: "rgba(150,62,16,0.85)" }
+    ];
+    for (var i = 0; i < defs.length; i++) {
+      var d = defs[i];
+      ctx.fillStyle = d.fill;
+      rr(ctx, d.r.x, d.r.y, d.r.w, d.r.h, 32);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,214,140,0.75)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#fff6e2";
+      ctx.font = font(700, 29);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(d.lines[0], d.r.x + d.r.w / 2, d.r.y + d.r.h / 2 - 19);
+      ctx.fillText(d.lines[1], d.r.x + d.r.w / 2, d.r.y + d.r.h / 2 + 20);
+    }
+    ctx.fillStyle = "rgba(6,16,44,0.55)";
+    ctx.beginPath(); ctx.arc(b.record.x, b.record.y, b.record.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(255,214,140,0.7)";
+    ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#ff5a4e";
+    ctx.beginPath(); ctx.arc(b.record.x, b.record.y, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(b.record.x - 4, b.record.y - 4, 3.4, 0, Math.PI * 2); ctx.fill();
+  }
+  var baseY = Math.min(H - 86, Math.max(1080, safeBox.bottom - 30));
+  if (guideVisible) {
+    var pulse = 0.82 + Math.sin(timeNow * 3.2) * 0.18;
+    pill(ctx, cx, baseY - 58, "👆 Tap the Christmas tree to launch fireworks!", 26, pulse);
+    ctx.strokeStyle = "rgba(255,220,150,0.65)";
+    ctx.lineWidth = 3;
+    var rip = (timeNow * 0.7) % 1;
+    ctx.globalAlpha = 1 - rip;
+    ctx.beginPath();
+    ctx.ellipse(360, 1115, 40 + rip * 120, 12 + rip * 34, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  } else if (toastMsg && timeNow < toastUntil) {
+    pill(ctx, cx, baseY - 58, toastMsg, 26, clamp((toastUntil - timeNow) / 0.5, 0, 1));
+  }
+  var next = nextMilestone();
+  var countText = next
+    ? fireCount + " launched · " + next.target + " unlocks " + next.label
+    : fireCount + " launched · All unlocked — Merry Christmas!";
+  pill(ctx, cx, baseY, countText, 23, 0.92);
+}
+
+// ---------- Telegram Mini App / browser shell ----------
+(function () {
+  try {
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      if (tg.ready) tg.ready();
+      if (tg.expand) tg.expand();
+      if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+    }
+  } catch (e) {}
+
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var stage = document.getElementById("stage");
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+
+  function fit() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var scale = Math.min(vw / W, vh / H);
+    stage.style.width = Math.floor(W * scale) + "px";
+    stage.style.height = Math.floor(H * scale) + "px";
+  }
+  window.addEventListener("resize", fit);
+  window.addEventListener("orientationchange", fit);
+  fit();
+
+  function toGame(e) {
+    var rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) / rect.width * W,
+      y: (e.clientY - rect.top) / rect.height * H
+    };
+  }
+  function onPointer(type) {
+    return function (e) {
+      e.preventDefault();
+      pointerGame(type, toGame(e), "detail");
+    };
+  }
+  canvas.addEventListener("pointerdown", onPointer("pointerdown"), { passive: false });
+  canvas.addEventListener("pointermove", onPointer("pointermove"), { passive: false });
+  canvas.addEventListener("pointerup", onPointer("pointerup"), { passive: false });
+  canvas.addEventListener("pointercancel", onPointer("pointercancel"), { passive: false });
+  canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+  document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+
+  // Blessing panel (DOM overlay): presets + custom text (Telegram allows typing)
+  var panel = document.getElementById("panel");
+  var chips = document.getElementById("chips");
+  var input = document.getElementById("customText");
+  function closePanel() {
+    panel.classList.remove("open");
+    panelOpen = false;
+  }
+  window.__openBlessingPanel = function () { panel.classList.add("open"); };
+  BLESSINGS.forEach(function (text) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip" + (text === selectedBlessing ? " sel" : "");
+    btn.textContent = text;
+    btn.addEventListener("click", function () {
+      selectedBlessing = text;
+      Array.prototype.forEach.call(chips.children, function (c) { c.classList.remove("sel"); });
+      btn.classList.add("sel");
+      closePanel();
+      audioUnlocked = true;
+      guideVisible = false;
+      launch(360, 270, 1.5, selectedBlessing);
+    });
+    chips.appendChild(btn);
+  });
+  document.getElementById("launchCustom").addEventListener("click", function () {
+    var text = (input.value || "").trim().slice(0, 8);
+    if (!text) { input.focus(); return; }
+    selectedBlessing = text;
+    closePanel();
+    audioUnlocked = true;
+    guideVisible = false;
+    launch(360, 270, 1.5, text);
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") document.getElementById("launchCustom").click();
+  });
+  document.getElementById("closePanel").addEventListener("click", closePanel);
+  panel.addEventListener("pointerdown", function (e) {
+    if (e.target === panel) closePanel();
+  });
+
+  var last = performance.now();
+  var running = true;
+  document.addEventListener("visibilitychange", function () {
+    running = !document.hidden;
+    last = performance.now();
+    if (!running) clearPointer();
+  });
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!running) { last = now; return; }
+    var dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    last = now;
+    updateGame(dt, "detail");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    renderGame(ctx, "detail");
+  }
+  requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>
