@@ -288,6 +288,60 @@ def main():
         check(f"{rel} no external urls", not re.search(r"https?://", page_html), "external url")
         check(f"{rel} no network calls", not re.search(r"fetch\(|XMLHttpRequest|WebSocket|sendBeacon", page_html), "network call")
         check(f"{rel} no secret-like keys", not re.search(r"sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]+|api[_-]?key\s*[:=]", page_html), "possible key")
+        check(f"{rel} links the games hub", 'href="../"' in page_html, "missing hub link")
+
+    # Free-to-paid funnel: seller tools, InvoiceLedger, Telegram bot, Gumroad, Fiverr and the games hub.
+    funnel_links = {
+        "seller-tools/index.html": (
+            "../tools/invoice-ledger/",
+            "https://t.me/invoice_excel_mini_bot",
+            "https://neomark7.gumroad.com/l/ecom-profit-kit",
+            "https://neomark7.gumroad.com/l/indie-builder-seller-bundle",
+            'data-cta="fiverr"', 'data-cta="gumroad"',
+            "Process invoices inside Telegram",
+        ),
+        "seller-tools/order-invoices.html": (
+            "../tools/invoice-ledger/",
+            "https://t.me/invoice_excel_mini_bot",
+            "https://neomark7.gumroad.com/l/orderdocs-csv-studio",
+            "https://www.fiverr.com/andystrat/convert-pdf-invoices-and-packing-lists-to-reconciled-excel",
+            "Process invoices inside Telegram",
+        ),
+        "tools/invoice-ledger/index.html": (
+            "https://t.me/invoice_excel_mini_bot",
+            "https://neomark7.gumroad.com/l/ecom-profit-kit",
+            "https://www.fiverr.com/andystrat/convert-pdf-invoices-and-packing-lists-to-reconciled-excel",
+            "Prefer Telegram? Try",
+        ),
+        "christmas/noel-paris/index.html": (
+            "https://andystark752.github.io/games/",
+            "https://t.me/xmas_fireworks_game_bot",
+        ),
+        "christmas/winter-letter/index.html": (
+            "https://andystark752.github.io/games/",
+            "https://t.me/xmas_fireworks_game_bot",
+        ),
+        "christmas/gesture-tree/index.html": (
+            "https://andystark752.github.io/games/",
+            "https://t.me/xmas_fireworks_game_bot",
+        ),
+    }
+    for rel, needles in funnel_links.items():
+        path = os.path.join(ROOT, rel)
+        check(f"{rel} exists", os.path.isfile(path))
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            page_html = fh.read()
+        for needle in needles:
+            check(f"{rel} funnel {needle}", needle in page_html, "missing funnel link")
+        check(f"{rel} no secret-like keys",
+              not re.search(r"sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]+|api[_-]?key\s*[:=]", page_html), "possible key")
+        for href in sorted(set(re.findall(r'href="(\.\.?/[^"#]*)"', page_html))):
+            target = os.path.normpath(os.path.join(ROOT, os.path.dirname(rel), href))
+            if href.endswith("/"):
+                target = os.path.join(target, "index.html")
+            check(f"{rel} relative link {href}", os.path.isfile(target), "missing target")
 
     # /games/ hub: every live game, bot and cross-link is wired; every thumbnail exists; no keys.
     hub_path = os.path.join(ROOT, "games", "index.html")

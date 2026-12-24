@@ -138,6 +138,20 @@ button { font-family: inherit; }
 .trust-row li { display: inline-flex; align-items: center; gap: 7px; }
 .trust-row .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald-2); }
 
+/* ---------------- Subtle funnel bar ---------------- */
+.funnel-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 6px 14px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 13px; color: var(--ink-2);
+}
+.funnel-bar a { color: var(--emerald); font-weight: 700; text-decoration: none; }
+.funnel-bar a:hover { text-decoration: underline; }
+.funnel-links { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; }
+
 .panel {
   background: var(--card);
   border: 1px solid var(--line);
