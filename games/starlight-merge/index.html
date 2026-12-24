@@ -13,6 +13,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='40%25' cy='30%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23fff6c4'/%3E%3Cstop offset='.55' stop-color='%23ffd166'/%3E%3Cstop offset='1' stop-color='%23c77d10'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230b1026'/%3E%3Cpath d='M32 8l6.4 14.4L53 24l-11 9.6L45.4 49 32 41.4 18.6 49 22 33.6 11 24l14.6-1.6z' fill='url(%23g)'/%3E%3C/svg%3E">
 <!-- Telegram Mini App SDK (only optional remote script; the game works without it in any browser) -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- AdsGram Rewarded Video SDK (optional: if blocked, the game still loads and ads report unavailable) -->
+<script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
 <style>
 /* =====================================================================
    Starlight Merge — mobile-first cozy night-sky UI
@@ -626,8 +628,17 @@ window.GAME_CONFIG = {
      state and the leaderboard runs as a local seeded preview board. */
   API_BASE: 'https://starlight-merge-api.andystark752.workers.dev',
 
-  /* Monetag Rewarded zone id (digits). When empty: "Watch Ad" runs an
-     honest simulated preview (clearly labelled) instead of a real ad. */
+  /* AdsGram Rewarded Video block id (string, as required by AdsGram SDK).
+     Priority 1: inside Telegram, "Watch Ad" shows a real AdsGram Rewarded
+     Video via window.Adsgram.init({ blockId }) and grants the reward only
+     after a completed view (res.done === true). Outside Telegram the game
+     keeps a clearly labelled simulated preview. */
+  ADSGRAM_BLOCK_ID: '67603',
+  ADSGRAM_SDK_URL: 'https://sad.adsgram.ai/js/sad.min.js',
+
+  /* Monetag Rewarded zone id (digits). Priority 2 fallback when AdsGram is
+     not configured. When both are empty: "Watch Ad" runs an honest simulated
+     preview (clearly labelled) instead of a real ad. */
   MONETAG_ZONE_ID: '',
   MONETAG_SDK_URL: 'https://al5sm.com/tag.min.js',
 
@@ -2164,6 +2175,174 @@ window.GAME_CONFIG = {
   })();
 
   /* ------------------------------------------------------------------
+     AdsgramRewarded adapter (priority 1)
+     ------------------------------------------------------------------
+     Official AdsGram Rewarded Video SDK (https://sad.adsgram.ai/js/sad.min.js)
+     is loaded in <head>; this adapter calls
+     `window.Adsgram.init({ blockId: String(GAME_CONFIG.ADSGRAM_BLOCK_ID) })`,
+     caches the controller, and `controller.show()`.
+
+     - `.show()` resolves with a result object on a completed view
+       (e.g. { done: true, description: '...' }). The reward is granted ONLY
+       on resolve, and never when `result.done === false` / `result.error === true`.
+     - `.show()` rejects (skipped ad, no fill, network error) -> no reward,
+       returns { ok:false, reason } so the UI can show a polite message.
+     ------------------------------------------------------------------ */
+  SM.AdsgramRewarded = (function () {
+    let controller = null;
+    let controllerBlock = '';
+    let loading = null;
+
+    function blockId() {
+      return String(CFG.ADSGRAM_BLOCK_ID || '').trim();
+    }
+
+    function isConfigured() {
+      return /^(int-)?\d{3,}$/.test(blockId());
+    }
+
+    function sdk() {
+      try {
+        return window.Adsgram && typeof window.Adsgram.init === 'function' ? window.Adsgram : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function isLoaded() {
+      return !!sdk();
+    }
+
+    /* Dynamically loads the SDK if the optional <head> script has not run
+       (slow network, blocked request, or a test harness that stubs it). */
+    function loadSdk() {
+      if (!isConfigured()) return Promise.resolve(false);
+      if (sdk()) return Promise.resolve(true);
+      if (loading) return loading;
+      loading = new Promise(function (resolve) {
+        let settled = false;
+        const finish = (ok) => {
+          if (settled) return;
+          settled = true;
+          resolve(ok);
+        };
+        try {
+          const s = document.createElement('script');
+          s.src = CFG.ADSGRAM_SDK_URL || 'https://sad.adsgram.ai/js/sad.min.js';
+          s.async = true;
+          s.setAttribute('data-adsgram-sdk', '1');
+          s.onload = () => finish(!!sdk());
+          s.onerror = () => finish(false);
+          (document.head || document.documentElement).appendChild(s);
+          setTimeout(() => finish(!!sdk()), 8000);
+        } catch (e) {
+          finish(false);
+        }
+      });
+      loading.then(function (ok) {
+        if (!ok) loading = null;
+      });
+      return loading;
+    }
+
+    /* One AdsGram controller per blockId, cached across ad requests. */
+    function getController() {
+      const id = blockId();
+      const api = sdk();
+      if (!api) return null;
+      if (controller && controllerBlock === id) return controller;
+      try {
+        controller = api.init({ blockId: id });
+        controllerBlock = id;
+        return controller;
+      } catch (e) {
+        controller = null;
+        controllerBlock = '';
+        return null;
+      }
+    }
+
+    /* Resolves { ok:true, mode:'adsgram' } ONLY when the ad was watched to
+       the end. Never grants on skip / error / missing SDK. */
+    async function showRewarded() {
+      if (!isConfigured()) return { ok: false, reason: 'not_configured' };
+      const loaded = await loadSdk();
+      const ctrl = getController();
+      if (!loaded || !ctrl || typeof ctrl.show !== 'function') return { ok: false, reason: 'sdk_unavailable' };
+      let res;
+      try {
+        res = await Promise.resolve(ctrl.show());
+      } catch (err) {
+        const detail = err && (err.description || err.message || '');
+        return { ok: false, reason: 'ad_error', detail: String(detail || '') };
+      }
+      if (res && res.done === false) return { ok: false, reason: 'ad_skipped', detail: res.description || '' };
+      if (res && res.error === true) return { ok: false, reason: 'ad_error', detail: res.description || '' };
+      return { ok: true, mode: 'adsgram', done: true };
+    }
+
+    return {
+      isConfigured: isConfigured,
+      isLoaded: isLoaded,
+      loadSdk: loadSdk,
+      showRewarded: showRewarded,
+      blockId: blockId,
+    };
+  })();
+
+  /* ------------------------------------------------------------------
+     RewardedAds facade: AdsGram (priority 1) -> Monetag (priority 2)
+     ------------------------------------------------------------------
+     - AdsGram plays real rewarded videos inside Telegram. Outside Telegram
+       AdsGram cannot serve ads (the SDK rejects without Telegram launch
+       params), so the UI keeps a clearly labelled local preview there.
+     - Monetag stays as the secondary fallback when ADSGRAM_BLOCK_ID is empty
+       and MONETAG_ZONE_ID is filled.
+     - Neither configured -> clearly labelled simulated preview.
+     ------------------------------------------------------------------ */
+  SM.RewardedAds = (function () {
+    function provider() {
+      if (SM.AdsgramRewarded.isConfigured()) return 'adsgram';
+      if (SM.MonetagRewarded.isConfigured()) return 'monetag';
+      return '';
+    }
+
+    function isConfigured() {
+      return provider() !== '';
+    }
+
+    /* True only when a real ad can actually play in the current context. */
+    function isLive() {
+      const p = provider();
+      if (p === 'adsgram') return SM.TG.isInTelegram();
+      if (p === 'monetag') return true;
+      return false;
+    }
+
+    function providerLabel() {
+      const p = provider();
+      if (p === 'adsgram') return 'AdsGram Rewarded';
+      if (p === 'monetag') return 'Monetag Rewarded';
+      return '';
+    }
+
+    async function showRewarded() {
+      const p = provider();
+      if (p === 'adsgram') return SM.AdsgramRewarded.showRewarded();
+      if (p === 'monetag') return SM.MonetagRewarded.showRewarded();
+      return { ok: false, reason: 'not_configured' };
+    }
+
+    return {
+      provider: provider,
+      isConfigured: isConfigured,
+      isLive: isLive,
+      providerLabel: providerLabel,
+      showRewarded: showRewarded,
+    };
+  })();
+
+  /* ------------------------------------------------------------------
      Telegram Stars shop client (XTR invoices)
      ------------------------------------------------------------------ */
   SM.Stars = (function () {
@@ -3303,9 +3482,17 @@ window.GAME_CONFIG = {
   /* ---------------- shop ---------------- */
   function shopBody() {
     const s = G.state;
-    const adsLive = SM.MonetagRewarded.isConfigured();
+    const adsLive = SM.RewardedAds.isLive();
+    const adsProvider = SM.RewardedAds.provider();
     const starsLive = SM.Stars.isLive();
     const canGem = s.gems >= CFG.GEM_REFILL_COST;
+    const adNote = adsProvider === 'adsgram'
+      ? (SM.TG.isInTelegram()
+          ? 'Rewarded video ad served through AdsGram (block ' + esc(SM.AdsgramRewarded.blockId()) + '). +' + CFG.ENERGY_AD_REWARD + ' Energy is granted only after the ad is watched to the end.'
+          : 'AdsGram Rewarded Video (block ' + esc(SM.AdsgramRewarded.blockId()) + ') plays inside Telegram. In this browser preview, Watch Ad opens a clearly labelled 3-second simulated preview.')
+      : adsProvider === 'monetag'
+          ? 'Rewarded ad served through Monetag (zone ' + esc(SM.MonetagRewarded.zone()) + ').'
+          : 'No rewarded ad provider is configured yet, so Watch Ad opens a clearly labelled 3-second simulated preview.';
     let html = '';
     html +=
       '<div class="shop-balance">' +
@@ -3316,17 +3503,13 @@ window.GAME_CONFIG = {
 
     html +=
       '<section class="shop-section">' +
-      '<div class="shop-sec-head"><h3>Free Energy</h3><span class="mode-chip' + (adsLive ? ' live' : '') + '">' + (adsLive ? 'Monetag Rewarded' : 'Preview · simulated') + '</span></div>' +
+      '<div class="shop-sec-head"><h3>Free Energy</h3><span class="mode-chip' + (adsLive ? ' live' : '') + '">' + (adsLive ? SM.RewardedAds.providerLabel() : 'Preview · simulated') + '</span></div>' +
       '<div class="shop-card">' +
       '<span class="shop-ic ad-ic">' + Icons.play + '</span>' +
       '<div class="shop-info"><b>Watch Ad</b><small>+' + CFG.ENERGY_AD_REWARD + ' Energy · instantly</small></div>' +
       '<button class="btn btn-primary btn-sm" type="button" data-action="watch-ad" data-testid="watch-ad">Watch +' + CFG.ENERGY_AD_REWARD + '</button>' +
       '</div>' +
-      '<p class="shop-note">' +
-      (adsLive
-        ? 'Rewarded ad served through Monetag (zone ' + esc(SM.MonetagRewarded.zone()) + ').'
-        : 'Monetag Zone ID is not configured yet, so Watch Ad opens a clearly labelled 3-second simulated preview. Set <code>GAME_CONFIG.MONETAG_ZONE_ID</code> to go live.') +
-      '</p>' +
+      '<p class="shop-note">' + adNote + '</p>' +
       '</section>';
 
     html +=
@@ -3364,13 +3547,16 @@ window.GAME_CONFIG = {
 
   /* ---------------- simulated ad preview ---------------- */
   function adPreviewHtml() {
+    const explain = SM.RewardedAds.provider() === 'adsgram'
+      ? 'AdsGram Rewarded Video (block ' + esc(SM.AdsgramRewarded.blockId()) + ') plays inside Telegram. This browser preview is a clearly labelled 3-second simulated ad and grants +' + CFG.ENERGY_AD_REWARD + ' Energy.'
+      : 'No rewarded ad provider is configured for this session, so this is a clearly labelled 3-second simulated preview.';
     return (
       '<div class="modal-backdrop ad-backdrop" data-modal="ad">' +
       '<div class="ad-card" role="dialog" aria-modal="true" aria-label="Simulated rewarded ad preview" tabindex="-1">' +
       '<span class="ad-badge">PREVIEW · SIMULATED AD</span>' +
       '<div class="ad-visual"><span class="ad-ring"></span>' + Icons.play + '</div>' +
       '<h3>Rewarded Ad Preview</h3>' +
-      '<p>Monetag Zone ID is not configured, so this is a 3-second simulated preview. Live mode calls <code>window.show_&lt;zone&gt;()</code> through the Monetag SDK.</p>' +
+      '<p>' + explain + '</p>' +
       '<div class="ad-progress"><span id="adBar"></span></div>' +
       '<div class="ad-count" id="adCount">Reward in 3s…</div>' +
       '<button class="btn btn-ghost btn-sm" type="button" data-action="ad-cancel" data-testid="ad-cancel">Cancel</button>' +
@@ -3433,12 +3619,19 @@ window.GAME_CONFIG = {
   }
 
   async function handleWatchAd() {
-    if (!SM.MonetagRewarded.isConfigured()) {
+    const provider = SM.RewardedAds.provider();
+    if (!provider) {
+      startAdPreview('shop');
+      return;
+    }
+    if (provider === 'adsgram' && !SM.TG.isInTelegram()) {
+      /* AdsGram only serves real ads inside Telegram; keep the clearly
+         labelled local preview when the game is opened in a browser. */
       startAdPreview('shop');
       return;
     }
     toast('Loading rewarded ad…');
-    const res = await SM.MonetagRewarded.showRewarded();
+    const res = await SM.RewardedAds.showRewarded();
     if (res.ok) {
       const gained = G.addEnergy(CFG.ENERGY_AD_REWARD, CFG.ENERGY_BONUS_CAP);
       G.state.stats.adsWatched = (G.state.stats.adsWatched || 0) + 1;
@@ -3451,7 +3644,8 @@ window.GAME_CONFIG = {
     } else if (res.reason === 'not_configured') {
       startAdPreview('shop');
     } else {
-      toast('Ad unavailable right now — try again shortly', 'warn');
+      /* Skipped, error or no fill inside Telegram: never fake-grant the reward. */
+      toast(res.reason === 'ad_skipped' ? 'Ad not completed — no reward' : 'Ad unavailable right now — try again in a moment', 'warn');
       SM.Audio.play('fail');
     }
   }
@@ -3695,14 +3889,21 @@ window.GAME_CONFIG = {
     const p = G.getPlayer();
     const tgStatus = SM.TG.isInTelegram() ? 'Connected · ' + esc(p.name) : 'Browser guest mode';
     const apiStatus = SM.Stars.isLive() ? 'Live · ' + esc(SM.Stars.apiBase()) : 'Demo (API_BASE empty)';
-    const adStatus = SM.MonetagRewarded.isConfigured() ? 'Live · zone ' + esc(SM.MonetagRewarded.zone()) : 'Preview (simulated)';
+    const adsProvider = SM.RewardedAds.provider();
+    const adStatus = adsProvider === 'adsgram'
+      ? (SM.TG.isInTelegram()
+          ? 'Live · AdsGram block ' + esc(SM.AdsgramRewarded.blockId())
+          : 'AdsGram ' + esc(SM.AdsgramRewarded.blockId()) + ' · Telegram only')
+      : adsProvider === 'monetag'
+          ? 'Live · Monetag zone ' + esc(SM.MonetagRewarded.zone())
+          : 'Preview (simulated)';
     return (
       '<div class="setting-row"><div>Sound effects<small>Web Audio synthesized SFX</small></div>' +
       '<button class="switch" type="button" role="switch" aria-checked="' + (s.settings.sound ? 'true' : 'false') + '" aria-label="Sound effects" data-action="toggle-sound"></button></div>' +
       '<div class="status-grid">' +
       statusRow('Telegram Mini App', tgStatus, SM.TG.isInTelegram()) +
       statusRow('Stars backend', apiStatus, SM.Stars.isLive()) +
-      statusRow('Rewarded ads', adStatus, SM.MonetagRewarded.isConfigured()) +
+      statusRow('Rewarded ads', adStatus, SM.RewardedAds.isLive()) +
       statusRow('Leaderboard', SM.Leaderboard.isLive() ? 'Synced weekly' : 'Seeded local preview', SM.Leaderboard.isLive()) +
       '</div>' +
       '<button class="btn btn-ghost btn-block" type="button" data-action="open-help">' + Icons.info + ' How to play</button>' +
@@ -3835,7 +4036,9 @@ window.GAME_CONFIG = {
     G: SM.Game,
     UI: SM.UI,
     TG: SM.TG,
-    Ads: SM.MonetagRewarded,
+    Ads: SM.RewardedAds,
+    Adsgram: SM.AdsgramRewarded,
+    Monetag: SM.MonetagRewarded,
     Stars: SM.Stars,
     Leaderboard: SM.Leaderboard,
     Items: SM.Items,
