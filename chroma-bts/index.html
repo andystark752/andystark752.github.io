@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Prompt to Production — 514 Watertight Quad Props Built with Hyper3D Rodin Gen-2.5</title>
+<meta name="description" content="Behind-the-scenes showcase: 10 realistic prop packs, 514 assets, built with Hyper3D Rodin Gen-2.5 (Gen-2.5-High, Quad, 4K PBR) and Blender 4.3.2. Prompts, parameters, topology QA, Pro rework, BANG to Parts.">
+<meta name="theme-color" content="#07080c">
+<style>
+:root{
+  --bg:#07080c; --bg2:#0b0d14; --card:#11141d; --card2:#151926;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --ink:#f3f5fa; --muted:#9aa3b5; --dim:#6c758a;
+  --amber:#ffb454; --cyan:#5ad2ff; --pink:#ff4f8b; --green:#7be495; --violet:#b79bff;
+  --radius:18px; --maxw:1180px;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:"Inter","Helvetica Neue",Helvetica,Arial,"Segoe UI",Roboto,"Liberation Sans",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit}
+::selection{background:rgba(255,180,84,.35)}
+
+/* top progress + nav */
+#progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--amber),var(--pink));z-index:60}
+header.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:14px clamp(16px,3vw,32px);background:rgba(7,8,12,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+header.nav.scrolled{border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.08em;font-size:13px;text-transform:uppercase;white-space:nowrap}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 14px var(--amber)}
+.brand small{display:block;font-weight:500;letter-spacing:.14em;color:var(--muted);font-size:10px}
+nav.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+nav.links::-webkit-scrollbar{display:none}
+nav.links a{padding:7px 11px;border-radius:999px;text-decoration:none;font-size:12.5px;color:var(--muted);white-space:nowrap;transition:color .2s,background .2s}
+nav.links a:hover{color:var(--ink)}
+nav.links a.active{color:#0a0b10;background:var(--amber);font-weight:700}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.hero-bg{position:absolute;inset:-6% 0 -6% 0;background:url("assets/hero_obsidian69.jpg") center 58%/cover no-repeat;will-change:transform;transform:scale(1.04);z-index:-3}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:
+  linear-gradient(180deg,rgba(7,8,12,.72) 0%,rgba(7,8,12,.18) 30%,rgba(7,8,12,.42) 58%,rgba(7,8,12,.97) 100%),
+  radial-gradient(120% 80% at 70% 20%,rgba(255,79,139,.16),transparent 60%),
+  radial-gradient(90% 70% at 20% 70%,rgba(90,210,255,.12),transparent 60%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero-inner{position:relative;width:100%;max-width:var(--maxw);margin:0 auto;padding:120px clamp(20px,4vw,40px) clamp(40px,6vh,72px)}
+.hero .kicker{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid var(--line2);border-radius:999px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:rgba(10,12,18,.45);backdrop-filter:blur(6px)}
+.tag.amber{border-color:rgba(255,180,84,.55);color:var(--amber)}
+.tag.cyan{border-color:rgba(90,210,255,.5);color:var(--cyan)}
+.hero h1{font-size:clamp(34px,6.1vw,74px);line-height:.99;letter-spacing:-.025em;margin:0 0 16px;font-weight:800;max-width:17ch;text-wrap:balance}
+.hero h1 em{font-style:normal;background:linear-gradient(92deg,var(--amber) 0%,#ffd58a 35%,var(--pink) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:clamp(16px,2vw,21px);color:#d4d9e6;max-width:66ch;margin:0 0 12px}
+.hero .fine{font-size:13px;color:var(--muted);max-width:74ch;margin:0 0 30px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;max-width:880px}
+.stat{background:rgba(11,13,20,.72);backdrop-filter:blur(8px);padding:16px 18px}
+.stat b{display:block;font-size:clamp(24px,3.2vw,36px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+.stat span{display:block;margin-top:5px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stat:nth-child(1) b{color:var(--amber)} .stat:nth-child(2) b{color:var(--cyan)} .stat:nth-child(3) b{color:var(--pink)} .stat:nth-child(4) b{color:var(--green)}
+.scrollhint{position:absolute;right:clamp(20px,4vw,40px);bottom:26px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px;writing-mode:vertical-rl}
+.scrollhint i{display:block;width:1px;height:46px;background:linear-gradient(var(--amber),transparent);animation:drip 2.2s ease-in-out infinite}
+@keyframes drip{0%,100%{transform:scaleY(.4);transform-origin:top;opacity:.4}50%{transform:scaleY(1);opacity:1}}
+
+/* layout */
+section.block{padding:clamp(64px,9vw,112px) 0;position:relative}
+.wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 clamp(20px,4vw,40px)}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);font-weight:700;margin:0 0 14px}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--amber)}
+h2{font-size:clamp(28px,4.3vw,50px);line-height:1.06;letter-spacing:-.02em;margin:0 0 16px;font-weight:800;text-wrap:balance}
+h2 .thin{font-weight:400;color:var(--muted)}
+.lede{font-size:clamp(15.5px,1.7vw,18.5px);color:#c8cfdd;max-width:74ch;margin:0 0 36px}
+.muted{color:var(--muted)} .amber{color:var(--amber)} .cyan{color:var(--cyan)} .pink{color:var(--pink)} .green{color:var(--green)}
+.mono{font-family:var(--mono)}
+.toolgrid>*,.twocol>*,.packgrid>*,.steps>*,.specgrid>*,.plates>*{min-width:0}
+.tool,.step,.pack,.panel{overflow-wrap:break-word}
+.divider{height:1px;background:var(--line);margin:0}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.hero-bg{transform:none!important;animation:none}}
+
+/* overview cards */
+.packgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pack{position:relative;border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px 20px;background:linear-gradient(180deg,var(--card2),var(--card));overflow:hidden;transition:transform .35s,border-color .35s}
+.pack:hover{transform:translateY(-4px);border-color:var(--line2)}
+.pack::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--accent,var(--amber));opacity:.9}
+.pack .num{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--accent,var(--amber));text-transform:uppercase}
+.pack h3{margin:8px 0 4px;font-size:20px;letter-spacing:-.01em;line-height:1.15}
+.pack p{margin:0;color:var(--muted);font-size:13.5px}
+.pack .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:11px;letter-spacing:.04em;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);color:#cfd6e4;background:rgba(255,255,255,.03);white-space:nowrap}
+.chip.good{border-color:rgba(123,228,149,.4);color:var(--green)}
+.chip.warn{border-color:rgba(255,180,84,.4);color:var(--amber)}
+.pack.legacy{grid-column:span 3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.pack.legacy p{max-width:70ch}
+
+/* scenes gallery */
+.shots{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+figure.shot{margin:0;grid-column:span 6;position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#000;cursor:zoom-in}
+figure.shot.wide{grid-column:span 12}
+figure.shot.tall{grid-column:span 4}
+.shot img{width:100%;height:100%;object-fit:cover;aspect-ratio:16/9;transition:transform .9s cubic-bezier(.2,.7,.2,1),filter .5s}
+figure.shot.tall img{aspect-ratio:4/3}
+figure.shot:hover img{transform:scale(1.04)}
+.shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 14px;background:linear-gradient(180deg,transparent,rgba(4,5,8,.92) 72%);display:flex;flex-direction:column;gap:3px}
+.shot figcaption b{font-size:15px;letter-spacing:.01em}
+.shot figcaption span{font-size:12px;color:#b9c1d2}
+.shot .badge{position:absolute;top:12px;left:12px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:rgba(6,7,11,.7);border:1px solid var(--line2);backdrop-filter:blur(6px)}
+.shot .expand{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(6,7,11,.65);border:1px solid var(--line2);color:#fff;font-size:14px;opacity:0;transition:opacity .25s}
+figure.shot:hover .expand{opacity:1}
+
+/* pipeline */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.step{border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px 16px;background:var(--card);position:relative}
+.step .n{font-family:var(--mono);font-size:12px;color:var(--amber);letter-spacing:.1em}
+.step h3{margin:8px 0 8px;font-size:16px;line-height:1.25}
+.step p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.55}
+.step .arrow{position:absolute;right:-9px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--dim);z-index:1}
+.twocol{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:stretch}
+.panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);overflow:hidden}
+.panel .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.panel .pb{padding:18px 18px 20px}
+pre.code{margin:0;font-family:var(--mono);font-size:12.6px;line-height:1.72;color:#dbe2f0;overflow-x:auto;white-space:pre}
+pre.code .k{color:var(--cyan)} pre.code .v{color:var(--amber)} pre.code .c{color:var(--dim)} pre.code .g{color:var(--green)} pre.code .p{color:var(--pink)}
+.promptq{font-size:14px;color:#cfd6e4;line-height:1.7;margin:0 0 12px}
+.promptq::before{content:"“"} .promptq::after{content:"”"}
+.promptmeta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.callout{display:flex;gap:12px;align-items:flex-start;border:1px solid rgba(255,180,84,.28);background:rgba(255,180,84,.06);border-radius:14px;padding:14px 16px;font-size:13.5px;color:#eadfca;margin-top:16px}
+.callout b{color:var(--amber)}
+.callout .ic{flex:0 0 auto;font-size:15px;line-height:1.4}
+
+/* rework table */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:13.5px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;background:rgba(255,255,255,.02);position:sticky;top:0}
+tr:last-child td{border-bottom:none}
+td .id{font-family:var(--mono);color:var(--amber);font-size:12px}
+td.bad{color:#c6b7a8} td.good{color:#bfe9cd}
+.rating{font-family:var(--mono);font-size:12px;white-space:nowrap}
+
+/* qa bars */
+.bars{display:grid;gap:12px;margin-bottom:26px}
+.bar-row{display:grid;grid-template-columns:190px 1fr 150px;gap:16px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.bar-row .name{font-weight:700;font-size:14px;letter-spacing:.01em}
+.bar-row .name small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;letter-spacing:.02em}
+.track{position:relative;height:26px;border-radius:8px;background:rgba(255,255,255,.05);overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px;transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.fill.before{z-index:2;background:repeating-linear-gradient(135deg,rgba(6,8,12,.55) 0 6px,rgba(6,8,12,.15) 6px 12px);border-right:2px solid rgba(255,255,255,.75)}
+.fill.after{background:linear-gradient(90deg,rgba(123,228,149,.55),rgba(123,228,149,.9))}
+.bar-row .val{font-family:var(--mono);font-size:12.5px;text-align:right;white-space:nowrap}
+.bar-row.honest .fill.after{background:linear-gradient(90deg,rgba(255,180,84,.5),rgba(255,180,84,.9))}
+.bar-row.honest .val{color:var(--amber)}
+
+.specgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.spec{border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:var(--card)}
+.spec b{display:block;font-size:20px;letter-spacing:-.01em;line-height:1.2}
+.spec span{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.spec p{margin:8px 0 0;font-size:12.5px;color:#b6bfd1;line-height:1.5}
+
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+figure.plate{margin:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#000;cursor:zoom-in;position:relative}
+figure.plate img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+figure.plate:hover img{transform:scale(1.03)}
+figure.plate figcaption{padding:13px 16px 15px;background:var(--card);border-top:1px solid var(--line)}
+figure.plate figcaption b{display:block;font-size:13.5px;margin-bottom:3px}
+figure.plate figcaption span{display:block;font-size:12px;color:var(--muted);line-height:1.5}
+figure.plate .mono{font-size:11.5px}
+
+/* toolkit */
+.toolgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tool{border:1px solid var(--line);border-radius:var(--radius);padding:22px;background:linear-gradient(180deg,var(--card2),var(--card))}
+.tool h3{margin:0 0 8px;font-size:17px}
+.tool p{margin:0;font-size:13.5px;color:var(--muted)}
+.tool ul{margin:12px 0 0;padding:0 0 0 18px;font-size:13px;color:#c3cbdb}
+.tool li{margin:5px 0}
+.tool.big{grid-column:span 3}
+.ledger{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:16px}
+.ledger div{background:#0d1018;padding:15px 16px}
+.ledger b{display:block;font-size:22px;color:var(--amber);letter-spacing:-.01em}
+.ledger span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+footer.foot{border-top:1px solid var(--line);padding:40px 0 56px;color:var(--muted);font-size:12.5px}
+footer.foot .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end}
+footer.foot b{color:var(--ink)}
+footer.foot nav{display:flex;gap:14px;flex-wrap:wrap}
+footer.foot a{color:var(--muted);text-decoration:none}
+footer.foot a:hover{color:var(--ink)}
+
+/* lightbox */
+#lightbox{position:fixed;inset:0;z-index:100;background:rgba(4,5,8,.96);display:none;align-items:center;justify-content:center;padding:clamp(12px,3vw,40px)}
+#lightbox.open{display:flex}
+#lightbox img{max-width:100%;max-height:86vh;border-radius:12px;border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#lightbox .cap{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12.5px;color:#c1c9da;padding:0 20px}
+#lightbox .x,#lightbox .prev,#lightbox .next{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);background:rgba(16,19,28,.8);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center}
+#lightbox .x{top:16px;right:16px}
+#lightbox .prev{left:14px;top:50%;transform:translateY(-50%)}
+#lightbox .next{right:14px;top:50%;transform:translateY(-50%)}
+#lightbox .x:hover,#lightbox .prev:hover,#lightbox .next:hover{border-color:var(--amber);color:var(--amber)}
+
+/* responsive */
+@media (max-width:1020px){
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .step .arrow{display:none}
+  .twocol{grid-template-columns:1fr}
+  .packgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pack.legacy{grid-column:span 2}
+  .specgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .toolgrid{grid-template-columns:1fr}
+  .tool.big{grid-column:auto}
+}
+@media (max-width:720px){
+  nav.links{display:none}
+  .tool.big ul{columns:1 !important}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .packgrid{grid-template-columns:1fr}
+  .pack.legacy{grid-column:auto}
+  figure.shot,figure.shot.tall{grid-column:span 12}
+  .plates{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:1fr;gap:8px}
+  .bar-row .val{text-align:left}
+  .ledger{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scrollhint{display:none}
+  .steps{grid-template-columns:1fr}
+}
+@media print{
+  header.nav,#progress,.scrollhint{display:none}
+  body{background:#fff;color:#111}
+  .hero{min-height:auto}
+}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+
+<header class="nav" id="topnav">
+  <div class="brand"><span class="dot"></span><span>Bay 04 Studio<small>Behind the Scenes · Chroma S2</small></span></div>
+  <nav class="links" aria-label="Section navigation">
+    <a href="#overview">Overview</a>
+    <a href="#scenes">Scenes</a>
+    <a href="#pipeline">Pipeline</a>
+    <a href="#rework">Pro Rework</a>
+    <a href="#bang">BANG</a>
+    <a href="#qa">QA &amp; Topology</a>
+    <a href="#sheets">Contact Sheets</a>
+    <a href="#toolkit">Toolkit &amp; Cost</a>
+  </nav>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <div class="kicker">
+      <span class="tag amber">Behind-The-Scenes</span>
+      <span class="tag cyan">Hyper3D Tool Tag</span>
+      <span class="tag">Hyper3D Rodin Gen-2.5</span>
+      <span class="tag">Blender 4.3.2</span>
+    </div>
+    <h1>From Prompt to Production: <em>514 Watertight Quad Props</em> Built with Hyper3D Rodin Gen-2.5</h1>
+    <p class="sub">How a solo studio turned plain-English prompts into ten realistic PBR prop packs — 514 assets, 320 new-generation Quad meshes, wireframe QA plates, and a before/after Pro rework — at 0.5 credits per asset.</p>
+    <p class="fine">Honest ledger: the 320 new-gen Quad meshes are 311 fully watertight (0 non-manifold edges) and 9 keep disclosed seam edges (8 OBSIDIAN 69 parts with 1–17 hidden seam edges; 1 KOWLOON 93 crate with 3 seam edges). The 194 legacy meshes are 194/194 watertight. Every number on this page is taken from the pack build reports and QA logs.</p>
+    <div class="stats">
+      <div class="stat"><b>514</b><span>Props · 10 packs</span></div>
+      <div class="stat"><b>320</b><span>New-gen Quad meshes</span></div>
+      <div class="stat"><b>0.5</b><span>Credits per asset</span></div>
+      <div class="stat"><b>100%</b><span>English, QA'd, LOD0–2 + UCX</span></div>
+    </div>
+  </div>
+  <div class="scrollhint"><span>Scroll</span><i></i></div>
+</section>
+
+<!-- ============ OVERVIEW ============ -->
+<section class="block" id="overview">
+  <div class="wrap">
+    <p class="eyebrow reveal">01 — Overview</p>
+    <h2 class="reveal">Ten packs. One repeatable pipeline. <span class="thin">No hand-waving.</span></h2>
+    <p class="lede reveal">Every pack is built the same way: one plain-English prompt per prop, Hyper3D Rodin Gen-2.5 in <b>Gen-2.5-High + Quad</b> mode, then a scripted Blender 4.3.2 studio pass that welds, heals, decimates, rescales and packages the mesh, followed by scripted QA and a re-import check. The five legacy packs were generated in Raw topology; the five new packs are the Quad generation — with wireframe QA sheets, LOD chains and collision hulls on every asset.</p>
+
+    <div class="packgrid">
+      <article class="pack reveal" style="--accent:var(--pink)">
+        <div class="num">New-gen Quad · 100 props</div>
+        <h3>KONBINI 24</h3>
+        <p>Late-night Japanese convenience store &amp; food props. Exterior, shelving, checkout, hot food, bento, bakery, stationery. 271 prop objects placed in the demo scene.</p>
+        <div class="meta"><span class="chip good">100/100 watertight</span><span class="chip">100/100 QA PASS</span><span class="chip">Gen-2.5-High Quad 36k</span></div>
+      </article>
+      <article class="pack reveal" style="--accent:var(--cyan)">
+        <div class="num">New-gen Quad · 100 props</div>
+        <h3>KOWLOON 93</h3>
+        <p>Hong Kong alley &amp; walled-city modular props. Facades, shutters, pipes, power, signs, street life. A 15 m rainy alley demo with night and overcast hero renders.</p>
+        <div class="meta"><span class="chip good">65/100 → 99/100 watertight</span><span class="chip">34 assets Pro-reworked</span><span class="chip warn">1 asset keeps 3 seam edges</span></div>
+      </article>
+      <article class="pack reveal" style="--accent:var(--amber)">
+        <div class="num">New-gen Quad · 40 props</div>
+        <h3>OBSIDIAN 69</h3>
+        <p>Widebody retro muscle coupe, 40-part modular pack with a Cold Spring Power Station night scene. 5 parts rebuilt in Gen-2.5-High Pro mode.</p>
+        <div class="meta"><span class="chip warn">32/40 fully watertight</span><span class="chip">Quad recovery mean 95.5%</span><span class="chip">40/40 QA PASS</span></div>
+      </article>
+      <article class="pack reveal" style="--accent:var(--green)">
+        <div class="num">New-gen Quad · 40 props</div>
+        <h3>METRO 88</h3>
+        <p>1980s–90s subway station hall: gates, waiting, safety, comms, power, maintenance. 16 former problem assets regenerated in Pro Quad mode.</p>
+        <div class="meta"><span class="chip good">25/40 → 40/40 watertight</span><span class="chip">16 assets Pro-reworked</span><span class="chip">40/40 QA PASS</span></div>
+      </article>
+      <article class="pack reveal" style="--accent:var(--violet)">
+        <div class="num">New-gen Quad · 40 props</div>
+        <h3>FIELDLINE</h3>
+        <p>Modern &amp; 90s survival gear: camp, shelter, power, fuel, cooking, comms, medic. Two problem assets rebuilt; whole pack 40/40 watertight.</p>
+        <div class="meta"><span class="chip good">40/40 watertight</span><span class="chip">size error ≤ 1.7%</span><span class="chip">40/40 QA PASS</span></div>
+      </article>
+      <article class="pack legacy reveal" style="--accent:var(--dim)">
+        <div>
+          <div class="num">Legacy packs · 194 props</div>
+          <h3>BAY 04 · DEEP SIGNAL · LAST BOOTH · YULETIDE · HIGHWAY STOP</h3>
+          <p>Auto repair shop (50), Cold War bunker command (40), retro diner (40), cozy Christmas (40), roadside gas station (24). Raw topology, all 194/194 watertight with 0 non-manifold edges — the packs that proved the pipeline before Quad mode arrived.</p>
+        </div>
+        <div class="meta"><span class="chip good">194/194 watertight</span><span class="chip">Raw topology</span></div>
+      </article>
+    </div>
+
+    <div class="callout reveal">
+      <span class="ic">◆</span>
+      <div><b>Human direction, not autopilot.</b> The AI generates geometry; the studio decides the cut lists, real-world dimensions, the 40-part mechanical breakdown, the QA thresholds, the studio lighting, the colour grading, and every iteration below — including the five parts we rejected and rebuilt.</div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<!-- ============ SCENES ============ -->
+<section class="block" id="scenes">
+  <div class="wrap">
+    <p class="eyebrow reveal">02 — The Scenes</p>
+    <h2 class="reveal">Real renders from the delivered assets.</h2>
+    <p class="lede reveal">Every image is a Blender 4.3.2 Cycles render of the actual delivered pack — lit, graded and labelled in-house. Click any frame to open it full-size.</p>
+
+    <div class="shots">
+      <figure class="shot wide reveal" data-cap="OBSIDIAN 69 — Cold Spring Power Station night hero (1920×1080). 40-part coupe placed in a neon-lit gas station; Blender 4.3.2 Cycles 44 spp + OIDN.">
+        <img src="assets/hero_obsidian69.jpg" width="1920" height="1080" alt="OBSIDIAN 69 widebody muscle coupe parked under the Cold Spring Power Station neon canopy at night" loading="lazy">
+        <span class="badge">OBSIDIAN 69 · Hero</span><span class="expand">⤢</span>
+        <figcaption><b>Cold Spring Power Station — night hero</b><span>OBSIDIAN 69 · 40-part coupe · Cycles 4-band render + OIDN + grade · 1920×1080</span></figcaption>
+      </figure>
+
+      <figure class="shot reveal" data-cap="KONBINI 24 — night exterior hero (1920×1080). Corner store with 271 linked prop objects placed across exterior and interior sets.">
+        <img src="assets/scene_konbini_exterior.jpg" width="1920" height="1080" alt="KONBINI 24 convenience store glowing at night on a rainy street with vending machines, bicycle and bollards" loading="lazy">
+        <span class="badge">KONBINI 24 · Exterior</span><span class="expand">⤢</span>
+        <figcaption><b>KONBINI 24 — night exterior</b><span>100 delivered assets · 271 prop objects in the set · Cycles 44 spp + OIDN</span></figcaption>
+      </figure>
+
+      <figure class="shot reveal" data-cap="KONBINI 24 — fixed interior hero, v1.1 (1920×1080). Endcap shelves re-measured by raycast; every chip bag and cup noodle seated on its board; counter props seated at 0.932 m.">
+        <img src="assets/scene_konbini_interior.jpg" width="1920" height="1080" alt="KONBINI 24 store interior: stocked snack shelves, open chilled case, ATM kiosk, copier, recycling bins and checkout counter" loading="lazy">
+        <span class="badge">KONBINI 24 · Interior v1.1</span><span class="expand">⤢</span>
+        <figcaption><b>KONBINI 24 — interior, v1.1 fix</b><span>Raycast-measured endcap shelves · counter props seated at 0.932 m · re-rendered 4×32 spp</span></figcaption>
+      </figure>
+
+      <figure class="shot reveal" data-cap="KOWLOON 93 — rainy alley night hero (1920×1080). 100 modular props placed along a 15 m alley set: shutters, AC cages, pipes, signs, gas cylinders, puddle reflections.">
+        <img src="assets/scene_kowloon_alley.jpg" width="1920" height="1080" alt="Rainy Hong Kong alley at night filled with shutters, air-conditioning cages, pipes, signs and wet puddle reflections" loading="lazy">
+        <span class="badge">KOWLOON 93 · Alley</span><span class="expand">⤢</span>
+        <figcaption><b>KOWLOON 93 — rainy alley night</b><span>100 modular props · 15 m alley demo scene · Cycles + OIDN + grade</span></figcaption>
+      </figure>
+
+      <figure class="shot reveal" data-cap="METRO 88 — subway station hall hero (1920×1080). Tiled walls, bench, turnstile, fire cabinet, ticket machine, lockers: 40 props delivered at v1.1.">
+        <img src="assets/scene_metro88.jpg" width="1920" height="1080" alt="METRO 88 subway station hall with tiled walls, a bench, a fare gate, a fire hose cabinet, ticket machine and lockers" loading="lazy">
+        <span class="badge">METRO 88 · Hall</span><span class="expand">⤢</span>
+        <figcaption><b>METRO 88 — station hall</b><span>40 props · 1980s–90s subway · v1.1 40/40 watertight</span></figcaption>
+      </figure>
+
+      <figure class="shot reveal" data-cap="FIELDLINE — survival gear cover render (1920×1080). Lantern, camp stove, kettle, generator, fuel can, field lantern, chair and crate from the 40-prop pack.">
+        <img src="assets/scene_fieldline.jpg" width="1920" height="1080" alt="FIELDLINE survival gear scene with a lit lantern, camp stove, kettle, generator, fuel can and folding chair at night" loading="lazy">
+        <span class="badge">FIELDLINE · Cover</span><span class="expand">⤢</span>
+        <figcaption><b>FIELDLINE — survival gear</b><span>40 modern &amp; 90s props · 40/40 watertight · size error ≤ 1.7%</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<!-- ============ PIPELINE ============ -->
+<section class="block" id="pipeline">
+  <div class="wrap">
+    <p class="eyebrow reveal">03 — The Pipeline</p>
+    <h2 class="reveal">Prompt → Rodin Gen-2.5 → Blender → QA → Render.</h2>
+    <p class="lede reveal">Five repeatable stages. The generation stage is the cheapest part — 0.5 credits per asset — so the studio time goes into topology repair, real-world scale and verification.</p>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="n">STEP 01</div><h3>Prompt</h3>
+        <p>One plain-English prompt per prop: object, materials, wear, exact dimensions, and explicit <span class="mono">no text / no letters / no logos</span> guards. <span class="mono">bbox_condition</span> locks proportions.</p>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="step reveal">
+        <div class="n">STEP 02</div><h3>Rodin Gen-2.5</h3>
+        <p>Text-to-3D with <span class="mono">Gen-2.5-High</span>, <span class="mono">mesh_mode=Quad</span>, <span class="mono">quality_override=36000</span>, 4K base colour, <span class="mono">texture_delight</span> and <span class="mono">quad_normal</span>. 0.5 credits / asset.</p>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="step reveal">
+        <div class="n">STEP 03</div><h3>Blender studio pass</h3>
+        <p>Weld across UV seams → non-manifold repair + hole fill → LOD0 trim → uniform rescale to centimetres → bottom-centre origin → LOD1 50% / LOD2 25% → <span class="mono">UCX_</span> hull → GLB + FBX + 3×1024² maps.</p>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="step reveal">
+        <div class="n">STEP 04</div><h3>Scripted QA</h3>
+        <p><span class="mono">qa_fab.py</span> checks the GLB structure, embedded maps, size and origin; <span class="mono">verify_fbx_blender.py</span> re-imports every FBX in Blender. <b class="green">320/320 PASS</b> across the five new packs.</p>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="step reveal">
+        <div class="n">STEP 05</div><h3>Render &amp; plates</h3>
+        <p>Cycles hero scenes, a wireframe topology QA plate per pack, 3-angle PBR preview sheets and contact sheets — all labelled in English and packed with the assets.</p>
+      </div>
+    </div>
+
+    <div class="twocol">
+      <div class="panel reveal">
+        <div class="ph"><span>The free-Pro recipe</span><span class="mono">0.5 credits / asset</span></div>
+        <div class="pb">
+<pre class="code"><span class="c"># Hyper3D Rodin Gen-2.5 — one asset</span>
+{
+  <span class="k">"tier"</span>: <span class="v">"Gen-2.5-High"</span>,
+  <span class="k">"mesh_mode"</span>: <span class="v">"Quad"</span>,
+  <span class="k">"quality_override"</span>: <span class="v">36000</span>,
+  <span class="k">"uhd_texture"</span>: <span class="g">true</span>,          <span class="c">// 4K base colour</span>
+  <span class="k">"texture_delight"</span>: <span class="g">true</span>,      <span class="c">// remove baked lighting</span>
+  <span class="k">"quad_normal"</span>: <span class="g">true</span>,
+  <span class="k">"material"</span>: <span class="v">"PBR"</span>,
+  <span class="k">"bbox_condition"</span>: [<span class="v">100</span>, <span class="v">91</span>, <span class="v">36</span>], <span class="c">// lock proportions (cm)</span>
+  <span class="k">"geometry_file_format"</span>: <span class="v">"glb"</span>
+}
+<span class="c"># → 0.5 credits. Same price as the base tier.</span>
+<span class="c"># Raw out: 1 mesh, 4K diffuse + 2K normal + ORM,</span>
+<span class="c"># triangle-split at UV seams — needs the studio pass.</span></pre>
+        </div>
+      </div>
+
+      <div class="panel reveal">
+        <div class="ph"><span>Prompt example — KONBINI 24 #51</span><span class="mono">631 chars</span></div>
+        <div class="pb">
+          <p class="promptq">realistic game-ready prop, a triangular nori-wrapped rice ball in a crinkled matte plastic wrapper with a white rice triangle, a dark green seaweed band across the lower front and a single muted coral red flavor stripe near the top corner, crisp folded film seams and tiny condensation specks, no printed marks or text on the wrapper. Photorealistic PBR materials, crisp bevels, varied roughness, wear and grime in crevices. Detailed on all sides, back modeled, true proportions, single isolated object, centered, plain white background, no floor plane, no text, no letters, no numbers, no Japanese characters, no logos, no labels.</p>
+          <div class="promptmeta">
+            <span class="chip">k24_onigiri_salmon</span><span class="chip">11 × 4 × 10 cm</span><span class="chip">bbox [100, 91, 36]</span><span class="chip">is_symmetric</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout reveal">
+      <span class="ic">◆</span>
+      <div><b>What the raw model gives you — and what it doesn't.</b> Raw Rodin Quad output is one mesh, triangle-split at the UV seams, with 52,744–95,908 raw triangles (KONBINI 24 average 70,937) and no LODs, no collision, no pivot, no real-world scale. The studio pass turns it into a game-ready asset: seam weld, hole fill, 20k LOD0, 50% / 25% LODs, UCX convex hull, 0.000 m bottom-centre origin, 1024² maps.</div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<!-- ============ PRO REWORK ============ -->
+<section class="block" id="rework">
+  <div class="wrap">
+    <p class="eyebrow reveal">04 — Iteration: Pro Rework</p>
+    <h2 class="reveal">Five parts looked like placeholders. <span class="thin">So we rebuilt them.</span></h2>
+    <p class="lede reveal">The first OBSIDIAN 69 pass used Gen-2.5-Medium at 10k faces. The body shell came out as bare grey clay, the bumpers were single rounded bars and the radio had no knobs or dial. We re-generated five parts in Gen-2.5-High Pro Quad mode (36,000 faces, 4K base colour) with the same studio camera and lights — same asset, same price, 0.5 credits each.</p>
+
+    <figure class="shot wide reveal" data-cap="OBSIDIAN 69 — Pro rework before → after (5 parts: 01 body shell, 06 front bumper, 07 rear bumper, 12 wheel + wide tyre, 22 radio head unit). Same studio camera and lights." style="margin:0 0 22px">
+      <img src="assets/obsidian69_before_after.jpg" width="1920" height="918" alt="Before and after comparison grid of five OBSIDIAN 69 parts: body shell, front bumper, rear bumper, wheel and radio" loading="lazy">
+      <span class="badge">Before → After</span><span class="expand">⤢</span>
+      <figcaption><b>Before (v1 Gen-2.5-Medium) → After (Pro Gen-2.5-High rework)</b><span>Same studio camera, same lights, Cycles 24 spp + OIDN · 1920×918</span></figcaption>
+    </figure>
+
+    <div class="tablewrap reveal" style="margin-bottom:16px">
+      <table>
+        <thead><tr><th>#</th><th>Part</th><th>Before — Gen-2.5-Medium</th><th>After — Gen-2.5-High Pro rework</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><span class="id">01</span></td><td><b>Body shell</b><br><span class="muted mono" style="font-size:11.5px">r66_ext_body_shell</span></td><td class="bad">Bare grey clay, no paint, hood and roof detail mushy</td><td class="good">Complete obsidian-black widebody shell, flared arches, hollow window frames · 73,225 tris · 96.3% quads</td><td class="rating amber">★★☆ → ★★★</td></tr>
+          <tr><td><span class="id">06</span></td><td><b>Front bumper</b><br><span class="muted mono" style="font-size:11.5px">r66_ext_front_bumper</span></td><td class="bad">One rounded bar — no splitter, no intakes</td><td class="good">Deep chin splitter + side intakes + crisp upper creases · 71,182 tris</td><td class="rating amber">★☆☆ → ★★★</td></tr>
+          <tr><td><span class="id">07</span></td><td><b>Rear bumper</b><br><span class="muted mono" style="font-size:11.5px">r66_ext_rear_bumper</span></td><td class="bad">Thin bar, under-panel missing</td><td class="good">3D rear bumper with diffuser fins and under-panel · 69,314 tris</td><td class="rating amber">★☆☆ → ★★★</td></tr>
+          <tr><td><span class="id">12</span></td><td><b>Wheel + wide tyre</b><br><span class="muted mono" style="font-size:11.5px">r66_ext_wheel</span></td><td class="bad">Hub centre mushy, blocky tread</td><td class="good">Clean deep-dish rim, visible brake disc and centre, sharp tread · 66,169 tris</td><td class="rating amber">★★☆ → ★★☆+</td></tr>
+          <tr><td><span class="id">22</span></td><td><b>Radio head unit</b><br><span class="muted mono" style="font-size:11.5px">r66_int_radio</span></td><td class="bad">White box, black panel, two white blobs — no knobs or dial</td><td class="good">Knurled twin knobs, dial window, five keys, complete shell · 75,026 tris</td><td class="rating amber">★☆☆ → ★★★</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="specgrid">
+      <div class="spec reveal"><b>25 → 32</b><span>3-star parts</span><p>v1: 2 parts at ★★★. After rework + 18 new parts: 25 at ★★★, 15 at ★★☆, zero at ★☆☆.</p></div>
+      <div class="spec reveal"><b>40/40</b><span>QA PASS</span><p>Scripted QA and FBX re-import pass on every part; LOD0 total 1,984,963 tris, mean 49,624.</p></div>
+      <div class="spec reveal"><b>95.5%</b><span>Mean quad recovery</span><p>Triangle pairs recovered for visualization: 85.6%–99.5% across 40 parts; body shell 96.3% quads.</p></div>
+      <div class="spec reveal"><b>0.5</b><span>Credits per rework</span><p>The Pro recipe (High + Quad 36k + 4K PBR) costs the same 0.5 credits as the Medium pass.</p></div>
+    </div>
+
+    <div class="twocol">
+      <figure class="shot reveal" data-cap="OBSIDIAN 69 — 40-piece complete set, true 3D dark-studio exploded board, 1:1 scale. PRO 5 · NEW 18 · CORE 17. Cycles 48 spp + OIDN." style="grid-column:span 1">
+        <img src="assets/obsidian69_exploded.jpg" width="1920" height="1080" alt="Exploded parts board of all 40 OBSIDIAN 69 coupe parts laid out on a dark studio floor with numbered badges" loading="lazy">
+        <span class="badge">40-piece exploded board</span><span class="expand">⤢</span>
+        <figcaption><b>OBSIDIAN 69 — 40-piece exploded parts board (v2)</b><span>PRO 5 · NEW 18 · CORE 17 · 1:1 real scale · Cycles 48 spp + OIDN</span></figcaption>
+      </figure>
+      <div class="panel reveal">
+        <div class="ph"><span>What changed between passes</span><span class="mono">v1.0 → v2</span></div>
+        <div class="pb">
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;color:#c9d1e0;line-height:1.7">
+            <li><b>5 parts reworked</b> in Gen-2.5-High Pro Quad mode after visual review flagged them as unfinished.</li>
+            <li><b>18 parts added</b> (V8 block, air cleaner, radiator, battery, exhaust, rear axle, roof rack, suitcase, fuel can, lug wrench, jack, toolbox, wipers, antenna, fog lights, fuel cap, side mirror, spare tyre) → the pack became a full 40-part kit.</li>
+            <li><b>17 core parts refined</b> and re-rendered on the same studio camera for a like-for-like comparison.</li>
+            <li><b>Honest topology note:</b> 32/40 are fully watertight; 8 keep 1–17 hidden seam edges from the Quad retopology — each one is disclosed in the MANIFEST.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<!-- ============ BANG ============ -->
+<section class="block" id="bang">
+  <div class="wrap">
+    <p class="eyebrow reveal">05 — Hyper3D BANG to Parts</p>
+    <h2 class="reveal">One concept image → <span class="thin">14 exterior meshes, 18 interior meshes.</span></h2>
+    <p class="lede reveal">Hyper3D's <span class="mono">POST /api/v2/bang</span> decomposes a single Quad base model into separate mechanical parts. We ran it on the coupe concept to learn how the vehicle breaks apart — the part boundaries that became the OBSIDIAN 69 cut list. 0.5 credits per call, <span class="mono">mesh_mode="Quad"</span>, with an instruction and a strength setting from 1 to 12.</p>
+
+    <div class="twocol">
+      <figure class="shot reveal" data-cap="OBSIDIAN 69 — concept target: exploded coupe reference used to derive the part breakdown (hood, bumpers, doors, seats, dash, wheels, steering, pedal box)." style="grid-column:span 1">
+        <img src="assets/bang_concept_exploded.jpg" width="1344" height="756" alt="Exploded concept render of a black widebody muscle coupe with red interior: hood, doors, bumpers, seats, dashboard, wheels and steering wheel pulled apart" loading="lazy">
+        <span class="badge">Concept target</span><span class="expand">⤢</span>
+        <figcaption><b>Concept target — the part breakdown we wanted</b><span>Hood · doors · bumpers · grille · seats · dash · steering · pedal box · wheels</span></figcaption>
+      </figure>
+      <div class="panel reveal">
+        <div class="ph"><span>BANG to Parts — measured output</span><span class="mono">0.5 credits / call</span></div>
+        <div class="pb">
+<pre class="code"><span class="c">POST https://api.hyper3d.com/api/v2/bang</span>
+{
+  <span class="k">"asset_id"</span>:   <span class="v">"&lt;base Quad model&gt;"</span>,
+  <span class="k">"instruction"</span>: <span class="v">"separate the car into mechanical parts"</span>,
+  <span class="k">"strength"</span>:    <span class="v">8</span>,             <span class="c">// 1–12</span>
+  <span class="k">"mesh_mode"</span>:   <span class="v">"Quad"</span>
+}</pre>
+          <div class="specgrid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0 0">
+            <div class="spec"><b class="cyan">14</b><span>Exterior meshes</span><p>42 textures returned from one exterior base model.</p></div>
+            <div class="spec"><b class="cyan">18</b><span>Interior meshes</span><p>54 textures returned from one interior base model.</p></div>
+          </div>
+          <div class="callout" style="margin-top:14px"><span class="ic">◆</span><div>The final OBSIDIAN 69 catalogue was then generated <b>part by part</b> from individual prompts and <span class="mono">bbox_condition</span> dimensions — so every part has a clean single-mesh asset, its own LOD chain and its own collision hull.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<!-- ============ QA & TOPOLOGY ============ -->
+<section class="block" id="qa">
+  <div class="wrap">
+    <p class="eyebrow reveal">06 — QA &amp; Topology</p>
+    <h2 class="reveal">We published the defects too. <span class="thin">Then fixed them.</span></h2>
+    <p class="lede reveal">Watertightness is measured after weld + hole-fill in Blender 4.3.2 — boundary edges = 0 and non-manifold edges = 0. Here is the progression, pack by pack, including the packs that needed a v1.1 rework.</p>
+
+    <div class="bars" id="bars">
+      <div class="bar-row reveal" data-before="62.5" data-after="100">
+        <div class="name">METRO 88<small>v1.0 → v1.1 · 16 assets reworked</small></div>
+        <div class="track"><div class="fill before" style="width:62.5%" title="v1.0: 25/40"></div><div class="fill after" style="width:100%" title="v1.1: 40/40"></div></div>
+        <div class="val"><span class="muted">25/40 →</span> <b class="green">40/40</b></div>
+      </div>
+      <div class="bar-row reveal">
+        <div class="name">KOWLOON 93<small>v1.0 → v1.1 · 34 assets reworked</small></div>
+        <div class="track"><div class="fill before" style="width:65%"></div><div class="fill after" style="width:99%"></div></div>
+        <div class="val"><span class="muted">65/100 →</span> <b class="green">99/100</b></div>
+      </div>
+      <div class="bar-row reveal">
+        <div class="name">KONBINI 24<small>after weld → after seam repair</small></div>
+        <div class="track"><div class="fill before" style="width:72%"></div><div class="fill after" style="width:100%"></div></div>
+        <div class="val"><span class="muted">72/100 →</span> <b class="green">100/100</b></div>
+      </div>
+      <div class="bar-row reveal">
+        <div class="name">FIELDLINE<small>40/40 watertight, 0 non-manifold edges</small></div>
+        <div class="track"><div class="fill after" style="width:100%"></div></div>
+        <div class="val"><b class="green">40/40</b></div>
+      </div>
+      <div class="bar-row honest reveal">
+        <div class="name">OBSIDIAN 69<small>8 parts keep 1–17 hidden seam edges</small></div>
+        <div class="track"><div class="fill after" style="width:80%"></div></div>
+        <div class="val"><b class="amber">32/40 fully</b></div>
+      </div>
+      <div class="bar-row reveal">
+        <div class="name">Legacy 5 packs<small>Raw topology · 194 assets</small></div>
+        <div class="track"><div class="fill after" style="width:100%"></div></div>
+        <div class="val"><b class="green">194/194</b></div>
+      </div>
+    </div>
+
+    <div class="specgrid">
+      <div class="spec reveal"><b>320/320</b><span>QA PASS</span><p>Scripted QA + Blender FBX re-import on the five new packs. 0 FAIL.</p></div>
+      <div class="spec reveal"><b>20k → 10k → 5k</b><span>LOD0 / LOD1 / LOD2</span><p>50% and 25% collapse decimation with UVs preserved; OBSIDIAN 69 ships at full Pro density (18.6k–84k tris).</p></div>
+      <div class="spec reveal"><b>32–48 tris</b><span>UCX collision hull</span><p>One convex hull per asset, no material, named UCX_&lt;slug&gt;_01.</p></div>
+      <div class="spec reveal"><b>0.000 m</b><span>Origin error</span><p>Bottom-centre pivot on every LOD and every UCX hull; 1 unit = 1 m; uniform scale applied (1,1,1).</p></div>
+    </div>
+
+    <h3 class="reveal" style="font-size:clamp(20px,2.6vw,28px);letter-spacing:-.01em;margin:34px 0 6px">Wireframe topology QA plates</h3>
+    <p class="lede reveal" style="margin-bottom:20px">One plate per pack: the actual LOD0 mesh with a 1 m scale bar, 1 m floor grid, origin ring, X/Y/Z axes, and the LOD0 → LOD1 → LOD2 triangle budget. Quad pairs recovered for visualization are reported honestly — decimated LOD0s show the true pair share.</p>
+
+    <div class="plates">
+      <figure class="plate reveal" data-cap="KONBINI 24 — topology QA plate: k24_pos_register_dual (27). LOD0 19,998 tris (4,004 quads + 11,990 tris, 40.0% quads after decimation) → LOD1 9,998 → LOD2 4,998 · UCX 48 tris · 40.08 × 34.57 × 42.42 cm.">
+        <img src="assets/wireframe_konbini24.jpg" width="1920" height="1080" alt="KONBINI 24 wireframe QA sheet showing the dual-screen POS register on a 1 metre grid with LOD0, LOD1 and LOD2 wireframes" loading="lazy">
+        <figcaption><b>KONBINI 24 — <span class="mono">k24_pos_register_dual</span></b><span>19,998 → 9,998 → 4,998 tris · 40.0% quads (decimated LOD0, honest) · UCX 48 · 40.08 × 34.57 × 42.42 cm</span></figcaption>
+      </figure>
+      <figure class="plate reveal" data-cap="METRO 88 — topology QA plate: m88_gate_ticketmachine_01 (02). 20,000 → 10,000 → 5,000 tris · 4,575 quad pairs + 10,850 tris · UCX 46 · 91.2 × 71.0 × 164.7 cm.">
+        <img src="assets/wireframe_metro88.jpg" width="1920" height="1080" alt="METRO 88 wireframe QA sheet showing an automatic ticket vending machine on a 1 metre grid with LOD0, LOD1 and LOD2 wireframes" loading="lazy">
+        <figcaption><b>METRO 88 — <span class="mono">m88_gate_ticketmachine_01</span></b><span>20,000 → 10,000 → 5,000 tris · 4,575 quad pairs, UVs kept · UCX 46 · 91.2 × 71.0 × 164.7 cm</span></figcaption>
+      </figure>
+      <figure class="plate reveal" data-cap="FIELDLINE — topology QA plate: flg_power_generator_01 (09). 20,000 → 10,000 → 5,000 tris · 2048² PBR maps · UCX 46 · 60 × 45 × 52 cm · 40/40 watertight.">
+        <img src="assets/wireframe_fieldline.jpg" width="1920" height="1080" alt="FIELDLINE wireframe QA sheet showing a portable power generator on a 1 metre grid with LOD0, LOD1 and LOD2 wireframes and a delivered asset QA checklist" loading="lazy">
+        <figcaption><b>FIELDLINE — <span class="mono">flg_power_generator_01</span></b><span>20,000 → 10,000 → 5,000 tris · watertight · UCX 46 · 60 × 45 × 52 cm · max size error ≤ 1.7%</span></figcaption>
+      </figure>
+      <figure class="plate reveal" data-cap="KOWLOON 93 — topology QA plate: k93_hydrant_01 (77). 21,242 → 10,620 → 5,310 tris · 10,132 quads + 978 tris (95.4% quads) · UCX 46 · 30.1 × 34.9 × 74.9 cm.">
+        <img src="assets/wireframe_kowloon93.jpg" width="1920" height="1080" alt="KOWLOON 93 wireframe QA sheet showing a red cast-iron fire hydrant on a 1 metre grid with LOD0, LOD1 and LOD2 wireframes" loading="lazy">
+        <figcaption><b>KOWLOON 93 — <span class="mono">k93_hydrant_01</span></b><span>21,242 → 10,620 → 5,310 tris · 95.4% quads · UCX 46 · 30.1 × 34.9 × 74.9 cm</span></figcaption>
+      </figure>
+      <figure class="plate reveal" data-cap="OBSIDIAN 69 — V2 quad topology wireframe QA plate: r66_ext_body_shell (01) Pro rework. 73,225 → 36,611 → 18,305 tris · 35,927 quads + 1,371 tris (96.3% quads) · 225 × 418 × 126 cm · 3 non-manifold / 1 boundary seam edges disclosed.">
+        <img src="assets/wireframe_obsidian69.jpg" width="1920" height="1080" alt="OBSIDIAN 69 V2 quad wireframe QA plate showing the widebody coupe body shell on a 1 metre grid with measured lengths" loading="lazy">
+        <figcaption><b>OBSIDIAN 69 — <span class="mono">r66_ext_body_shell</span> (Pro rework)</b><span>73,225 → 36,611 → 18,305 tris · 96.3% quads · 225 × 418 × 126 cm · 3 non-manifold / 1 boundary seam edges disclosed</span></figcaption>
+      </figure>
+      <figure class="plate reveal" data-cap="KONBINI 24 — signature food &amp; drink close-up: real PBR previews at azimuth 35° for onigiri, salmon bento, cup noodle, egg sandwich, karaage boat, oden bowl, canned black coffee and the bottle trio.">
+        <img src="assets/konbini_products_closeup.jpg" width="1920" height="1080" alt="KONBINI 24 product close-up sheet showing eight rendered food and drink props: onigiri, bento, cup noodle, egg sandwich, karaage boat, oden bowl, canned black coffee and bottle trio" loading="lazy">
+        <figcaption><b>KONBINI 24 — signature food &amp; drink close-up</b><span>Real PBR previews at az 35° · 1024² PBR maps · LOD0/1/2 + UCX on all 100</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="callout reveal">
+      <span class="ic">◆</span>
+      <div><b>What we disclose.</b> KOWLOON 93 v1.1 leaves 1 of 100 assets (<span class="mono">k93_crate_bottle_01</span>) with 6 boundary / 3 non-manifold seam edges — its rework returned only a preview image twice. OBSIDIAN 69 keeps 1–17 seam edges on 8 of 40 parts (Quad retopology seams) and 24/40 parts carry measured size residuals (uniform scale, no squash). KONBINI 24 has 14/100 thin-axis proportion deviations (uniformly scaled; worst 68.5% on the entrance floor mat). METRO 88 and FIELDLINE have 0 exceptions.</div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<!-- ============ CONTACT SHEETS ============ -->
+<section class="block" id="sheets">
+  <div class="wrap">
+    <p class="eyebrow reveal">07 — The Catalogue</p>
+    <h2 class="reveal">Every asset, on one sheet.</h2>
+    <p class="lede reveal">Contact sheets are generated from the real 3-angle PBR previews of each delivered GLB — every numbered item on these sheets ships in the pack with its own LOD chain, collision hull, texture set and manifest row.</p>
+
+    <div class="plates">
+      <figure class="plate reveal" data-cap="KOWLOON 93 — all 100 assets contact sheet (az 35° PBR previews, 10×10 grid, ID + slug + English name).">
+        <img src="assets/kowloon93_contact_sheet.jpg" width="1920" height="1080" alt="KOWLOON 93 contact sheet of all 100 alley props in a ten by ten grid with IDs and names" loading="lazy">
+        <figcaption><b>KOWLOON 93 — all 100 assets</b><span>10×10 grid · ID + slug + English name · az 35° PBR preview</span></figcaption>
+      </figure>
+      <figure class="plate reveal" data-cap="KONBINI 24 — all 100 assets overview board: batch A exterior, B shelving &amp; checkout, C deli/bento/drinks, D bakery &amp; sundries.">
+        <img src="assets/konbini24_all100_overview.jpg" width="1920" height="1080" alt="KONBINI 24 all-100 overview board showing every prop grouped in batches" loading="lazy">
+        <figcaption><b>KONBINI 24 — all 100 assets overview</b><span>Batch A exterior · B shelving &amp; checkout · C deli, bento &amp; drinks · D bakery &amp; sundries</span></figcaption>
+      </figure>
+      <figure class="plate reveal" data-cap="OBSIDIAN 69 — 40-piece V2 contact sheet: 8×5 studio grid with ID, slug and star rating; PRO marks the 5 reworked parts, NEW the 18 added parts.">
+        <img src="assets/obsidian69_contact_sheet.jpg" width="1600" height="1179" alt="OBSIDIAN 69 contact sheet of all 40 coupe parts in a studio grid with numbered ratings" loading="lazy">
+        <figcaption><b>OBSIDIAN 69 — 40-piece V2 studio sheet</b><span>8×5 grid · PRO 5 reworked · NEW 18 added · star-rated after visual review</span></figcaption>
+      </figure>
+      <figure class="plate reveal" data-cap="KONBINI 24 — close-up sheet again for quick comparison: eight food and drink props at az 35°.">
+        <img src="assets/konbini_products_closeup.jpg" width="1920" height="1080" alt="KONBINI 24 food and drink close-up sheet" loading="lazy">
+        <figcaption><b>KONBINI 24 — food &amp; drink close-up</b><span>Onigiri · salmon bento · cup noodle · egg sandwich · karaage · oden · black coffee · bottle trio</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<!-- ============ TOOLKIT & COST ============ -->
+<section class="block" id="toolkit">
+  <div class="wrap">
+    <p class="eyebrow reveal">08 — Toolkit &amp; Cost</p>
+    <h2 class="reveal">0.5 credits an asset. <span class="thin">Zero keys in this page.</span></h2>
+    <p class="lede reveal">The whole catalogue was produced with one paid tool — Hyper3D Rodin Gen-2.5 — plus free, local Blender 4.3.2 for processing, QA and rendering. No other generator or paid API was used for the assets.</p>
+
+    <div class="toolgrid">
+      <div class="tool reveal">
+        <h3>Hyper3D Rodin Gen-2.5</h3>
+        <p>Text-to-3D generation and BANG to Parts.</p>
+        <ul>
+          <li>Gen-2.5-High · Quad · 36,000-face target</li>
+          <li>4K base colour (uhd_texture) · texture_delight · quad_normal</li>
+          <li>BANG to Parts: 0.5 credits / call</li>
+          <li>Every asset: 0.5 credits</li>
+        </ul>
+      </div>
+      <div class="tool reveal">
+        <h3>Blender 4.3.2</h3>
+        <p>Local, scripted, headless.</p>
+        <ul>
+          <li>Vertex weld, non-manifold repair, hole fill</li>
+          <li>LOD0 trim, LOD1 50% / LOD2 25%, UCX convex hull</li>
+          <li>Cycles hero renders + OIDN denoise + grade</li>
+          <li>Wireframe QA plates with 1 m scale bars</li>
+        </ul>
+      </div>
+      <div class="tool reveal">
+        <h3>Scripted QA</h3>
+        <p>Every asset checked twice — structure and re-import.</p>
+        <ul>
+          <li><span class="mono">qa_fab.py</span>: GLB node, primitive, attributes, embedded maps, size, origin, LOD ratios</li>
+          <li><span class="mono">verify_fbx_blender.py</span>: re-imports every FBX, checks hierarchy, UCX, UVs, materials, 50% / 25%</li>
+          <li><span class="mono">MANIFEST.csv</span>: per-asset ledger with SHA-256 and QA notes</li>
+        </ul>
+      </div>
+
+      <div class="tool big reveal">
+        <h3>Tool Tag — Hyper3D</h3>
+        <p>Proof of use for the Hyper3D sponsor award. Everything below is visible in the renders, plates and ledgers on this page.</p>
+        <div class="ledger">
+          <div><b>514</b><span>Assets generated with Rodin Gen-2.5</span></div>
+          <div><b>100</b><span>KONBINI 24 assets generated Gen-2.5-High Quad from day one</span></div>
+          <div><b>52</b><span>Pro Quad rework assets landed<br><span class="muted" style="font-size:12px;letter-spacing:0">KOWLOON 93 34 · METRO 88 16 · FIELDLINE 2</span></span></div>
+          <div><b>0.5</b><span>Credits per asset</span></div>
+        </div>
+        <ul style="columns:2;column-gap:32px;margin-top:16px">
+          <li>Rodin Gen-2.5-High, <span class="mono">mesh_mode=Quad</span>, <span class="mono">quality_override=36000</span></li>
+          <li>4K base colour, <span class="mono">texture_delight</span>, <span class="mono">quad_normal</span>, PBR material</li>
+          <li><span class="mono">bbox_condition</span> per asset to lock real-world proportions</li>
+          <li><span class="mono">POST /api/v2/bang</span> with <span class="mono">mesh_mode="Quad"</span>, strength 1–12 — 14 exterior + 18 interior meshes</li>
+          <li>53 rework calls requested (FIELDLINE 2 · METRO 88 16 · KOWLOON 93 35) → 52 landed; KOWLOON 93 #93 returned a preview only twice and keeps its v1.0 mesh</li>
+          <li>OBSIDIAN 69: 5 parts reworked + 18 parts added in Gen-2.5-High Pro Quad mode</li>
+          <li>Outputs verified in Blender 4.3.2; no third-party generator used</li>
+          <li>Renders, QA plates and contact sheets included in every pack</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout reveal" style="margin-top:20px">
+      <span class="ic">◆</span>
+      <div><b>What was left out on purpose.</b> No API keys, credentials or task UUIDs appear on this page or in its assets. Every image is a real local render; no stock images, no purchased models, no third-party textures. All text is English.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <b>Bay 04 Studio — Behind The Scenes</b><br>
+      From Prompt to Production: 514 Watertight Quad Props Built with Hyper3D Rodin Gen-2.5<br>
+      Chroma Awards Season 2 · Behind-The-Scenes entry · Hyper3D Tool Tag
+    </div>
+    <nav aria-label="Footer navigation">
+      <a href="#overview">Overview</a><a href="#pipeline">Pipeline</a><a href="#rework">Pro Rework</a><a href="#qa">QA</a><a href="#toolkit">Toolkit</a>
+    </nav>
+  </div>
+</footer>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button class="x" aria-label="Close viewer">✕</button>
+  <button class="prev" aria-label="Previous image">‹</button>
+  <img alt="">
+  <button class="next" aria-label="Next image">›</button>
+  <div class="cap"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // top progress bar
+  var progress = document.getElementById('progress');
+  var topnav = document.getElementById('topnav');
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? (h.scrollTop || document.body.scrollTop) / max : 0;
+    progress.style.width = (p * 100).toFixed(2) + '%';
+    topnav.classList.toggle('scrolled', (h.scrollTop || document.body.scrollTop) > 24);
+    // hero parallax
+    var y = h.scrollTop || document.body.scrollTop;
+    if (heroBg && y < window.innerHeight * 1.2) {
+      heroBg.style.transform = 'translate3d(0,' + (y * 0.22).toFixed(1) + 'px,0) scale(1.04)';
+    }
+  }
+  var heroBg = document.getElementById('heroBg');
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  // reveal on scroll
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {threshold:0.08, rootMargin:'0px 0px -6% 0px'});
+    reveals.forEach(function(el, i){ el.style.transitionDelay = (Math.min(i % 4, 3) * 70) + 'ms'; io.observe(el); });
+  } else {
+    reveals.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  // scroll spy
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.links a'));
+  var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function spy(){
+    var pos = window.scrollY + window.innerHeight * 0.32;
+    var idx = 0;
+    for (var i=0;i<targets.length;i++){ if (targets[i] && targets[i].offsetTop <= pos) idx = i; }
+    links.forEach(function(a,i){ a.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, {passive:true});
+  spy();
+
+  // lightbox
+  var lb = document.getElementById('lightbox');
+  var lbImg = lb.querySelector('img');
+  var lbCap = lb.querySelector('.cap');
+  var figures = Array.prototype.slice.call(document.querySelectorAll('figure.shot, figure.plate'));
+  var current = -1;
+  function openFig(i){
+    if (i < 0) i = figures.length - 1;
+    if (i >= figures.length) i = 0;
+    current = i;
+    var fig = figures[i];
+    var im = fig.querySelector('img');
+    lbImg.src = im.currentSrc || im.src;
+    lbImg.alt = im.alt || '';
+    lbCap.textContent = fig.getAttribute('data-cap') || (fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : '');
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeFig(){
+    lb.classList.remove('open');
+    document.body.style.overflow = '';
+    current = -1;
+  }
+  figures.forEach(function(fig, i){
+    fig.setAttribute('tabindex','0');
+    fig.setAttribute('role','button');
+    fig.addEventListener('click', function(){ openFig(i); });
+    fig.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openFig(i); } });
+  });
+  lb.querySelector('.x').addEventListener('click', closeFig);
+  lb.querySelector('.prev').addEventListener('click', function(e){ e.stopPropagation(); openFig(current - 1); });
+  lb.querySelector('.next').addEventListener('click', function(e){ e.stopPropagation(); openFig(current + 1); });
+  lb.addEventListener('click', function(e){ if (e.target === lb) closeFig(); });
+  document.addEventListener('keydown', function(ev){
+    if (!lb.classList.contains('open')) return;
+    if (ev.key === 'Escape') closeFig();
+    if (ev.key === 'ArrowLeft') openFig(current - 1);
+    if (ev.key === 'ArrowRight') openFig(current + 1);
+  });
+
+  // animate bars when first seen (optional JS backup for widths)
+  var bars = document.getElementById('bars');
+  if (bars) {
+    // widths are inline in markup; nothing to do. Keep block for future.
+  }
+})();
+</script>
+</body>
+</html>

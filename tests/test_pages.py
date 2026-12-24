@@ -25,10 +25,32 @@ STORE = "https://neomark7.gumroad.com"
 BUNDLE = STORE + "/l/indie-builder-seller-bundle"
 PRODUCTS = {
     "indie-builder-seller-bundle",
-    "indie-launch-kit",
+    "orderdocs-csv-studio",
     "ecom-profit-kit",
     "quote-invoice-studio",
+    "christmas-jeopardy",
 }
+# Products promoted on the Indie Toolkit pages; Christmas Jeopardy lives in games/ instead.
+PROMOTED = PRODUCTS - {"christmas-jeopardy"}
+# Unpublished Gumroad products: no page may link to them any more.
+UNPUBLISHED = {
+    "indie-launch-kit",
+    "sub-assassin-guard",
+    "parcel-return-shield",
+    "price-warranty-radar",
+    "trip-cancel-desk",
+}
+LIFE_TOOL_PAGES = [
+    "life-tools/index.html",
+    "life-tools/subscription-burn-calculator.html",
+    "life-tools/return-window-calculator.html",
+    "life-tools/price-protection-warranty-tracker.html",
+    "life-tools/travel-free-cancel-planner.html",
+]
+CONTEST_URLS = [
+    "https://andystark752.github.io/chroma-bts/",
+    "https://andystark752.github.io/games/konbini24-midnight-shift/",
+]
 # Gumroad's own pricing page is cited as a source, not linked as a shop entry.
 SOURCE_URLS = {"https://gumroad.com/pricing"}
 
@@ -192,16 +214,65 @@ def main():
                       "/tools/saas-launch-checklist.html", "/about.html"):
             check(f"{rel} nav {other}", 'href="%s"' % other in html, "missing nav link")
 
-    # the $45 bundle is promoted on the hub, named on every tool page, and priced consistently
+    # The $45 bundle is promoted on the hub, named on every tool page, and priced consistently.
     idx = parsed["index.html"][1]
     check("index links the bundle", f'href="{BUNDLE}"' in idx, "missing bundle link")
-    for claim in ("$45", "$72", "$27"):
+    for claim in ("E-Commerce Seller Ops Bundle", "$45", "$58", "$13", "Save $13",
+                  "OrderDocs CSV Studio", "2026 Multi-Platform Fee &amp; Tariff Net Profit Workbook"):
         check(f"index states {claim}", claim in idx, claim)
+    for stale in ("Indie Builder", "$72", "Save $27", "indie-launch-kit", "three kits", "Three kits"):
+        check(f"index drops stale {stale}", stale not in idx, stale)
     for rel in TOOL_PAGES:
         check(f"{rel} names the bundle", f'href="{BUNDLE}"' in parsed[rel][1], "missing bundle link")
     all_markup = "".join(html for _, html in parsed.values())
-    for slug in sorted(PRODUCTS):
+    for slug in sorted(PROMOTED):
         check(f"product linked: {slug}", f"/l/{slug}" in all_markup, "never linked")
+    for slug in sorted(UNPUBLISHED):
+        check(f"no stale link to {slug}", slug not in all_markup, "unpublished product linked")
+
+    # Unpublished products must not be linked from any other page either.
+    for rel in LIFE_TOOL_PAGES:
+        path = os.path.join(ROOT, rel)
+        check(f"{rel} exists", os.path.isfile(path))
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            lt = fh.read()
+        for slug in sorted(UNPUBLISHED):
+            check(f"{rel} no stale link to {slug}", slug not in lt, "unpublished product linked")
+        check(f"{rel} no stale $4.99 CTA", "$4.99" not in lt and "Offline Pro Pack" not in lt, "stale CTA")
+    for rel in LIFE_TOOL_PAGES[1:]:
+        path = os.path.join(ROOT, rel)
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as fh:
+                lt = fh.read()
+            check(f"{rel} points to the seller hub",
+                  "https://andystark752.github.io/seller-tools/" in lt, "missing hub link")
+
+    # Christmas Jeopardy is still live until 26 Dec: its game page links the Gumroad product.
+    jeopardy = os.path.join(ROOT, "games", "christmas-jeopardy", "index.html")
+    check("games/christmas-jeopardy/index.html exists", os.path.isfile(jeopardy))
+    if os.path.isfile(jeopardy):
+        with open(jeopardy, encoding="utf-8") as fh:
+            check("christmas-jeopardy links its product", "/l/christmas-jeopardy" in fh.read(), "missing")
+
+    # Contest showcase pages are copied in with their assets and carry no 3D binaries or keys.
+    for rel in ("chroma-bts/index.html", "games/konbini24-midnight-shift/index.html"):
+        path = os.path.join(ROOT, rel)
+        check(f"{rel} exists", os.path.isfile(path))
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            page_html = fh.read()
+        for ref in sorted(set(re.findall(r"assets/[A-Za-z0-9_.-]+", page_html))):
+            check(f"{rel} asset {ref}", os.path.isfile(os.path.join(ROOT, os.path.dirname(rel), ref)), "missing asset")
+        check(f"{rel} no 3D binaries", not re.search(r"\.(?:glb|gltf|fbx|obj)\b", page_html, re.I), "3D model reference")
+        check(f"{rel} no secret-like keys", not re.search(r"sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]+|api[_-]?key\s*[:=]", page_html), "possible key")
+    for rel in ("chroma-bts/", "games/konbini24-midnight-shift/"):
+        folder = os.path.join(ROOT, rel)
+        binaries = [f for _, _, files in os.walk(folder) for f in files
+                    if f.lower().endswith((".glb", ".gltf", ".fbx", ".obj", ".zip"))]
+        check(f"{rel} folder has no 3D binaries", not binaries, binaries)
 
     # sitemap
     with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as fh:
@@ -211,6 +282,8 @@ def main():
         if rel.endswith("/"):
             rel += "index.html"
         check(f"sitemap {loc}", os.path.isfile(os.path.join(ROOT, rel)), "missing page")
+    for url in CONTEST_URLS:
+        check(f"sitemap lists {url}", f"<loc>{url}</loc>" in sm, "missing from sitemap")
 
     # robots + .nojekyll
     with open(os.path.join(ROOT, "robots.txt"), encoding="utf-8") as fh:

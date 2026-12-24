@@ -8,6 +8,8 @@ Static site, no build step, no dependencies, no analytics. Served by GitHub Page
 | Page | What it does |
 | --- | --- |
 | `index.html` | Hub: the three tools, why they exist, FAQ. |
+| `chroma-bts/` | Chroma Awards S2 behind-the-scenes showcase (self-contained HTML + `assets/`). |
+| `games/konbini24-midnight-shift/` | KONBINI 24 — Midnight Shift browser game (self-contained HTML + `assets/`). |
 | `tools/invoice-vat-checker.html` | Seller/buyer country + B2B/B2C → required invoice fields, VAT treatment, reverse-charge or exemption wording, VAT ID format check. |
 | `tools/platform-fee-calculator.html` | Stripe vs Gumroad vs Shopify vs Etsy net payout per sale, take rate, monthly net, break-even ROAS and CPA. |
 | `tools/saas-launch-checklist.html` | 32 weighted pre-launch checks in six sections, scored, persisted in `localStorage`, export to Markdown. |
@@ -20,13 +22,14 @@ One store, `https://neomark7.gumroad.com`. Named products link straight to their
 
 | Product | URL | Price |
 | --- | --- | --- |
-| Indie Builder & Seller Bundle (all three) | `/l/indie-builder-seller-bundle` | $45 (save $27 on $72) |
-| Indie Launch & Compliance Kit | `/l/indie-launch-kit` | $29 |
-| E-Commerce Profit, Fee & Compliance Kit | `/l/ecom-profit-kit` | $29 |
+| E-Commerce Seller Ops Bundle (two kits) | `/l/indie-builder-seller-bundle` | $45 (save $13 on $58) |
+| OrderDocs CSV Studio | `/l/orderdocs-csv-studio` | $29 |
+| 2026 Multi-Platform Fee & Tariff Net Profit Workbook | `/l/ecom-profit-kit` | $29 |
 | Quote & Invoice Studio v2.0 | `/l/quote-invoice-studio` | $14 |
+| Christmas Jeopardy (live until 26 Dec 2026) | `/l/christmas-jeopardy` | $4.99 |
 
 The bundle is promoted on `index.html` (the `.bundle` block above the fold of the paid section)
-and named at the end of each tool page. `tests/test_pages.py` allows only these four product
+and named at the end of each tool page. `tests/test_pages.py` allows only these five product
 paths and the store root, so a new product needs its slug added there.
 
 ## Structure
