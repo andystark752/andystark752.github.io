@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a1e4a">
 <title>Christmas Fireworks</title>
+<!-- AdsGram Rewarded Video SDK (optional, async/non-blocking: if blocked or offline the game still runs and the ad button reports unavailable) -->
+<script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; overflow:hidden; background:#050d26; }
@@ -61,6 +63,21 @@
     appearance:none; border:none; background:none; color:rgba(255,233,189,0.8);
     font-size:14px; font-weight:600; cursor:pointer; margin-top:10px; padding:6px 14px;
   }
+  #watchAd {
+    appearance:none; display:block; width:100%;
+    margin-top:12px; border:1.5px solid rgba(255,214,140,0.85);
+    background:linear-gradient(135deg, rgba(176,44,64,0.95), rgba(150,62,16,0.95));
+    color:#fff6e2; border-radius:999px; padding:12px 10px;
+    font-size:15px; font-weight:800; cursor:pointer; min-height:48px;
+    box-shadow:0 4px 16px rgba(255,170,80,0.25);
+  }
+  #watchAd:active:not([disabled]) { transform:scale(0.97); }
+  #watchAd[disabled] { opacity:0.55; cursor:default; box-shadow:none; }
+  #adStatus {
+    min-height:16px; margin-top:7px;
+    font-size:12px; font-weight:600; line-height:1.35;
+    color:rgba(255,233,189,0.85);
+  }
   #allGames {
     display:inline-block; margin-top:6px; padding:6px 14px;
     border-radius:999px; border:1.5px solid rgba(255,214,140,0.55);
@@ -82,6 +99,8 @@
         <input id="customText" type="text" maxlength="8" placeholder="Type your own (max 8)" autocomplete="off" autocapitalize="words">
         <button id="launchCustom" type="button">Launch it</button>
       </div>
+      <button id="watchAd" type="button">🎆 Watch Ad · Grand Finale</button>
+      <div id="adStatus">Available in Telegram</div>
       <button id="closePanel" type="button">Close</button>
       <a id="allGames" href="../">← All Games</a>
     </div>
@@ -154,6 +173,7 @@ var toastMsg = "", toastUntil = 0;
 var panelOpen = false;
 var recordUntil = 0, recordNext = 0, recordTextDone = false;
 var saluteQueue = [];   // {at, tx, ty, power, text}
+var finale = { until: 0, next: 0, t0: 0, i: 0, bigAt: 0, bigDone: false, ending: false };   // AdsGram reward: ~10s Grand Finale barrage
 var rockets = [], sparks = [], flashes = [], textSparks = [];
 var starFlash = 0;
 var pointer = { x: 360, y: 640, down: false, downAt: 0, downX: 0, downY: 0, moved: 0, lastBarrage: 0, charging: false, chargePlayed: false };
@@ -329,6 +349,50 @@ function salute(count, power) {
     });
   }
 }
+// Rewarded-ad reward: a ~10-second multi-color Grand Finale barrage.
+function startGrandFinale() {
+  finale.until = timeNow + 10;
+  finale.t0 = timeNow;
+  finale.next = timeNow + 0.08;
+  finale.i = 0;
+  finale.bigAt = timeNow + 5.4;
+  finale.bigDone = false;
+  finale.ending = true;
+  audioUnlocked = true;
+  guideVisible = false;
+  playFile("chime");
+  toast("🎆 Grand Finale! Enjoy the show!");
+}
+function updateGrandFinale() {
+  if (!finale.until) return;
+  if (timeNow >= finale.until) {
+    finale.until = 0;
+    if (finale.ending) { finale.ending = false; toast("Grand Finale complete · Merry Christmas! 🎄"); }
+    return;
+  }
+  if (timeNow >= finale.next) {
+    var el = timeNow - finale.t0;
+    finale.next = timeNow + (0.34 - 0.19 * Math.min(1, el / 8.5));
+    var tx = 60 + Math.random() * (W - 120);
+    var ty = 110 + Math.random() * 320;
+    var power = 1.25 + Math.random() * 0.5;
+    if (finale.i % 6 === 5) power = 2.25;
+    launch(tx, ty, power, null);
+    finale.i++;
+  }
+  if (!finale.bigDone && timeNow >= finale.bigAt) {
+    finale.bigDone = true;
+    launch(360, 250, 1.7, selectedBlessing || "Merry Christmas");
+    for (var k = 0; k < 4; k++) {
+      saluteQueue.push({
+        at: timeNow + 0.18 + k * 0.14,
+        tx: 140 + k * 145,
+        ty: 160 + (k % 2) * 70,
+        power: 2.3, text: null
+      });
+    }
+  }
+}
 
 function updateGame(dt, kind) {
   ensureGlows();
@@ -340,6 +404,7 @@ function updateGame(dt, kind) {
       launch(q.tx, q.ty, q.power, q.text);
     }
   }
+  updateGrandFinale();
   if (recordUntil > timeNow) {
     if (timeNow >= recordNext) {
       recordNext = timeNow + 0.72;
@@ -781,7 +846,13 @@ function drawHud(ctx, kind) {
     panel.classList.remove("open");
     panelOpen = false;
   }
-  window.__openBlessingPanel = function () { panel.classList.add("open"); };
+  window.__openBlessingPanel = function () {
+    panel.classList.add("open");
+    if (watchAdBtn && !adBusy) {
+      watchAdBtn.disabled = !inTelegram;
+      setAdStatus(adIdleText(), false);
+    }
+  };
   BLESSINGS.forEach(function (text) {
     var btn = document.createElement("button");
     btn.type = "button";
@@ -814,6 +885,110 @@ function drawHud(ctx, kind) {
   panel.addEventListener("pointerdown", function (e) {
     if (e.target === panel) closePanel();
   });
+
+  // ---------- AdsGram Rewarded Video (blockId 67607) · "Watch Ad · Grand Finale" ----------
+  // Optional, user-initiated only. The Grand Finale is granted ONLY when AdsGram's
+  // controller.show() resolves with a completed view (res.done !== false && res.error !== true).
+  // Outside Telegram WebApp the button is disabled with a polite note.
+  var ADSGRAM_BLOCK_ID = "67607";
+  var watchAdBtn = document.getElementById("watchAd");
+  var adStatus = document.getElementById("adStatus");
+  var adsController = null;
+  var adBusy = false;
+  var adStatusTimer = 0;
+  function isTelegramWebApp() {
+    try {
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && (tg.initData || tg.platform || tg.version)) return true;
+      if (window.TelegramWebviewProxy) return true;
+      if (/Telegram/i.test(navigator.userAgent || "")) return true;
+      var h = String(window.location.hash || "") + "&" + String(window.location.search || "");
+      if (/tgWebApp(Data|Platform|Version|ThemeParams|StartParam|InitData)/i.test(h)) return true;
+    } catch (e) {}
+    return false;
+  }
+  var inTelegram = isTelegramWebApp();
+  function adIdleText() {
+    return inTelegram
+      ? "Watch a short ad to launch a 10-second Grand Finale barrage 🎆"
+      : "Available in Telegram";
+  }
+  function setAdStatus(msg, isError) {
+    if (!adStatus) return;
+    adStatus.textContent = msg;
+    adStatus.style.color = isError ? "rgba(255,170,150,0.95)" : "rgba(255,233,189,0.85)";
+    if (adStatusTimer) { clearTimeout(adStatusTimer); adStatusTimer = 0; }
+    if (isError) {
+      adStatusTimer = setTimeout(function () {
+        adStatusTimer = 0;
+        if (!adBusy) setAdStatus(adIdleText(), false);
+      }, 4500);
+    }
+  }
+  function resetAdButton() {
+    if (!watchAdBtn) return;
+    watchAdBtn.disabled = !inTelegram;
+    watchAdBtn.textContent = "🎆 Watch Ad · Grand Finale";
+  }
+  function waitForAdsgram(timeoutMs) {
+    return new Promise(function (resolve) {
+      function ready() {
+        return !!(window.Adsgram && typeof window.Adsgram.init === "function");
+      }
+      if (ready()) { resolve(true); return; }
+      var waited = 0;
+      var timer = setInterval(function () {
+        waited += 150;
+        if (ready()) { clearInterval(timer); resolve(true); }
+        else if (waited >= timeoutMs) { clearInterval(timer); resolve(false); }
+      }, 150);
+    });
+  }
+  function adFail() {
+    adBusy = false;
+    resetAdButton();
+    setAdStatus("Ad unavailable right now — try again in a moment", true);
+  }
+  if (watchAdBtn) {
+    resetAdButton();
+    setAdStatus(adIdleText(), false);
+    watchAdBtn.addEventListener("click", function () {
+      if (!inTelegram || adBusy) return;
+      adBusy = true;
+      watchAdBtn.disabled = true;
+      watchAdBtn.textContent = "Loading ad…";
+      setAdStatus("Loading ad…", false);
+      waitForAdsgram(4000).then(function (ok) {
+        if (!ok) { adFail(); return; }
+        var ctrl = null;
+        try {
+          if (!adsController) adsController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+          ctrl = adsController;
+        } catch (e) { ctrl = null; }
+        if (!ctrl || typeof ctrl.show !== "function") { adFail(); return; }
+        watchAdBtn.textContent = "Playing ad…";
+        setAdStatus("Playing ad… · watch it to the end to unlock the Grand Finale", false);
+        var p;
+        try { p = ctrl.show(); } catch (e) { p = Promise.reject(e); }
+        Promise.resolve(p).then(function (res) {
+          if (res && res.error === true) { adFail(); return; }
+          if (res && res.done === false) {
+            adBusy = false;
+            resetAdButton();
+            setAdStatus("Ad skipped — watch it to the end to launch the Grand Finale.", true);
+            return;
+          }
+          // Completed view confirmed by AdsGram: grant the Grand Finale reward.
+          adBusy = false;
+          resetAdButton();
+          closePanel();
+          audioUnlocked = true;
+          guideVisible = false;
+          startGrandFinale();
+        }).catch(function () { adFail(); });
+      });
+    });
+  }
 
   var last = performance.now();
   var running = true;
