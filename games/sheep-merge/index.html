@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Merge the Sheep - Happy Year of the Goat 2027</title>
+<!-- AdsGram Rewarded Video SDK (optional, non-blocking: if blocked or offline the game still plays and the revive button reports the ad unavailable) -->
+<script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
 <style>
   html,body{margin:0;padding:0;height:100%;background:#123a20;overflow:hidden;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
@@ -70,7 +72,35 @@ function thud() { playFile("thud"); }
 
 var toastMsg = "", toastUntil = 0, bannerMsg = "", bannerUntil = 0;
 var cardKind = null, pendingCard = null, tuneOpen = false, exportLines = null, currentKind = "feed";
-function toast(msg) { toastMsg = msg; toastUntil = timeNow + 1700; }
+function toast(msg, ms) { toastMsg = msg; toastUntil = timeNow + (ms || 1700); }
+
+/* ---------------- AdsGram Rewarded Video (revive ad, block 67606) ---------------- */
+var ADSGRAM_BLOCK_ID = "67606";
+var adsgramController = null;
+var reviveUsed = false;   /* one revive per run; reset on New Game / Restart */
+var reviveBusy = false;   /* an ad request is in flight */
+function isInTelegramWebApp() {
+  try {
+    if (window.Telegram && window.Telegram.WebApp) {
+      var tg = window.Telegram.WebApp;
+      if (typeof tg.initData === "string" && tg.initData.length > 0) return true;
+    }
+    if (typeof window.TelegramWebviewProxy !== "undefined") return true;
+    if (/tgWebAppData=/.test(window.location.hash || "")) return true;
+    if (/[?&]tg=1(?:&|$)/.test(window.location.search || "")) return true;
+  } catch (e) {}
+  return false;
+}
+function getAdsgramController() {
+  if (adsgramController) return adsgramController;
+  try {
+    if (!window.Adsgram || typeof window.Adsgram.init !== "function") return null;
+    adsgramController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+  } catch (e) {
+    adsgramController = null;
+  }
+  return adsgramController;
+}
 function banner(msg) { bannerMsg = msg; bannerUntil = timeNow + 1900; }
 function syncHud() {}
 
@@ -530,6 +560,7 @@ try {
     sheep = []; particles = []; floaters = []; fireworks = [];
     score = 0; maxLevel = 1; overTimer = 0; combo = 0; comboUntil = 0;
     gameOver = false; celebrated = false; modalOpen = false;
+    reviveUsed = false; pendingCard = null;
     currentLevel = rollLevel(); nextLevel = rollLevel();
     aimX = W / 2; cooldownUntil = 0;
     var first = makeSheep(1, W / 2, FLOOR - radiusOf(1), 0, 0);
@@ -569,6 +600,69 @@ try {
     cardKind = null;
     overTimer = 0;
     cooldownUntil = timeNow + 400;
+  }
+  /* Watch Ad to Revive: clear the top ~35% highest / overflowing sheep so the
+     pen gets real breathing room, then resume the same run (score kept). */
+  function reviveGame() {
+    if (!gameOver || reviveUsed) return false;
+    var alive = sheep.filter(function (s) { return !s.dead; });
+    var removed = 0;
+    if (alive.length > 1) {
+      var byHeight = alive.slice().sort(function (a, b) { return (a.y - a.r) - (b.y - b.r); });
+      var overflow = 0;
+      for (var o = 0; o < alive.length; o++) if (alive[o].y - alive[o].r < WARN_Y) overflow++;
+      var count = Math.max(2, Math.ceil(alive.length * 0.35), overflow);
+      if (count > alive.length - 1) count = alive.length - 1; /* keep at least one sheep */
+      for (var i = 0; i < count; i++) {
+        var gone = byHeight[i];
+        gone.dead = true;
+        burst(gone.x, gone.y, gone.level);
+        removed++;
+      }
+      sheep = sheep.filter(function (s) { return !s.dead; });
+    }
+    reviveUsed = true;
+    reviveBusy = false;
+    gameOver = false;
+    overTimer = 0;
+    modalOpen = false;
+    cardKind = null;
+    pendingCard = null;
+    combo = 0; comboUntil = 0;
+    cooldownUntil = timeNow + 650;
+    banner("Revived!");
+    if (removed > 0) floater(W / 2, 430, removed + " sheep cleared", true);
+    baa(6);
+    syncHud();
+    return true;
+  }
+  function requestRevive() {
+    if (reviveBusy || reviveUsed || cardKind !== "over") return;
+    if (!isInTelegramWebApp()) { toast("Available in Telegram", 1800); return; }
+    var ctrl = getAdsgramController();
+    if (!ctrl || typeof ctrl.show !== "function") {
+      toast("Ad unavailable right now — try again in a moment", 2600);
+      return;
+    }
+    reviveBusy = true;
+    var pending;
+    try {
+      pending = ctrl.show();
+    } catch (err) {
+      reviveBusy = false;
+      toast("Ad unavailable right now — try again in a moment", 2600);
+      return;
+    }
+    Promise.resolve(pending).then(function (res) {
+      reviveBusy = false;
+      if (res && res.done === false) { toast("Watch the ad to the end to revive", 2400); return; }
+      if (res && res.error === true) { toast("Ad unavailable right now — try again in a moment", 2600); return; }
+      if (cardKind !== "over" || reviveUsed) return; /* the player already moved on */
+      reviveGame();
+    }).catch(function () {
+      reviveBusy = false;
+      toast("Ad unavailable right now — try again in a moment", 2600);
+    });
   }
   /* ---------------- merge ---------------- */
   function tryMerge(a, b) {
@@ -911,10 +1005,11 @@ function drawBannerToast() {
   }
   if (toastMsg && timeNow < toastUntil) {
     ctx.fillStyle = "rgba(90,40,8,.94)";
-    var w = Math.min(W - 40, 30 + toastMsg.length * 19);
+    var tsize = toastMsg.length > 28 ? 14 : 17;
+    var w = Math.min(W - 40, 30 + toastMsg.length * (tsize + 2));
     rr(W / 2 - w / 2, 118, w, 38, 19); ctx.fill();
     ctx.strokeStyle = "#d9a441"; ctx.lineWidth = 1.5; rr(W / 2 - w / 2, 118, w, 38, 19); ctx.stroke();
-    text(toastMsg, W / 2, 138, 17, "#ffe9a8", 800);
+    text(toastMsg, W / 2, 138, tsize, "#ffe9a8", 800);
   }
 }
 function wrapText(str, x, y, maxChars, size, color, lineH) {
@@ -974,7 +1069,8 @@ function drawStartOverlay(kind) {
 }
 function drawCard() {
   ctx.fillStyle = "rgba(10,30,16,.55)"; ctx.fillRect(0, 0, W, H);
-  var x = 45, y = 170, w = W - 90, h = 440;
+  var final = cardKind === "final";
+  var x = 45, y = final ? 170 : 160, w = W - 90, h = final ? 440 : 480;
   ctx.globalAlpha = 1;
   var g = ctx.createLinearGradient(0, y, 0, y + h);
   g.addColorStop(0, "#fff8e2"); g.addColorStop(1, "#ffeec2");
@@ -987,14 +1083,14 @@ function drawCard() {
   ctx.rotate(-Math.PI / 4);
   text("\u2605", 0, 2, 42, "#ffe9a8", 900);
   ctx.restore();
-  text(cardKind === "final" ? "Year of the Goat!" : "Pen Full!", W / 2, y + 140, 40, "#a81f14", 900);
-  text(cardKind === "final" ? "HAPPY YEAR OF THE GOAT" : "FORTUNE COLLECTED", W / 2, y + 176, 16, "#8a6a2f", 700);
+  text(final ? "Year of the Goat!" : "Pen Full!", W / 2, y + 140, 40, "#a81f14", 900);
+  text(final ? "HAPPY YEAR OF THE GOAT" : "FORTUNE COLLECTED", W / 2, y + 176, 16, "#8a6a2f", 700);
   signBox(x + 22, y + 196, (w - 54) / 2, "FORTUNE", String(score), 26);
   signBox(x + 32 + (w - 54) / 2, y + 196, (w - 54) / 2, "BIGGEST", LEVELS[maxLevel - 1].name, maxLevel >= 8 ? 13 : 16);
-  var bless = BLESSINGS[maxLevel - 1] + (cardKind === "final" ? " Screenshot and share the luck!" : "");
-  wrapText(bless, W / 2, y + 282, 34, 16, "#5d4a1e", 24);
-  var by = y + h - 86;
-  if (cardKind === "final") {
+  var bless = BLESSINGS[maxLevel - 1] + (final ? " Screenshot and share the luck!" : "");
+  wrapText(bless, W / 2, y + (final ? 282 : 270), 34, 16, "#5d4a1e", 24);
+  if (final) {
+    var by = y + h - 86;
     var ab = addButton("continue", x + 22, by, (w - 54) / 2, 58);
     ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 2; rr(ab.x, ab.y, ab.w, ab.h, 12); ctx.stroke();
     text("Keep Playing", ab.x + ab.w / 2, by + 29, 20, "#a81f14", 900);
@@ -1002,11 +1098,37 @@ function drawCard() {
     ctx.fillStyle = "#c02718"; rr(mb.x, mb.y, mb.w, mb.h, 12); ctx.fill();
     text("Play Again", mb.x + mb.w / 2, by + 29, 20, "#fff8e6", 900);
   } else {
-    var mb2 = addButton("again", x + 22, by, w - 44, 58);
+    var againY = y + h - 86;
+    var rby = againY - 60;
+    if (!reviveUsed) {
+      if (isInTelegramWebApp()) {
+        if (!reviveBusy) addButton("revive", x + 22, rby, w - 44, 54);
+        var rg = ctx.createLinearGradient(0, rby, 0, rby + 54);
+        if (reviveBusy) { rg.addColorStop(0, "#e7d7a8"); rg.addColorStop(1, "#d8c184"); }
+        else { rg.addColorStop(0, "#ffd166"); rg.addColorStop(1, "#e0a025"); }
+        ctx.fillStyle = rg; rr(x + 22, rby, w - 44, 54, 12); ctx.fill();
+        ctx.strokeStyle = reviveBusy ? "#b7a067" : "#8a5a17"; ctx.lineWidth = 2; rr(x + 22, rby, w - 44, 54, 12); ctx.stroke();
+        if (reviveBusy) {
+          text("Loading ad...", W / 2, rby + 27, 19, "#6b5630", 900);
+        } else {
+          text("\u25B6 Watch Ad to Revive", W / 2, rby + 20, 19, "#5d3512", 900);
+          text("One revive per run", W / 2, rby + 39, 11, "#7a5a1e", 800);
+        }
+      } else {
+        /* ordinary browser: politely disabled, never a fake ad or fake revive */
+        ctx.fillStyle = "rgba(120,100,70,.14)"; rr(x + 22, rby, w - 44, 54, 12); ctx.fill();
+        ctx.strokeStyle = "rgba(120,100,70,.45)"; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); rr(x + 22, rby, w - 44, 54, 12); ctx.stroke(); ctx.setLineDash([]);
+        text("Watch Ad to Revive", W / 2, rby + 20, 18, "#9a865c", 900);
+        text("Available in Telegram", W / 2, rby + 39, 11, "#9a865c", 800);
+      }
+    } else {
+      text("Revive already used this run", W / 2, rby + 27, 14, "#9a865c", 800);
+    }
+    var mb2 = addButton("again", x + 22, againY, w - 44, 54);
     ctx.fillStyle = "#c02718"; rr(mb2.x, mb2.y, mb2.w, mb2.h, 12); ctx.fill();
-    text("Play Again", W / 2, by + 29, 22, "#fff8e6", 900);
+    text("Play Again", W / 2, againY + 27, 20, "#fff8e6", 900);
   }
-  text("Merge the Sheep - Year of the Goat 2027", W / 2, y + h - 16, 13, "#b39b62", 700);
+  text("Merge the Sheep - Year of the Goat 2027", W / 2, y + h - 18, 13, "#b39b62", 700);
 }
 var TUNE_ROWS = [
   { key: "gravity", label: "Gravity", min: 600, max: 2600, fmt: function (v) { return String(Math.round(v)); } },
@@ -1097,6 +1219,7 @@ function pointerGame(type, p, kind) {
     if (id === "start") { startGame(); return; }
     if (id === "restart") { resetGame(); toast("New game - fortune reset"); return; }
     if (id === "continue") { continueGame(); return; }
+    if (id === "revive") { requestRevive(); return; }
     if (id === "again") { resetGame(); return; }
     if (id === "tune") { tuneOpen = !tuneOpen; exportLines = null; return; }
     if (id === "closeTune") { tuneOpen = false; exportLines = null; return; }

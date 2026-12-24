@@ -275,6 +275,11 @@ def main():
         check(f"{rel} folder has no 3D binaries", not binaries, binaries)
 
     # Static Telegram Mini App games: every asset resolves, no network calls, no keys.
+    # The only external URLs allowed are the optional AdsGram Rewarded Video SDK.
+    EXT_OK = {
+        "games/sheep-merge/index.html": {"https://sad.adsgram.ai/js/sad.min.js"},
+        "games/christmas-fireworks/index.html": {"https://sad.adsgram.ai/js/sad.min.js"},
+    }
     for rel in ("games/sheep-merge/index.html", "games/christmas-fireworks/index.html"):
         path = os.path.join(ROOT, rel)
         check(f"{rel} exists", os.path.isfile(path))
@@ -285,10 +290,17 @@ def main():
         for ref in sorted(set(re.findall(r"assets/[A-Za-z0-9_./-]+\.(?:jpg|jpeg|png|webp|svg|mp3|ogg|wav)", page_html))):
             check(f"{rel} asset {ref}", os.path.isfile(os.path.join(ROOT, os.path.dirname(rel), ref)), "missing asset")
         check(f"{rel} key art exists", os.path.isfile(os.path.join(ROOT, os.path.dirname(rel), "assets/key-art.jpg")), "missing key art")
-        check(f"{rel} no external urls", not re.search(r"https?://", page_html), "external url")
+        ext_urls = [u for u in re.findall(r"https?://[^\"'\s<>]+", page_html) if u not in EXT_OK.get(rel, set())]
+        check(f"{rel} no external urls", not ext_urls, ext_urls or "external url")
         check(f"{rel} no network calls", not re.search(r"fetch\(|XMLHttpRequest|WebSocket|sendBeacon", page_html), "network call")
         check(f"{rel} no secret-like keys", not re.search(r"sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]+|api[_-]?key\s*[:=]", page_html), "possible key")
         check(f"{rel} links the games hub", 'href="../"' in page_html, "missing hub link")
+        if rel == "games/sheep-merge/index.html":
+            check("sheep-merge loads AdsGram SDK async", '<script src="https://sad.adsgram.ai/js/sad.min.js" async></script>' in page_html, "missing sdk tag")
+            check("sheep-merge adsgram block 67606", 'ADSGRAM_BLOCK_ID = "67606"' in page_html, "missing block id")
+            check("sheep-merge revive button label", "Watch Ad to Revive" in page_html, "missing revive label")
+            check("sheep-merge revive reward gate", "res.done === false" in page_html and "res.error === true" in page_html, "missing reward gate")
+            check("sheep-merge revive once per run", "reviveUsed = false" in page_html, "missing per-run reset")
 
     # Free-to-paid funnel: seller tools, InvoiceLedger, Telegram bot, Gumroad, Fiverr and the games hub.
     funnel_links = {
