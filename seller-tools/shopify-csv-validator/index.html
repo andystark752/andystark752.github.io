@@ -105,7 +105,7 @@
   </header>
 
   <main class="container">
-    <section class="page-hero">
+    <section class="page-hero page-hero--compact">
       <div class="breadcrumb"><a href="../">Home</a> / Shopify CSV Validator</div>
       <h1>Shopify CSV Product Import Validator</h1>
       <p class="hero-subtitle">Check your Shopify product CSV for missing headers, duplicate SKUs, blank Handles, invalid prices, and UTF-8 encoding errors—then auto-fix and export a clean file in one click.</p>
@@ -119,6 +119,7 @@
       <div id="shopify-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop Shopify CSV file here or click to browse">
         <p class="dropzone-title">Drag &amp; drop your Shopify <code>.csv</code> file here, or click to select</p>
         <p class="dropzone-hint">RFC 4180 compliant parser · Validates UTF-8 bytes, headers, Handles, SKUs, and Variant Prices locally</p>
+        <span class="dropzone-cta btn btn-primary" aria-hidden="true">Choose Shopify CSV File</span>
         <input id="shopify-file-input" type="file" accept=".csv,text/csv" class="visually-hidden">
       </div>
 
@@ -177,16 +178,16 @@
         </table>
       </div>
 
-      <div class="cta-card">
+      <section class="conversion-banner" aria-label="Unlock the full offline seller pack or get it done for you">
         <div>
-          <h3>Need custom invoice/data automation?</h3>
-          <p>Migrating 10,000+ SKUs from ERP, WooCommerce, or supplier feeds? Get custom CSV pipelines or ready-to-use reconciliation templates.</p>
+          <h3>Catalog bigger than one CSV?</h3>
+          <p>This validator is free and unlimited in your browser. For 2026 fee, tariff and true-profit maths across 11 platforms, grab the offline <strong>E-Commerce Profit, Fee &amp; Compliance Kit</strong> on Gumroad ($29 one-time). Or have a human clean, fix and import your whole catalog in 24 hours.</p>
         </div>
-        <div class="btn-row">
-          <a href="#" data-cta="fiverr" class="btn btn-primary btn-sm">Custom Fiverr Service</a>
-          <a href="#" data-cta="gumroad" class="btn btn-secondary btn-sm">Gumroad Pro Bundle</a>
+        <div class="conversion-actions">
+          <a href="https://neomark7.gumroad.com/l/ecom-profit-kit" data-cta="gumroad" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-primary">Unlock the Offline Seller Kit on Gumroad &mdash; $29</a>
+          <a href="https://www.fiverr.com/andystrat/convert-pdf-invoices-and-packing-lists-to-reconciled-excel" data-cta="fiverr" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-secondary">Too many files? Done-for-you in 24h &rarr;</a>
         </div>
-      </div>
+      </section>
     </section>
 
     <!-- Google AdSense Slot: Below Tool / Above Guide (Responsive)

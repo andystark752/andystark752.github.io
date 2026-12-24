@@ -114,7 +114,7 @@
     <!-- PAID_ONLY_HEADER -->
 
     <!-- WEB_ONLY_START -->
-    <section class="page-hero">
+    <section class="page-hero page-hero--compact">
       <div class="breadcrumb"><a href="./">Home</a> / Order CSV &rarr; PDF Invoices</div>
       <h1>Shopify &amp; Etsy Order CSV to Batch PDF Invoices &amp; Accounting Summary</h1>
       <p class="hero-subtitle">Drop an order export and get branded A4 or US Letter tax invoices for every order — as one merged PDF or individual files in a ZIP — plus a reconciled, Excel-safe accounting summary CSV. Built for cross-border sellers who cannot upload buyer data to random websites.</p>
@@ -133,13 +133,15 @@
       <div id="oi-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop a CSV file here or click to select">
         <p class="dropzone-title">Drag &amp; drop a Shopify, Etsy, or generic order <code>.csv</code> here — or click to select</p>
         <p class="dropzone-hint">Shopify Orders export · Etsy Shop Manager orders CSV · any generic order sheet. Parsed locally — nothing is uploaded.</p>
+        <span class="dropzone-cta btn btn-primary" aria-hidden="true">Choose Order CSV File</span>
         <input id="oi-file-input" type="file" accept=".csv,text/csv" class="visually-hidden">
       </div>
       <div class="btn-row" style="margin-top:14px;">
-        <button id="oi-sample-btn" type="button" class="btn btn-primary">Load Sample Shopify CSV</button>
+        <button id="oi-sample-btn" type="button" class="btn btn-secondary">Load Sample Shopify CSV</button>
         <button id="oi-clear-btn" type="button" class="btn btn-ghost">Clear</button>
         <span id="oi-file-meta" class="od-file-meta" aria-live="polite"></span>
       </div>
+      <p class="field-hint" style="margin:12px 0 0;">Free browser tool: every order in your CSV gets an invoice and the accounting summary downloads free — no cap, no account. The one-time $19 offline file is for running the same engine with no internet connection.</p>
       <div id="oi-error" class="notice-box notice-error hidden" role="alert" style="margin-top:14px;"></div>
 
       <details id="oi-mapping-details" class="od-mapping hidden">
@@ -225,6 +227,17 @@
         <div id="oi-variance-note" class="notice-box notice-warn hidden" style="margin-top:14px;"></div>
       </div>
 
+      <section class="conversion-banner" aria-label="Unlock unlimited offline use or get it done for you">
+        <div>
+          <h3>Using this for your 2026 books?</h3>
+          <p>This browser tool stays free. For a single file that works fully offline — no internet, no browser tab — get the offline <strong>OrderDocs CSV Studio</strong> on Gumroad ($19 one-time). Or have a human turn your full order export into reconciled invoices in 24 hours.</p>
+        </div>
+        <div class="conversion-actions">
+          <a href="https://neomark7.gumroad.com/l/orderdocs-csv-studio" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-primary">Unlock Unlimited Offline Tool on Gumroad &mdash; $19</a>
+          <a href="https://www.fiverr.com/andystrat/convert-pdf-invoices-and-packing-lists-to-reconciled-excel" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-secondary">Too many files? Done-for-you in 24h &rarr;</a>
+        </div>
+      </section>
+
       <div class="od-results-grid">
         <div class="card">
           <div class="od-step-head" style="margin-bottom:10px;">
@@ -308,7 +321,7 @@
       </div>
       <div class="btn-row">
         <a href="https://www.fiverr.com/andystrat/convert-pdf-invoices-and-packing-lists-to-reconciled-excel" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-primary btn-sm">Invoice Service on Fiverr</a>
-        <a href="https://neomark7.gumroad.com/l/orderdocs-csv-studio" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-secondary btn-sm">Offline Bundle on Gumroad &mdash; $19</a>
+        <a href="https://neomark7.gumroad.com/l/orderdocs-csv-studio" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-secondary btn-sm">Offline OrderDocs CSV Studio on Gumroad &mdash; $19</a>
       </div>
     </section>
     <!-- WEB_ONLY_END -->

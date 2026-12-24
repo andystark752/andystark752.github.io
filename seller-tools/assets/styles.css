@@ -912,6 +912,86 @@ textarea.code-input {
   color: var(--text-muted);
 }
 
+/* Compact hero for conversion-focused tool pages */
+.page-hero--compact {
+  padding: 16px 0 12px;
+}
+
+.page-hero--compact .breadcrumb {
+  margin-bottom: 6px;
+}
+
+.page-hero--compact h1 {
+  font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+  margin-bottom: 6px;
+}
+
+.page-hero--compact .hero-subtitle {
+  margin-bottom: 10px;
+  font-size: 0.97rem;
+}
+
+/* Dropzone primary call-to-action (clicks fall through to the dropzone) */
+.dropzone-cta {
+  pointer-events: none;
+  margin-top: 4px;
+}
+
+/* Post-result dual conversion banner */
+.conversion-banner {
+  background: linear-gradient(135deg, #FFFFFF 0%, var(--primary-soft) 100%);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.conversion-banner h3 {
+  margin: 0 0 4px;
+  font-size: 1.02rem;
+  color: var(--text);
+}
+
+.conversion-banner p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  max-width: 640px;
+}
+
+.conversion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .page-hero--compact {
+    padding: 10px 0 10px;
+  }
+
+  .page-hero--compact .hero-subtitle {
+    font-size: 0.93rem;
+  }
+
+  .conversion-banner {
+    padding: 14px 16px;
+  }
+
+  .conversion-actions {
+    width: 100%;
+  }
+
+  .conversion-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
 /* Toast */
 .ss-toast {
   position: fixed;
