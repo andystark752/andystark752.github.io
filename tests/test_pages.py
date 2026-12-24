@@ -289,6 +289,38 @@ def main():
         check(f"{rel} no network calls", not re.search(r"fetch\(|XMLHttpRequest|WebSocket|sendBeacon", page_html), "network call")
         check(f"{rel} no secret-like keys", not re.search(r"sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]+|api[_-]?key\s*[:=]", page_html), "possible key")
 
+    # /games/ hub: every live game, bot and cross-link is wired; every thumbnail exists; no keys.
+    hub_path = os.path.join(ROOT, "games", "index.html")
+    check("games/index.html exists", os.path.isfile(hub_path))
+    with open(hub_path, encoding="utf-8") as fh:
+        hub_html = fh.read()
+    hub_markup = re.sub(r"<script\b[^>]*>.*?</script>", "", hub_html, flags=re.S)
+    hub_games = ("christmas-fireworks", "sheep-merge", "starlight-merge", "last-tin-apocalypse",
+                 "konbini24-midnight-shift", "neon-pulse", "ember-knight", "christmas-jeopardy")
+    for slug in hub_games:
+        check(f"games hub links {slug}", f'href="./{slug}/"' in hub_markup, "missing link")
+        check(f"games hub {slug} exists", os.path.isfile(os.path.join(ROOT, "games", slug, "index.html")), "missing page")
+    for bot in ("elonneo_bot", "lasttin_game_bot", "Sheep_merge_2027_bot",
+                "xmas_fireworks_game_bot", "invoice_excel_mini_bot"):
+        check(f"games hub links @{bot}", f'href="https://t.me/{bot}"' in hub_markup, "missing bot link")
+    for url in ("https://andystark752.github.io/seller-tools/", "https://andystark752.github.io/chroma-bts/"):
+        check(f"games hub links {url}", f'href="{url}"' in hub_markup, "missing cross-link")
+    for src in sorted(set(re.findall(r'<img[^>]+src="(\./[^"]+)"', hub_markup))):
+        check(f"games hub image {src}", os.path.isfile(os.path.join(ROOT, "games", src[2:])), "missing image")
+    for href in sorted(set(re.findall(r'href="(\.\.?/[^"]*)"', hub_markup))):
+        rel = href.split("#")[0]
+        if not rel:
+            continue
+        target = os.path.normpath(os.path.join(ROOT, "games", rel))
+        if href.endswith("/"):
+            target = os.path.join(target, "index.html")
+        check(f"games hub link {href}", os.path.isfile(target), "missing target")
+    for img in re.findall(r"<img\b[^>]*>", hub_markup):
+        check("games hub image has alt", 'alt="' in img, "img without alt")
+    check("games hub eight web play buttons", hub_markup.count('class="btn play"') == len(hub_games), hub_markup.count('class="btn play"'))
+    check("games hub four telegram buttons", hub_markup.count('class="btn tg"') == 4, hub_markup.count('class="btn tg"'))
+    check("games hub no secret-like keys", not re.search(r"sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]+|api[_-]?key\s*[:=]", hub_html), "possible key")
+
     # sitemap
     with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as fh:
         sm = fh.read()

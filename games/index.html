@@ -3,22 +3,41 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Free Games — Ember Knight, NEON PULSE, Starlight Merge &amp; The Last Tin</title>
-<meta name="description" content="Free browser games with no download: Ember Knight pixel action platformer, NEON PULSE neon arcade, Starlight Merge cozy merge tycoon and The Last Tin match-3 survival story." />
+<title>Free Games — Starlight Merge, The Last Tin, Sheep Merge &amp; More</title>
+<meta name="description" content="Play eight free browser games and four Telegram mini apps — Starlight Merge, The Last Tin, Merge the Sheep 2027, Christmas Fireworks, NEON PULSE and more." />
 <link rel="canonical" href="https://andystark752.github.io/games/" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d18'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23ffd36e'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23ff6b8b' stroke-width='3'/%3E%3C/svg%3E" />
 <meta name="theme-color" content="#0b0d18" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Free Games — play in your browser, no download" />
-<meta property="og:description" content="Ember Knight pixel platformer, NEON PULSE arcade, Starlight Merge and The Last Tin — free, quick to learn, phone and desktop." />
+<meta property="og:title" content="Free Games — play in your browser or Telegram, no download" />
+<meta property="og:description" content="Starlight Merge, The Last Tin, Merge the Sheep 2027, Christmas Fireworks, KONBINI 24, NEON PULSE, Ember Knight and Christmas Jeopardy — free on phone and desktop." />
 <meta property="og:url" content="https://andystark752.github.io/games/" />
 <meta property="og:image" content="https://andystark752.github.io/games/og.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Free Games — play in your browser, no download" />
-<meta name="twitter:description" content="Ember Knight, NEON PULSE, Starlight Merge and The Last Tin — free browser games." />
+<meta name="twitter:title" content="Free Games — play in your browser or Telegram" />
+<meta name="twitter:description" content="Eight free browser games and four Telegram mini apps — Starlight Merge, The Last Tin, Merge the Sheep 2027, Christmas Fireworks and more." />
 <meta name="twitter:image" content="https://andystark752.github.io/games/og.jpg" />
 <meta name="twitter:site" content="@Harbormark7" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Free browser games and Telegram mini apps",
+  "url": "https://andystark752.github.io/games/",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Christmas Fireworks", "url": "https://andystark752.github.io/games/christmas-fireworks/"},
+    {"@type": "ListItem", "position": 2, "name": "Merge the Sheep 2027", "url": "https://andystark752.github.io/games/sheep-merge/"},
+    {"@type": "ListItem", "position": 3, "name": "Starlight Merge", "url": "https://andystark752.github.io/games/starlight-merge/"},
+    {"@type": "ListItem", "position": 4, "name": "The Last Tin: Apocalypse Match-3", "url": "https://andystark752.github.io/games/last-tin-apocalypse/"},
+    {"@type": "ListItem", "position": 5, "name": "KONBINI 24 — Midnight Shift", "url": "https://andystark752.github.io/games/konbini24-midnight-shift/"},
+    {"@type": "ListItem", "position": 6, "name": "NEON PULSE: Grid Defense", "url": "https://andystark752.github.io/games/neon-pulse/"},
+    {"@type": "ListItem", "position": 7, "name": "Ember Knight", "url": "https://andystark752.github.io/games/ember-knight/"},
+    {"@type": "ListItem", "position": 8, "name": "Christmas Jeopardy", "url": "https://andystark752.github.io/games/christmas-jeopardy/"}
+  ]
+}
+</script>
 <style>
   :root {
     --bg: #0b0d18;
@@ -29,6 +48,9 @@
     --dim: #a9aecd;
     --gold: #ffd36e;
     --pink: #ff6b8b;
+    --sky: #6cc8ff;
+    --mint: #7ce38b;
+    --violet: #b28dff;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: var(--bg); color: var(--text); font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -51,35 +73,103 @@
   h1 { font-size: clamp(30px, 5vw, 52px); line-height: 1.08; letter-spacing: -.01em; margin-bottom: 14px; }
   h1 span { background: linear-gradient(100deg, #ffe8b3, #ff9eb5 55%, #9bc8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lede { color: var(--dim); font-size: clamp(14px, 1.6vw, 17px); line-height: 1.65; max-width: 640px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 28px; }
+  .lede a { color: var(--gold); text-decoration: none; border-bottom: 1px solid rgba(255, 211, 110, .35); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 28px; }
+
   .card {
     position: relative;
     display: flex; flex-direction: column;
     background: linear-gradient(180deg, rgba(33, 38, 80, .75), rgba(17, 21, 46, .9));
     border: 1px solid var(--line);
     border-radius: 16px;
-    padding: 20px 20px 18px;
-    text-decoration: none; color: inherit;
-    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
     overflow: hidden;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
   }
   .card:hover { transform: translateY(-3px); border-color: rgba(255, 211, 110, .55); box-shadow: 0 18px 44px rgba(0, 0, 0, .45); }
-  .card .tag { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
-  .card h2 { font-size: 21px; line-height: 1.2; margin-bottom: 8px; }
-  .card p { color: var(--dim); font-size: 13px; line-height: 1.6; margin-bottom: 16px; flex: 1; }
-  .card .go { font-size: 12.5px; font-weight: 600; color: var(--gold); letter-spacing: .04em; }
-  .card.featured { border-color: rgba(255, 211, 110, .45); background: linear-gradient(180deg, rgba(66, 46, 26, .6), rgba(22, 20, 40, .92)); }
-  .card.featured::after { content: "NEW"; position: absolute; top: 16px; right: 16px; font-size: 9.5px; letter-spacing: .16em; color: #1a1205; background: var(--gold); padding: 3px 7px; border-radius: 999px; font-weight: 700; }
-  .banner {
-    margin-top: 26px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-    padding: 18px 20px; border-radius: 16px;
-    border: 1px solid var(--line); background: rgba(18, 22, 48, .7);
+  .card .media { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #0e1230; }
+  .card .media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+  .card:hover .media img { transform: scale(1.035); }
+  .badge {
+    position: absolute; top: 10px; left: 10px; z-index: 1;
+    font-size: 9.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    padding: 4px 8px; border-radius: 999px; color: #1a1205; background: var(--gold);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
   }
-  .banner p { color: var(--dim); font-size: 13px; line-height: 1.55; max-width: 560px; }
-  .banner a.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; background: var(--gold); color: #1a1205; font-weight: 700; font-size: 13px; text-decoration: none; white-space: nowrap; }
+  .badge.stars { background: linear-gradient(100deg, #ffe8b3, #ffc94d); color: #241704; }
+  .badge.new { background: linear-gradient(100deg, #ffd0dc, #ff6b8b); color: #2a0813; }
+  .badge.holiday { background: linear-gradient(100deg, #c8f7d4, #7ce38b); color: #0c2413; }
+  .badge.chroma { background: linear-gradient(100deg, #e0d4ff, #b28dff); color: #1a0e33; }
+  .badge.until { background: rgba(11, 13, 24, .78); color: #ffd9e0; border: 1px solid rgba(255, 107, 139, .55); box-shadow: none; }
+
+  .card .body { display: flex; flex-direction: column; flex: 1; padding: 16px 18px 18px; }
+  .card .tag { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .card h2 { font-size: 20px; line-height: 1.2; margin-bottom: 8px; }
+  .card h2 a { color: inherit; text-decoration: none; }
+  .card p { color: var(--dim); font-size: 13px; line-height: 1.6; margin-bottom: 15px; flex: 1; }
+
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .02em;
+    text-decoration: none; white-space: nowrap;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .btn.play { background: var(--gold); color: #1a1205; }
+  .btn.play:hover { background: #ffe29a; }
+  .btn.tg { color: #bfe4ff; background: rgba(108, 200, 255, .12); border: 1px solid rgba(108, 200, 255, .42); }
+  .btn.tg:hover { background: rgba(108, 200, 255, .24); border-color: rgba(108, 200, 255, .7); }
+  .btn.tg i { font-style: normal; font-size: 13px; }
+  .also { display: inline-flex; gap: 10px; margin-left: 2px; }
+  .also a { font-size: 11.5px; color: var(--dim); text-decoration: none; border-bottom: 1px solid rgba(169, 174, 205, .35); padding-bottom: 1px; }
+  .also a:hover { color: var(--gold); border-color: var(--gold); }
+
+  .section-title { margin: 38px 0 14px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .section-title h2 { font-size: 15px; letter-spacing: .18em; text-transform: uppercase; color: var(--text); }
+  .section-title span { color: var(--dim); font-size: 12.5px; }
+
+  .bots { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .bot {
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--line); background: rgba(18, 22, 48, .7);
+    text-decoration: none; color: inherit;
+    transition: border-color .18s ease, background .18s ease;
+  }
+  .bot:hover { border-color: rgba(108, 200, 255, .6); background: rgba(24, 32, 66, .8); }
+  .bot b { font-size: 13.5px; color: #bfe4ff; font-weight: 700; }
+  .bot small { font-size: 11.5px; color: var(--dim); letter-spacing: .02em; }
+
+  .crosslinks {
+    margin-top: 30px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;
+    padding: 16px; border-radius: 16px;
+    border: 1px solid var(--line); background: rgba(18, 22, 48, .55);
+  }
+  .crosslinks a {
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 10px 12px; border-radius: 10px;
+    text-decoration: none; color: var(--text);
+    transition: background .18s ease;
+  }
+  .crosslinks a:hover { background: rgba(255, 211, 110, .08); }
+  .crosslinks strong { font-size: 13px; font-weight: 600; color: var(--text); }
+  .crosslinks span { font-size: 11.5px; color: var(--gold); letter-spacing: .02em; }
+
   footer { margin-top: 34px; color: var(--dim); font-size: 12px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 18px; }
   footer a { color: var(--gold); text-decoration: none; border-bottom: 1px solid rgba(255, 211, 110, .35); }
+
+  @media (max-width: 560px) {
+    .wrap { padding-top: 24px; }
+    .grid { grid-template-columns: 1fr; }
+    .card h2 { font-size: 19px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .card .media img, .btn, .bot, .crosslinks a { transition: none; }
+    .card:hover { transform: none; }
+    .card:hover .media img { transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -87,8 +177,10 @@
   <header class="site">
     <a class="brand" href="./"><i aria-hidden="true"></i> Free Games</a>
     <nav class="top" aria-label="Elsewhere">
-      <a href="https://t.me/lasttin_game_bot" target="_blank" rel="noopener">Telegram mini games</a>
-      <a href="https://www.fiverr.com/andystrat" target="_blank" rel="noopener">Custom game / 3D on Fiverr</a>
+      <a href="#games">Games</a>
+      <a href="#telegram">Telegram bots</a>
+      <a href="../seller-tools/">Seller tools</a>
+      <a href="../chroma-bts/">3D pipeline</a>
       <a href="https://x.com/Harbormark7" target="_blank" rel="noopener">@Harbormark7</a>
       <a href="../">More free tools</a>
     </nav>
@@ -97,42 +189,179 @@
   <section class="hero">
     <p class="eyebrow">Play in your browser · no download · free</p>
     <h1>Small games, <span>big evenings.</span></h1>
-    <p class="lede">Everything here runs in the page, on a phone or a laptop. Pick one and press play — no account, no install, no payment.</p>
+    <p class="lede">Eight games that run right in the page, on a phone or a laptop — and four of them also open inside Telegram as mini apps. Pick one and press play: no account, no install, no payment to start.</p>
   </section>
 
-  <section class="grid" aria-label="Games">
-    <a class="card featured" href="./ember-knight/">
-      <span class="tag">Pixel action platformer</span>
-      <h2>Ember Knight</h2>
-      <p>Dash, slash and jump through moonlit ruins, free the embers and face the Stone Guardian. 32 colors, 8-bit sound, keyboard or touch.</p>
-      <span class="go">Play Ember Knight →</span>
-    </a>
+  <section id="games" class="grid" aria-label="Games">
 
-    <a class="card" href="./neon-pulse/">
-      <span class="tag">Neon arcade</span>
-      <h2>NEON PULSE: Grid Defense</h2>
-      <p>Tap the lit cells, chain combos and hold the core for ten waves. A one-minute-to-learn arcade that works offline.</p>
-      <span class="go">Play NEON PULSE →</span>
-    </a>
+    <article class="card">
+      <a class="media" href="./christmas-fireworks/" aria-label="Play Christmas Fireworks">
+        <img src="./christmas-fireworks/assets/key-art.jpg" alt="Christmas Fireworks — snowy cabin, decorated tree and fireworks over the aurora" width="800" height="500" loading="lazy" style="object-position: 50% 46%;" />
+        <span class="badge holiday">Holiday · Interactive</span>
+      </a>
+      <div class="body">
+        <span class="tag">Festive interactive toy</span>
+        <h2><a href="./christmas-fireworks/">Christmas Fireworks</a></h2>
+        <p>Tap the night sky to launch gold, emerald and aurora fireworks with real boom, charge and chime audio. A 30-second holiday greeting you can play right now.</p>
+        <div class="actions">
+          <a class="btn play" href="./christmas-fireworks/">Web Play →</a>
+          <a class="btn tg" href="https://t.me/xmas_fireworks_game_bot" target="_blank" rel="noopener"><i aria-hidden="true">✈</i> Open in Telegram</a>
+        </div>
+      </div>
+    </article>
 
-    <a class="card" href="./starlight-merge/">
-      <span class="tag">Cozy merge &amp; idle tycoon</span>
-      <h2>Starlight Merge</h2>
-      <p>Merge starlight seeds into sky castles, fill customer orders and climb the weekly leaderboard — one hand, a few minutes at a time.</p>
-      <span class="go">Play Starlight Merge →</span>
-    </a>
+    <article class="card">
+      <a class="media" href="./sheep-merge/" aria-label="Play Merge the Sheep 2027">
+        <img src="./sheep-merge/assets/key-art.jpg" alt="Merge the Sheep 2027 — smiling sheep, lanterns and gold coins for the Year of the Goat" width="800" height="500" loading="lazy" style="object-position: 50% 62%;" />
+        <span class="badge new">New · Telegram Mini App</span>
+      </a>
+      <div class="body">
+        <span class="tag">Merge puzzle · Year of the Goat</span>
+        <h2><a href="./sheep-merge/">Merge the Sheep 2027</a></h2>
+        <p>Drop sheep, bump matching pairs together and grow your flock from Lamb to Divine Goat of Fortune. Built for the 2027 Lunar New Year — one thumb, any phone.</p>
+        <div class="actions">
+          <a class="btn play" href="./sheep-merge/">Web Play →</a>
+          <a class="btn tg" href="https://t.me/Sheep_merge_2027_bot" target="_blank" rel="noopener"><i aria-hidden="true">✈</i> Open in Telegram</a>
+        </div>
+      </div>
+    </article>
 
-    <a class="card" href="./last-tin-apocalypse/">
-      <span class="tag">Match-3 survival story</span>
-      <h2>The Last Tin: Apocalypse Match-3</h2>
-      <p>A five-chapter comic survival drama mixed with a 7×7 match-3 puzzle. Match supplies, earn props and outsmart the bitten neighbor.</p>
-      <span class="go">Play The Last Tin →</span>
-    </a>
+    <article class="card">
+      <a class="media" href="./starlight-merge/" aria-label="Play Starlight Merge">
+        <img src="./thumbs/starlight-merge.jpg" alt="Starlight Merge — customer orders, merge board and Starlight Seed on a night-sky UI" width="800" height="500" loading="lazy" />
+        <span class="badge stars">Telegram Stars Live</span>
+      </a>
+      <div class="body">
+        <span class="tag">Cozy merge &amp; idle tycoon</span>
+        <h2><a href="./starlight-merge/">Starlight Merge</a></h2>
+        <p>Merge starlight seeds into sky castles, fill customer orders and climb the weekly leaderboard — one hand, a few minutes at a time. Boosts and packs are sold in Telegram Stars.</p>
+        <div class="actions">
+          <a class="btn play" href="./starlight-merge/">Web Play →</a>
+          <a class="btn tg" href="https://t.me/elonneo_bot" target="_blank" rel="noopener"><i aria-hidden="true">✈</i> Open in Telegram</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a class="media" href="./last-tin-apocalypse/" aria-label="Play The Last Tin: Apocalypse Match-3">
+        <img src="./last-tin-apocalypse/assets/cover.webp" alt="The Last Tin — a family facing a ruined city with glowing match-3 supply tiles" width="800" height="500" loading="lazy" style="object-position: 50% 42%;" />
+        <span class="badge stars">Telegram Stars Live</span>
+      </a>
+      <div class="body">
+        <span class="tag">Match-3 survival story</span>
+        <h2><a href="./last-tin-apocalypse/">The Last Tin: Apocalypse Match-3</a></h2>
+        <p>A five-chapter comic survival drama mixed with a 7×7 match-3 puzzle. Match supplies, earn backpack props and outsmart the bitten neighbor. Extra steps and a Survival Pack are sold in Telegram Stars.</p>
+        <div class="actions">
+          <a class="btn play" href="./last-tin-apocalypse/">Web Play →</a>
+          <a class="btn tg" href="https://t.me/lasttin_game_bot" target="_blank" rel="noopener"><i aria-hidden="true">✈</i> Open in Telegram</a>
+          <span class="also"><a href="https://andyneo.itch.io/the-last-tin-apocalypse-match-3" target="_blank" rel="noopener">Also on itch.io</a></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a class="media" href="./konbini24-midnight-shift/" aria-label="Play KONBINI 24 — Midnight Shift">
+        <img src="./konbini24-midnight-shift/assets/konbini-exterior.jpg" alt="KONBINI 24 — a glowing late-night convenience store on a wet street" width="800" height="500" loading="lazy" style="object-position: 50% 55%;" />
+        <span class="badge chroma">Chroma Showcase</span>
+      </a>
+      <div class="body">
+        <span class="tag">Narrative inspection game</span>
+        <h2><a href="./konbini24-midnight-shift/">KONBINI 24 — Midnight Shift</a></h2>
+        <p>A night-shift inspection thriller built from the 100-prop KONBINI 24 pack: walk the store, spot what's wrong and keep it together until 6 a.m. Built for the Chroma Awards showcase.</p>
+        <div class="actions">
+          <a class="btn play" href="./konbini24-midnight-shift/">Web Play →</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a class="media" href="./neon-pulse/" aria-label="Play NEON PULSE: Grid Defense">
+        <img src="./thumbs/neon-pulse.jpg" alt="NEON PULSE: Grid Defense — a glowing grid of neon cells with a dark arcade backdrop" width="800" height="500" loading="lazy" />
+      </a>
+      <div class="body">
+        <span class="tag">Neon arcade</span>
+        <h2><a href="./neon-pulse/">NEON PULSE: Grid Defense</a></h2>
+        <p>Tap the lit cells, chain combos and hold the core for ten waves. A one-minute-to-learn arcade that works offline.</p>
+        <div class="actions">
+          <a class="btn play" href="./neon-pulse/">Web Play →</a>
+          <span class="also"><a href="https://andyneo.itch.io/neon-pulse-grid-defense" target="_blank" rel="noopener">Also on itch.io</a></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a class="media" href="./ember-knight/" aria-label="Play Ember Knight">
+        <img src="./ember-knight/og.jpg" alt="Ember Knight — pixel art hero running past torch-lit ruins under a crescent moon" width="800" height="500" loading="lazy" style="object-position: 50% 55%;" />
+      </a>
+      <div class="body">
+        <span class="tag">Pixel action platformer</span>
+        <h2><a href="./ember-knight/">Ember Knight</a></h2>
+        <p>Dash, slash and jump through moonlit ruins, free the embers and face the Stone Guardian. 32 colors, 8-bit sound, keyboard or touch.</p>
+        <div class="actions">
+          <a class="btn play" href="./ember-knight/">Web Play →</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a class="media" href="./christmas-jeopardy/" aria-label="Play Christmas Jeopardy">
+        <img src="./thumbs/christmas-jeopardy.jpg" alt="Christmas Party Jeopardy &amp; Trivia — a holiday game board with six categories and $100–$500 tiles" width="800" height="500" loading="lazy" />
+        <span class="badge until">Live through Dec 26</span>
+      </a>
+      <div class="body">
+        <span class="tag">Holiday party game</span>
+        <h2><a href="./christmas-jeopardy/">Christmas Jeopardy</a></h2>
+        <p>A 9-question free preview of the Christmas Party Jeopardy &amp; Trivia board — pass-and-play on a laptop or TV. The free preview stays live through Dec 26; the 61-question edition is on Gumroad.</p>
+        <div class="actions">
+          <a class="btn play" href="./christmas-jeopardy/">Web Play →</a>
+        </div>
+      </div>
+    </article>
+
   </section>
 
-  <section class="banner">
-    <p>On Telegram? The mini games also open inside Telegram, starting with <strong>@lasttin_game_bot</strong>.</p>
-    <a class="btn" href="https://t.me/lasttin_game_bot" target="_blank" rel="noopener">Open in Telegram →</a>
+  <section id="telegram" aria-label="Telegram bots">
+    <div class="section-title">
+      <h2>Telegram bots</h2>
+      <span>All five bots, one tap each — open the chat and the game loads inside Telegram.</span>
+    </div>
+    <div class="bots">
+      <a class="bot" href="https://t.me/elonneo_bot" target="_blank" rel="noopener">
+        <b>@elonneo_bot</b>
+        <small>Starlight Merge · Stars in-app purchases</small>
+      </a>
+      <a class="bot" href="https://t.me/lasttin_game_bot" target="_blank" rel="noopener">
+        <b>@lasttin_game_bot</b>
+        <small>The Last Tin · Stars in-app purchases</small>
+      </a>
+      <a class="bot" href="https://t.me/Sheep_merge_2027_bot" target="_blank" rel="noopener">
+        <b>@Sheep_merge_2027_bot</b>
+        <small>Merge the Sheep 2027 · Year of the Goat</small>
+      </a>
+      <a class="bot" href="https://t.me/xmas_fireworks_game_bot" target="_blank" rel="noopener">
+        <b>@xmas_fireworks_game_bot</b>
+        <small>Christmas Fireworks · Holiday greeting</small>
+      </a>
+      <a class="bot" href="https://t.me/invoice_excel_mini_bot" target="_blank" rel="noopener">
+        <b>@invoice_excel_mini_bot</b>
+        <small>InvoiceLedger Mini · PDF invoice → Excel</small>
+      </a>
+    </div>
+  </section>
+
+  <section class="crosslinks" aria-label="More from us">
+    <a href="https://t.me/invoice_excel_mini_bot" target="_blank" rel="noopener">
+      <strong>Need PDF Invoice → Excel inside Telegram?</strong>
+      <span>Open @invoice_excel_mini_bot →</span>
+    </a>
+    <a href="https://andystark752.github.io/seller-tools/">
+      <strong>Free E-Commerce Seller Tools</strong>
+      <span>SellerSheet Tools — fee, profit &amp; CSV cleaners →</span>
+    </a>
+    <a href="https://andystark752.github.io/chroma-bts/">
+      <strong>Behind the Scenes (3D Pipeline)</strong>
+      <span>How the KONBINI 24 world was built →</span>
+    </a>
   </section>
 
   <footer>
